@@ -7,9 +7,9 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * L4 Domain A: Deterministic tick-by-tick trajectory comparator.
+ * L4 Domain A: Deterministic tick-by-tick trajectory comparator (Phase 0B-R1 hardened).
  * Fails immediately on first discrepancy: missing report, duplicate ID, stale ack/generation,
- * +1 tick timing shift, same-tick priority/order inversion, or state mismatch.
+ * +1 tick timing shift, same-tick subTickOrder mismatch/inversion, or state mismatch.
  */
 public final class DomainAComparator {
 
@@ -74,6 +74,13 @@ public final class DomainAComparator {
                         + " vs cand=" + c.relativeTick() + " (" + c.targetPos() + ")"
                 );
             }
+            if (r.subTickOrder() != c.subTickOrder()) {
+                return new OracleVerdict.Decision(
+                    OracleVerdict.FAIL_MISMATCH,
+                    "Domain A first-diff at index " + i + " (tick " + r.relativeTick()
+                        + "): subTickOrder mismatch ref=" + r.subTickOrder() + " vs cand=" + c.subTickOrder()
+                );
+            }
             if (!r.targetPos().equals(c.targetPos()) || !r.blockId().equals(c.blockId())) {
                 return new OracleVerdict.Decision(
                     OracleVerdict.FAIL_MISMATCH,
@@ -105,6 +112,7 @@ public final class DomainAComparator {
     private static OracleVerdict.Decision validateSingle(final TraceReport report, final String side) {
         final Set<String> ids = new HashSet<>();
         long lastTick = Long.MIN_VALUE;
+        int lastSubTickOrder = Integer.MIN_VALUE;
         for (final TraceEntry e : report.entries()) {
             if (!ids.add(e.eventId())) {
                 return new OracleVerdict.Decision(
@@ -125,7 +133,15 @@ public final class DomainAComparator {
                     "Non-monotonic tick timestamp in " + side + ": " + e.relativeTick() + " < " + lastTick
                 );
             }
+            if (e.relativeTick() == lastTick && e.subTickOrder() < lastSubTickOrder) {
+                return new OracleVerdict.Decision(
+                    OracleVerdict.FAIL_MISMATCH,
+                    "Reversed same-tick subTickOrder in " + side + " at tick " + e.relativeTick()
+                        + ": " + e.subTickOrder() + " < " + lastSubTickOrder
+                );
+            }
             lastTick = e.relativeTick();
+            lastSubTickOrder = e.subTickOrder();
         }
         return null;
     }

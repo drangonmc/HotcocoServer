@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""Generate deterministic Vanilla 26.2 GameTest datapack (pack_format [107, 1]).
+"""Generate deterministic Vanilla 26.2 GameTest datapack (pack_format [107, 1], Phase 0B-R1 hardened).
 
-Produces two structures matching the EXACT 5-block circuit executed on Candidate T:
+Produces three structures matching Candidate T's circuit topology AND embedding an explicit
+Vanilla TestBlockMode.LOG proof of input redstone wire energization (closing B1):
   - hotcoco:repeater_signal (positive control):
-      floor (0..4, 0, 0): minecraft:stone
-      (0, 1, 0): minecraft:test_block[mode=start]
-      (1, 1, 0): minecraft:redstone_wire
+      floor (0..4, 0, 0..2): minecraft:stone
+      (0, 1, 0): minecraft:test_block[mode=start] (message="HOTCOCO_START_TRIGGERED")
+      (1, 1, 0): minecraft:redstone_wire (primary input wire)
+      (1, 1, 1): minecraft:redstone_wire (LOG tap wire; ONLY reachable via (1, 1, 0), NOT adjacent to START!)
+      (1, 1, 2): minecraft:test_block[mode=log] (message="HOTCOCO_INPUT_WIRE_ACTIVATED")
       (2, 1, 0): minecraft:repeater[facing=west,delay=1]
       (3, 1, 0): minecraft:redstone_wire
       (4, 1, 0): minecraft:test_block[mode=accept]
   - hotcoco:repeater_broken (negative control):
-      IDENTICAL except (2, 1, 0) is replaced with minecraft:air.
+      IDENTICAL except (2, 1, 0) is minecraft:air (input wire STILL powers LOG -> proves real input!).
+  - hotcoco:repeater_no_input (live B1 infrastructure-failure adversarial control):
+      BOTH (1, 1, 0) AND (2, 1, 0) are minecraft:air -> LOG never fires -> MUST be classified
+      INFRASTRUCTURE_FAILURE, NEVER FAIL_BROKEN_CIRCUIT_REJECTED!
 """
 
 import argparse
@@ -65,7 +71,7 @@ def encode_root(mapping: dict) -> bytes:
     return write_tag(t, "", p)
 
 
-def build_structure_nbt(include_repeater: bool) -> bytes:
+def build_structure_nbt(include_input_wire: bool, include_repeater: bool) -> bytes:
     palette = [
         {"Name": ("str", "minecraft:stone")},  # 0
         {"Name": ("str", "minecraft:air")},  # 1
@@ -90,14 +96,19 @@ def build_structure_nbt(include_repeater: bool) -> bytes:
             "Name": ("str", "minecraft:test_block"),
             "Properties": ("compound", {"mode": ("str", "accept")}),
         },  # 5
+        {
+            "Name": ("str", "minecraft:test_block"),
+            "Properties": ("compound", {"mode": ("str", "log")}),
+        },  # 6
     ]
 
     blocks = []
-    # Solid stone floor at y=0, x=0..4, z=0
+    # Full solid stone floor at y=0, x=0..4, z=0..2 (symmetric under all 4 rotations)
     for x in range(5):
-        blocks.append({"pos": ("list", ("int", [x, 0, 0])), "state": ("int", 0)})
+        for z in range(3):
+            blocks.append({"pos": ("list", ("int", [x, 0, z])), "state": ("int", 0)})
 
-    # y=1 circuit line
+    # y=1 main circuit line (z=0) + input-wire activation LOG tap (z=1..2)
     blocks.append(
         {
             "pos": ("list", ("int", [0, 1, 0])),
@@ -107,13 +118,35 @@ def build_structure_nbt(include_repeater: bool) -> bytes:
                 {
                     "id": ("str", "minecraft:test_block"),
                     "mode": ("str", "start"),
-                    "message": ("str", ""),
+                    "message": ("str", "HOTCOCO_START_TRIGGERED"),
                     "powered": ("byte", 0),
                 },
             ),
         }
     )
-    blocks.append({"pos": ("list", ("int", [1, 1, 0])), "state": ("int", 3)})
+    blocks.append(
+        {
+            "pos": ("list", ("int", [1, 1, 0])),
+            "state": ("int", 3 if include_input_wire else 1),
+        }
+    )
+    # LOG tap branch: (1,1,1) wire -> (1,1,2) test_block[mode=log]; diagonally separated from START (0,1,0)
+    blocks.append({"pos": ("list", ("int", [1, 1, 1])), "state": ("int", 3)})
+    blocks.append(
+        {
+            "pos": ("list", ("int", [1, 1, 2])),
+            "state": ("int", 6),
+            "nbt": (
+                "compound",
+                {
+                    "id": ("str", "minecraft:test_block"),
+                    "mode": ("str", "log"),
+                    "message": ("str", "HOTCOCO_INPUT_WIRE_ACTIVATED"),
+                    "powered": ("byte", 0),
+                },
+            ),
+        }
+    )
     blocks.append(
         {
             "pos": ("list", ("int", [2, 1, 0])),
@@ -139,7 +172,7 @@ def build_structure_nbt(include_repeater: bool) -> bytes:
 
     root = {
         "DataVersion": ("int", 4903),
-        "size": ("list", ("int", [5, 2, 1])),
+        "size": ("list", ("int", [5, 2, 3])),
         "palette": ("list", ("compound", palette)),
         "blocks": ("list", ("compound", blocks)),
         "entities": ("list", ("compound", [])),
@@ -160,7 +193,7 @@ def main() -> int:
 
     mcmeta = {
         "pack": {
-            "description": "HotcocoServerCore Phase 0B Vanilla 26.2 positive & negative redstone controls",
+            "description": "HotcocoServerCore Phase 0B-R1 Vanilla 26.2 positive, negative & no-input controls",
             "min_format": [107, 1],
             "max_format": [107, 1],
         }
@@ -169,8 +202,13 @@ def main() -> int:
         json.dump(mcmeta, f, indent=2)
         f.write("\n")
 
-    for name, has_rep in [("repeater_signal", True), ("repeater_broken", False)]:
-        nbt_bytes = build_structure_nbt(include_repeater=has_rep)
+    specs = [
+        ("repeater_signal", True, True),
+        ("repeater_broken", True, False),
+        ("repeater_no_input", False, False),
+    ]
+    for name, has_in, has_rep in specs:
+        nbt_bytes = build_structure_nbt(include_input_wire=has_in, include_repeater=has_rep)
         with gzip.GzipFile(os.path.join(struct_dir, f"{name}.nbt"), "wb", mtime=0) as f:
             f.write(nbt_bytes)
         inst = {
@@ -185,7 +223,7 @@ def main() -> int:
             json.dump(inst, f, indent=2)
             f.write("\n")
 
-    print(f"Generated Vanilla 26.2 GameTest datapack in {pack_dir}")
+    print(f"Generated Vanilla 26.2 GameTest datapack (3 structures: signal, broken, no_input) in {pack_dir}")
     return 0
 
 

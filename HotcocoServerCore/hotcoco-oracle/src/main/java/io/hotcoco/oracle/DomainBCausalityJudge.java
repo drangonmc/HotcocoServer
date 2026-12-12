@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 package io.hotcoco.oracle;
 
+import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 /**
- * L4 Domain B: Causal ordering and conservation judge.
- * Pairs events by stable identity, enforces pre-declared causal dependency edges (with allowed tick window),
- * and rejects lost commits, duplicate handoffs, causal inversions, and cross-generation writes.
+ * L4 Domain B: Causal ordering and overflow-proof conservation judge (Phase 0B-R1 hardened).
+ * Uses BigInteger accumulation so 32-bit/64-bit integer wrap-around can never mask conservation violations.
  */
 public final class DomainBCausalityJudge {
 
@@ -34,7 +34,7 @@ public final class DomainBCausalityJudge {
 
     public OracleVerdict.Decision evaluate(
         final long expectedGeneration,
-        final int expectedNetConservationDelta,
+        final long expectedNetConservationDelta,
         final List<DependencyEdge> edges,
         final List<CausalEvent> events
     ) {
@@ -45,7 +45,7 @@ public final class DomainBCausalityJudge {
             );
         }
         final Map<String, CausalEvent> byId = new HashMap<>();
-        int netDelta = 0;
+        BigInteger netDelta = BigInteger.ZERO;
         for (final CausalEvent ev : events) {
             if (ev.generation() != expectedGeneration) {
                 return new OracleVerdict.Decision(
@@ -60,12 +60,13 @@ public final class DomainBCausalityJudge {
                     "Domain B duplicate handoff/commit detected for stableId=" + ev.stableId()
                 );
             }
-            netDelta += ev.deltaUnits();
+            netDelta = netDelta.add(BigInteger.valueOf(ev.deltaUnits()));
         }
-        if (netDelta != expectedNetConservationDelta) {
+        final BigInteger expected = BigInteger.valueOf(expectedNetConservationDelta);
+        if (!netDelta.equals(expected)) {
             return new OracleVerdict.Decision(
                 OracleVerdict.FAIL_MISMATCH,
-                "Domain B conservation violation: netDelta=" + netDelta + " != expected " + expectedNetConservationDelta
+                "Domain B conservation violation: netDelta=" + netDelta + " != expected " + expected
             );
         }
         for (final DependencyEdge edge : edges) {

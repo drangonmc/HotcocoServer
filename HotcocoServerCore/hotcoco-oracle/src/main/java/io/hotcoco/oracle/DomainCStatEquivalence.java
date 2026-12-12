@@ -4,14 +4,44 @@ package io.hotcoco.oracle;
 import java.util.List;
 
 /**
- * L4 Domain C: Statistical equivalence judge (paired samples, two-sided 95% confidence interval
- * compared against pre-declared equivalence margin [-epsilon, +epsilon]).
+ * L4 Domain C: Statistical equivalence judge (Phase 0B-R1 hardened with NIST Student-t critical values).
  *
- * Explicitly forbids equating "statistically non-significant" with "equivalent":
- * - Any hard conservation or range violation fails immediately.
- * - Underpowered samples (n < minSamples or CI straddling boundary) return INCONCLUSIVE, NEVER PASS.
+ * Uses two-sided 95% (alpha=0.05, t_{0.975, df}) Student-t critical values tabulated from NIST
+ * Engineering Statistics Handbook §1.3.6.7.2 so small degrees of freedom (e.g. df=1 -> t=12.7062)
+ * never produce artificially narrow confidence intervals.
  */
 public final class DomainCStatEquivalence {
+
+    /** Exact two-sided 95% (t_{0.975, df}) Student-t critical values for df = 1..30 (index = df). */
+    private static final double[] T_CRIT_95_DF_1_TO_30 = {
+        Double.NaN,
+        12.7062, 4.3027, 3.1824, 2.7764, 2.5706,
+        2.4469,  2.3646, 2.3060, 2.2622, 2.2281,
+        2.2010,  2.1788, 2.1604, 2.1448, 2.1314,
+        2.1199,  2.1098, 2.1009, 2.0930, 2.0860,
+        2.0796,  2.0739, 2.0687, 2.0639, 2.0595,
+        2.0555,  2.0518, 2.0484, 2.0452, 2.0423
+    };
+
+    /** Returns exact (df <= 30) or conservative upper-bound (df > 30) two-sided 95% Student-t critical value. */
+    public static double studentTCritical95(final int df) {
+        if (df < 1) {
+            throw new IllegalArgumentException("Degrees of freedom must be >= 1, got " + df);
+        }
+        if (df <= 30) {
+            return T_CRIT_95_DF_1_TO_30[df];
+        }
+        if (df <= 40) {
+            return 2.0423; // conservative upper bound (t_{0.975, 30})
+        }
+        if (df <= 60) {
+            return 2.0211; // conservative upper bound (t_{0.975, 40})
+        }
+        if (df <= 120) {
+            return 2.0003; // conservative upper bound (t_{0.975, 60})
+        }
+        return 1.9799; // conservative upper bound (t_{0.975, 120})
+    }
 
     public OracleVerdict.Decision evaluatePaired(
         final List<Double> referenceSamples,
@@ -31,6 +61,12 @@ public final class DomainCStatEquivalence {
             return new OracleVerdict.Decision(
                 OracleVerdict.INFRASTRUCTURE_FAILURE,
                 "Domain C unpaired sample sizes: ref=" + referenceSamples.size() + " vs cand=" + candidateSamples.size()
+            );
+        }
+        if (!Double.isFinite(equivalenceMarginEpsilon) || equivalenceMarginEpsilon <= 0.0) {
+            return new OracleVerdict.Decision(
+                OracleVerdict.INFRASTRUCTURE_FAILURE,
+                "Domain C invalid equivalenceMarginEpsilon: " + equivalenceMarginEpsilon
             );
         }
         final int n = referenceSamples.size();
@@ -72,29 +108,28 @@ public final class DomainCStatEquivalence {
         }
         final double sd = Math.sqrt(varSum / (n - 1));
         final double se = sd / Math.sqrt(n);
-        // Conservative critical factor (2.045 for df>=30, 2.262 for smaller df)
-        final double crit = (n >= 30) ? 2.045 : 2.262;
+        final double crit = studentTCritical95(n - 1);
         final double ciLow = mean - crit * se;
         final double ciHigh = mean + crit * se;
 
         if (ciLow >= -equivalenceMarginEpsilon && ciHigh <= equivalenceMarginEpsilon) {
             return new OracleVerdict.Decision(
                 OracleVerdict.PASS,
-                String.format("Domain C equivalent: 95%% CI [%.4f, %.4f] within [-%.4f, +%.4f] (n=%d)",
-                    ciLow, ciHigh, equivalenceMarginEpsilon, equivalenceMarginEpsilon, n)
+                String.format("Domain C equivalent: 95%% CI [%.4f, %.4f] (t=%.4f, df=%d) within [-%.4f, +%.4f] (n=%d)",
+                    ciLow, ciHigh, crit, n - 1, equivalenceMarginEpsilon, equivalenceMarginEpsilon, n)
             );
         }
         if (ciLow > equivalenceMarginEpsilon || ciHigh < -equivalenceMarginEpsilon) {
             return new OracleVerdict.Decision(
                 OracleVerdict.FAIL_MISMATCH,
-                String.format("Domain C out-of-bounds: 95%% CI [%.4f, %.4f] outside [-%.4f, +%.4f] (n=%d)",
-                    ciLow, ciHigh, equivalenceMarginEpsilon, equivalenceMarginEpsilon, n)
+                String.format("Domain C out-of-bounds: 95%% CI [%.4f, %.4f] (t=%.4f, df=%d) outside [-%.4f, +%.4f] (n=%d)",
+                    ciLow, ciHigh, crit, n - 1, equivalenceMarginEpsilon, equivalenceMarginEpsilon, n)
             );
         }
         return new OracleVerdict.Decision(
             OracleVerdict.INCONCLUSIVE,
-            String.format("Domain C inconclusive (CI crosses equivalence margin): [%.4f, %.4f] vs +/-%.4f (n=%d)",
-                ciLow, ciHigh, equivalenceMarginEpsilon, n)
+            String.format("Domain C inconclusive (CI crosses equivalence margin): [%.4f, %.4f] (t=%.4f, df=%d) vs +/-%.4f (n=%d)",
+                ciLow, ciHigh, crit, n - 1, equivalenceMarginEpsilon, n)
         );
     }
 }

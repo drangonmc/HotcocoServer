@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -51,6 +52,36 @@ public final class Phase0BExecutorPlugin extends JavaPlugin implements Listener 
         "reload", "return", "schedule", "scoreboard", "spectate",
         "spreadplayers", "tag", "team", "teammsg", "trigger", "perf", "save-all"
     );
+
+    /**
+     * Executor-side single-shot trigger gate: blocks duplicate and stale-generation triggers
+     * BEFORE any Minecraft world side effect (TestBlockEntity.trigger()) executes.
+     */
+    private static final class SingleShotTriggerGate {
+        private final long expectedGeneration;
+        private final AtomicBoolean fired = new AtomicBoolean(false);
+        private final AtomicInteger realInvocations = new AtomicInteger(0);
+
+        SingleShotTriggerGate(final long expectedGeneration) {
+            this.expectedGeneration = expectedGeneration;
+        }
+
+        boolean tryTriggerOnce(final long generation, final Runnable worldSideEffect) {
+            if (generation != this.expectedGeneration) {
+                return false;
+            }
+            if (!this.fired.compareAndSet(false, true)) {
+                return false;
+            }
+            this.realInvocations.incrementAndGet();
+            worldSideEffect.run();
+            return true;
+        }
+
+        int realInvocationCount() {
+            return this.realInvocations.get();
+        }
+    }
 
     private ReadOnlyObserverPort observerPort;
 
@@ -118,7 +149,6 @@ public final class Phase0BExecutorPlugin extends JavaPlugin implements Listener 
 
         // Add plugin chunk ticket so target chunk & 3x3 neighborhood reach real TICKING / ENTITY_TICKING state
         world.addPluginChunkTicket(cx, cz, this);
-        // Also ticket the 8 adjacent chunks to guarantee real tick readiness across the entire 3x3 neighborhood
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 if (dx != 0 || dz != 0) {
@@ -136,7 +166,7 @@ public final class Phase0BExecutorPlugin extends JavaPlugin implements Listener 
                     task.cancel();
                     getLogger().severe("[Phase0B-Executor] Readiness timeout: " + hs.reason());
                     writeExecutorReceipt(outDir.resolve("executor-receipt.json"), runId, caseId, caseGen, scenario,
-                        false, false, false, false, "Readiness handshake timeout: " + hs.reason());
+                        false, false, false, false, 0, false, false, "Readiness handshake timeout: " + hs.reason());
                     cleanupTicketsAndShutdown(world);
                 }
                 return;
@@ -146,7 +176,7 @@ public final class Phase0BExecutorPlugin extends JavaPlugin implements Listener 
                 + " (regionId=" + hs.primaryChunkProof().regionId()
                 + ", tick=" + hs.primaryChunkProof().localLogicalTick() + ")");
 
-            // Prepare exact 5-block circuit on solid stone floor (matching Vanilla 26.2 GameTest structure!)
+            // Prepare exact Vanilla-mirrored circuit + input LOG branch on solid stone floor
             placeCircuitFixture(world, baseX, baseY, baseZ, placeRepeater);
 
             // Wait 2 setup logical ticks (matching Vanilla setup_ticks: 2) before opening observation & firing START
@@ -154,7 +184,7 @@ public final class Phase0BExecutorPlugin extends JavaPlugin implements Listener 
                 final ReadinessHandshake preTrigger = observerPort.queryReadinessOnOwnerThread(runId, caseId, caseGen, world.getName(), cx, cz);
                 if (!preTrigger.ready()) {
                     writeExecutorReceipt(outDir.resolve("executor-receipt.json"), runId, caseId, caseGen, scenario,
-                        false, false, false, false, "Pre-trigger recheck failed: " + preTrigger.reason());
+                        false, false, false, false, 0, false, false, "Pre-trigger recheck failed: " + preTrigger.reason());
                     cleanupTicketsAndShutdown(world);
                     return;
                 }
@@ -172,26 +202,33 @@ public final class Phase0BExecutorPlugin extends JavaPlugin implements Listener 
                 );
                 if (!opened) {
                     writeExecutorReceipt(outDir.resolve("executor-receipt.json"), runId, caseId, caseGen, scenario,
-                        false, false, false, false, "Observer rejected session open");
+                        false, false, false, false, 0, false, false, "Observer rejected session open");
                     cleanupTicketsAndShutdown(world);
                     return;
                 }
 
-                // Trigger START TestBlockEntity ONCE
                 final ServerLevel serverLevel = ((CraftWorld) world).getHandle();
                 final BlockEntity startBe = serverLevel.getBlockEntity(new BlockPos(baseX, baseY, baseZ));
                 if (!(startBe instanceof TestBlockEntity startTestBe)) {
                     writeExecutorReceipt(outDir.resolve("executor-receipt.json"), runId, caseId, caseGen, scenario,
-                        false, false, false, false, "START TestBlockEntity missing after fixture placement");
+                        false, false, false, false, 0, false, false, "START TestBlockEntity missing after fixture placement");
                     cleanupTicketsAndShutdown(world);
                     return;
                 }
-                startTestBe.trigger();
 
-                final boolean ackAccepted = observerPort.acknowledgeStartTriggerOnOwnerThread(runId, caseId, caseGen);
-                // Live proof that duplicate trigger & stale-generation ack are rejected
-                final boolean dupRejected = !observerPort.acknowledgeStartTriggerOnOwnerThread(runId, caseId, caseGen);
-                final boolean staleRejected = !observerPort.acknowledgeStartTriggerOnOwnerThread(runId, caseId, caseGen - 1L);
+                // Single-shot gate: execute real START trigger ONCE, then prove duplicate & stale triggers
+                // are blocked BEFORE executing any world side effect (realTriggerInvocations stays 1).
+                final SingleShotTriggerGate triggerGate = new SingleShotTriggerGate(caseGen);
+                final boolean firstTriggered = triggerGate.tryTriggerOnce(caseGen, startTestBe::trigger);
+                final boolean secondTriggerBlocked = !triggerGate.tryTriggerOnce(caseGen, startTestBe::trigger);
+                final boolean staleGenTriggerBlocked = !triggerGate.tryTriggerOnce(caseGen - 1L, startTestBe::trigger);
+                final int realInvocations = triggerGate.realInvocationCount();
+
+                final boolean ackAccepted = firstTriggered
+                    && observerPort.acknowledgeStartTriggerOnOwnerThread(runId, caseId, caseGen);
+                // Live proof that duplicate & stale-generation observer ACKs are also rejected
+                final boolean dupAckRejected = !observerPort.acknowledgeStartTriggerOnOwnerThread(runId, caseId, caseGen);
+                final boolean staleAckRejected = !observerPort.acknowledgeStartTriggerOnOwnerThread(runId, caseId, caseGen - 1L);
 
                 // Poll until observer finishes full >= 16 valid logical ticks window
                 final AtomicInteger watchTicks = new AtomicInteger(0);
@@ -201,13 +238,16 @@ public final class Phase0BExecutorPlugin extends JavaPlugin implements Listener 
                         waitDone.cancel();
                         final ObservationWindowReport rep = observerPort.getCompletedReport(runId, caseId);
                         writeExecutorReceipt(outDir.resolve("executor-receipt.json"), runId, caseId, caseGen, scenario,
-                            true, ackAccepted, dupRejected, staleRejected,
+                            true, ackAccepted, dupAckRejected, staleAckRejected,
+                            realInvocations, secondTriggerBlocked, staleGenTriggerBlocked,
                             rep != null ? "COMPLETED validTicks=" + rep.validLogicalTicksObserved() : "NULL_REPORT");
                         cleanupTicketsAndShutdown(world);
                     } else if (wt >= 120) {
                         waitDone.cancel();
                         writeExecutorReceipt(outDir.resolve("executor-receipt.json"), runId, caseId, caseGen, scenario,
-                            true, ackAccepted, dupRejected, staleRejected, "TIMEOUT_WAITING_FOR_OBSERVER_WINDOW");
+                            true, ackAccepted, dupAckRejected, staleAckRejected,
+                            realInvocations, secondTriggerBlocked, staleGenTriggerBlocked,
+                            "TIMEOUT_WAITING_FOR_OBSERVER_WINDOW");
                         cleanupTicketsAndShutdown(world);
                     }
                 }, 1L, 1L);
@@ -246,7 +286,7 @@ public final class Phase0BExecutorPlugin extends JavaPlugin implements Listener 
                 minTicks, traceOut, reportOut
             );
             writeExecutorReceipt(outDir.resolve("executor-receipt.json"), runId, caseId, caseGen, "INFRA_UNREADY_CHUNK",
-                hs.ready(), false, false, false, "Intentional unready chunk handshake: " + hs.reason());
+                hs.ready(), false, false, false, 0, false, false, "Intentional unready chunk handshake: " + hs.reason());
             Bukkit.shutdown();
         }, 5L);
     }
@@ -259,21 +299,33 @@ public final class Phase0BExecutorPlugin extends JavaPlugin implements Listener 
         final boolean placeRepeater
     ) {
         final ServerLevel level = ((CraftWorld) world).getHandle();
-        // Clear 7x4x5 volume around fixture and place solid stone floor at baseY - 1
+        // Clear 7x4x6 volume around fixture and place solid stone floor at baseY - 1
         for (int dx = -1; dx <= 5; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
+            for (int dz = -2; dz <= 3; dz++) {
                 level.setBlock(new BlockPos(baseX + dx, baseY - 1, baseZ + dz), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
                 for (int dy = 0; dy <= 2; dy++) {
                     level.setBlock(new BlockPos(baseX + dx, baseY + dy, baseZ + dz), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 }
             }
         }
-        // (0): START test_block
+        // (0,0): START test_block
+        final BlockPos startPos = new BlockPos(baseX, baseY, baseZ);
         final BlockState startState = Blocks.TEST_BLOCK.defaultBlockState().setValue(TestBlock.MODE, TestBlockMode.START);
-        level.setBlock(new BlockPos(baseX, baseY, baseZ), startState, Block.UPDATE_ALL);
-        // (1): input redstone_wire
+        level.setBlock(startPos, startState, Block.UPDATE_ALL);
+        if (level.getBlockEntity(startPos) instanceof TestBlockEntity startBe) {
+            startBe.setMessage("HOTCOCO_START_TRIGGERED");
+        }
+        // (1,0): input redstone_wire
         level.setBlock(new BlockPos(baseX + 1, baseY, baseZ), Blocks.REDSTONE_WIRE.defaultBlockState(), Block.UPDATE_ALL);
-        // (2): repeater[facing=west,delay=1] (positive) OR air (negative)
+        // (1,1) -> (1,2): Vanilla-mirrored input-activation LOG branch (only reachable through input wire at (1,0))
+        level.setBlock(new BlockPos(baseX + 1, baseY, baseZ + 1), Blocks.REDSTONE_WIRE.defaultBlockState(), Block.UPDATE_ALL);
+        final BlockPos logPos = new BlockPos(baseX + 1, baseY, baseZ + 2);
+        final BlockState logState = Blocks.TEST_BLOCK.defaultBlockState().setValue(TestBlock.MODE, TestBlockMode.LOG);
+        level.setBlock(logPos, logState, Block.UPDATE_ALL);
+        if (level.getBlockEntity(logPos) instanceof TestBlockEntity logBe) {
+            logBe.setMessage("HOTCOCO_INPUT_WIRE_ACTIVATED");
+        }
+        // (2,0): repeater[facing=west,delay=1] (positive) OR air (negative)
         if (placeRepeater) {
             final BlockState repState = Blocks.REPEATER.defaultBlockState()
                 .setValue(RepeaterBlock.FACING, Direction.WEST)
@@ -282,9 +334,9 @@ public final class Phase0BExecutorPlugin extends JavaPlugin implements Listener 
         } else {
             level.setBlock(new BlockPos(baseX + 2, baseY, baseZ), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
-        // (3): output redstone_wire
+        // (3,0): output redstone_wire
         level.setBlock(new BlockPos(baseX + 3, baseY, baseZ), Blocks.REDSTONE_WIRE.defaultBlockState(), Block.UPDATE_ALL);
-        // (4): ACCEPT test_block
+        // (4,0): ACCEPT test_block
         final BlockState acceptState = Blocks.TEST_BLOCK.defaultBlockState().setValue(TestBlock.MODE, TestBlockMode.ACCEPT);
         level.setBlock(new BlockPos(baseX + 4, baseY, baseZ), acceptState, Block.UPDATE_ALL);
     }
@@ -332,6 +384,9 @@ public final class Phase0BExecutorPlugin extends JavaPlugin implements Listener 
         final boolean triggerAckAccepted,
         final boolean duplicateTriggerRejected,
         final boolean staleAckRejected,
+        final int realTriggerInvocations,
+        final boolean secondTriggerBlockedBeforeSideEffect,
+        final boolean staleGenTriggerBlockedBeforeSideEffect,
         final String note
     ) {
         final String json = "{\n"
@@ -343,6 +398,9 @@ public final class Phase0BExecutorPlugin extends JavaPlugin implements Listener 
             + "  \"trigger_ack_accepted\": " + triggerAckAccepted + ",\n"
             + "  \"duplicate_trigger_rejected\": " + duplicateTriggerRejected + ",\n"
             + "  \"stale_ack_rejected\": " + staleAckRejected + ",\n"
+            + "  \"real_trigger_invocations\": " + realTriggerInvocations + ",\n"
+            + "  \"second_trigger_blocked_before_side_effect\": " + secondTriggerBlockedBeforeSideEffect + ",\n"
+            + "  \"stale_gen_trigger_blocked_before_side_effect\": " + staleGenTriggerBlockedBeforeSideEffect + ",\n"
             + "  \"note\": \"" + esc(note) + "\"\n"
             + "}\n";
         try {

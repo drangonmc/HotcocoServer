@@ -526,11 +526,69 @@ public final class Phase0BObserverPlugin extends JavaPlugin implements ReadOnlyO
                 outPower = ap.getPower();
             }
 
-            if (acceptTriggered && !session.outputDetected) {
+            // Count strictly post-trigger continuous valid logical ticks (T0+1 .. T0+16) and emit an explicit
+            // REGION_TICK_END record for EVERY tick so downstream judges recompute the full window from events.
+            if (currTick > session.triggerLogicalTickT0) {
+                if (currTick != session.lastObservedLogicalTick + 1L) {
+                    session.regionStallDetected = true;
+                    session.observerFailureReason = "Non-consecutive logical tick progression: last="
+                        + session.lastObservedLogicalTick + ", curr=" + currTick;
+                    finalizeSession(session);
+                    continue;
+                }
+                session.lastObservedLogicalTick = currTick;
+                session.validLogicalTicksObserved++;
+
+                final int prevAcceptSig = session.outputDetected ? 15 : 0;
+                boolean firstAcceptThisTick = false;
+                if (acceptTriggered && !session.outputDetected) {
+                    firstAcceptThisTick = true;
+                    session.outputDetected = true;
+                    session.outputLogicalTick = currTick;
+                    session.outputRedstoneTime = currRedstone;
+                    session.outputDelayLogicalTicks = (int) (currTick - session.triggerLogicalTickT0);
+                    session.outputDelayRedstoneTicks = (int) (currRedstone - session.triggerRedstoneTimeT0);
+                }
+                final int currAcceptSig = (acceptTriggered || session.outputDetected) ? 15 : 0;
+                final String tickNote;
+                if (firstAcceptThisTick) {
+                    tickNote = "ACCEPT triggered (tick " + session.validLogicalTicksObserved
+                        + "/" + session.minRequiredLogicalTicks
+                        + ", outputWirePower=" + outPower
+                        + ", redstoneDelay=" + session.outputDelayRedstoneTicks
+                        + ", logicalDelay=" + session.outputDelayLogicalTicks + ")";
+                } else if (session.validLogicalTicksObserved >= session.minRequiredLogicalTicks) {
+                    tickNote = "Window complete: validLogicalTicksObserved=" + session.validLogicalTicksObserved
+                        + " (outputWirePower=" + outPower + ")";
+                } else {
+                    tickNote = "Tick " + session.validLogicalTicksObserved
+                        + "/" + session.minRequiredLogicalTicks
+                        + " (outputWirePower=" + outPower + ")";
+                }
+                appendEvent(
+                    session,
+                    Phase0BProtocol.ObservationPhase.REGION_TICK_END,
+                    currTick,
+                    currRedstone,
+                    region.id,
+                    session.acceptX,
+                    session.acceptY,
+                    session.acceptZ,
+                    "minecraft:test_block[mode=accept]",
+                    prevAcceptSig,
+                    currAcceptSig,
+                    tickNote
+                );
+
+                if (session.validLogicalTicksObserved >= session.minRequiredLogicalTicks) {
+                    finalizeSession(session);
+                }
+            } else if (acceptTriggered && !session.outputDetected) {
+                // Defensive capture if a 0-tick circuit ever triggered on T0 itself
                 session.outputDetected = true;
                 session.outputLogicalTick = currTick;
                 session.outputRedstoneTime = currRedstone;
-                session.outputDelayLogicalTicks = (int) (currTick - session.triggerLogicalTickT0);
+                session.outputDelayLogicalTicks = 0;
                 session.outputDelayRedstoneTicks = (int) (currRedstone - session.triggerRedstoneTimeT0);
                 appendEvent(
                     session,
@@ -544,40 +602,8 @@ public final class Phase0BObserverPlugin extends JavaPlugin implements ReadOnlyO
                     "minecraft:test_block[mode=accept]",
                     0,
                     15,
-                    "ACCEPT triggered (outputWirePower=" + outPower
-                        + ", redstoneDelay=" + session.outputDelayRedstoneTicks
-                        + ", logicalDelay=" + session.outputDelayLogicalTicks + ")"
+                    "ACCEPT triggered at T0 (outputWirePower=" + outPower + ")"
                 );
-            }
-
-            // Count strictly post-trigger continuous valid logical ticks (T0+1 .. T0+16)
-            if (currTick > session.triggerLogicalTickT0) {
-                if (currTick != session.lastObservedLogicalTick + 1L) {
-                    session.regionStallDetected = true;
-                    session.observerFailureReason = "Non-consecutive logical tick progression: last="
-                        + session.lastObservedLogicalTick + ", curr=" + currTick;
-                    finalizeSession(session);
-                    continue;
-                }
-                session.lastObservedLogicalTick = currTick;
-                session.validLogicalTicksObserved++;
-                if (session.validLogicalTicksObserved >= session.minRequiredLogicalTicks) {
-                    appendEvent(
-                        session,
-                        Phase0BProtocol.ObservationPhase.REGION_TICK_END,
-                        currTick,
-                        currRedstone,
-                        region.id,
-                        session.acceptX,
-                        session.acceptY,
-                        session.acceptZ,
-                        "minecraft:test_block[mode=accept]",
-                        acceptTriggered ? 15 : 0,
-                        acceptTriggered ? 15 : 0,
-                        "Window complete: validLogicalTicksObserved=" + session.validLogicalTicksObserved
-                    );
-                    finalizeSession(session);
-                }
             }
         }
     }

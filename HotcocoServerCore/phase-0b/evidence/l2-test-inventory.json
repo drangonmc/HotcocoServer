@@ -42,12 +42,46 @@
       "failed": 0
     }
   },
+  "paper_same_commit_status": "EXECUTED_INDEPENDENTLY_ON_STANDALONE_PAPER_5d4f9bd0",
+  "paper_same_commit_5d4f9bd0_junit_results": {
+    "paper_api_test": {
+      "xml_suite_files": 40,
+      "discovered": 519,
+      "executed": 517,
+      "skipped": 2,
+      "failed": 0,
+      "failures": 0,
+      "errors": 0,
+      "minecraft_command_permissions_test_record": null
+    },
+    "paper_server_test": {
+      "xml_suite_files": 108,
+      "discovered": 9168,
+      "executed": 9146,
+      "skipped": 22,
+      "failed": 0,
+      "failures": 0,
+      "errors": 0,
+      "minecraft_command_permissions_test_record": {
+        "suite_name": "io.papermc.paper.permissions.MinecraftCommandPermissionsTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      }
+    },
+    "combined_totals": {
+      "discovered": 9687,
+      "executed": 9663,
+      "skipped": 24,
+      "failed": 0
+    }
+  },
   "patch_0003_honest_annotation": {
     "early_return_confirmed_in_patch": true,
     "affected_test": "io.papermc.paper.permissions.MinecraftCommandPermissionsTest#test()",
-    "explanation": "JUnit reports this test as executed/passed because Folia patch 0003 inserts 'if (true) return;' at line 1 of test(). Its assertions did NOT actually execute; therefore Phase 0B adds an explicit live runtime disabled-commands audit on T."
+    "explanation": "Folia JUnit reports this test as executed/passed because Folia patch 0003 inserts 'if (true) return;' at line 1 of test(). Its assertions did NOT execute in Folia; therefore Phase 0B-R1 pairs real standalone Paper 5d4f9bd0 JUnit execution with a live runtime disabled-commands audit on Candidate T."
   },
-  "paper_same_commit_status": "NOT_EXECUTED_SEPARATELY_IN_0B (Paper 5d4f9bd0 shares the exact same src/test tree inside upstream-folia minus the 2 listed Folia patches; raw JUnit execution on standalone Paper 5d4f9bd0 is transparently marked UNEXECUTED rather than fabricated).",
   "live_runtime_disabled_commands_audit_on_T": {
     "checked_commands_count": 18,
     "disabled_absent_count": 18,

@@ -85,7 +85,7 @@ if [ "${HOTCOCO_PHASE0B_LIB_ONLY:-0}" = "1" ]; then
 fi
 
 if [ "$#" -lt 4 ]; then
-  echo "Usage: $0 <vanilla-26.2-jar> <baseline-U-jar> <upstream-folia-dir> <fresh-sandbox-root> [port]" >&2
+  echo "Usage: $0 <vanilla-26.2-jar> <baseline-U-jar> <upstream-folia-dir> <fresh-sandbox-root> [port] [upstream-paper-dir]" >&2
   exit 1
 fi
 
@@ -94,6 +94,10 @@ BASE_U_JAR="$(realpath "$2")"
 UPSTREAM_FOLIA="$(realpath "$3")"
 SANDBOX="$(realpath -m "$4")"
 PORT="${5:-25576}"
+UPSTREAM_PAPER=""
+if [ "$#" -ge 6 ] && [ -n "${6:-}" ]; then
+  UPSTREAM_PAPER="$(realpath "$6")"
+fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CORE_DIR="$(realpath "$SCRIPT_DIR/../..")"
@@ -114,7 +118,7 @@ VANILLA_SHA="$(verify_file_sha256 "$VANILLA_JAR" "${EXPECTED_VANILLA_SHA256:-$DE
 U_OUTER_SHA="$(verify_file_sha256 "$BASE_U_JAR" "${EXPECTED_U_OUTER_SHA256:-$DEFAULT_U_OUTER_SHA256}" "baseline-U-outer")"
 echo "=== [init] Verified Vanilla 26.2 ($VANILLA_SHA) & Baseline U ($U_OUTER_SHA) ==="
 
-# 2. Build Phase 0B Layer 1 + Observer + Executor & run L1 bytecode audit
+# 2. Build Phase 0B Layer 1 + Observer + Executor & run L1 bytecode audit (strict allowlist + full descriptors)
 bash "$SCRIPT_DIR/build_phase0b_modules.sh" "$CORE_DIR" "$UPSTREAM_FOLIA" "$SANDBOX/build"
 cp "$SANDBOX/build/l1-architecture-audit.json" "$EV/l1-architecture-audit.json"
 cp "$SANDBOX/build/built-jars.sha256" "$EV/built-jars.sha256"
@@ -126,14 +130,15 @@ ORACLE_JAR="$SANDBOX/build/jars/hotcoco-oracle.jar"
 OBSERVER_SHA="$(sha256sum "$OBSERVER_JAR" | awk '{print $1}')"
 EXECUTOR_SHA="$(sha256sum "$EXECUTOR_JAR" | awk '{print $1}')"
 
-# 3. Run Layer 1 Oracle 22-case self-checks
+# 3. Run Layer 1 Oracle 28-case self-checks (including R1 subTickOrder, BigInteger, NIST df=1 t=12.7062)
 echo "=== [L4 Self-Checks] Running Layer 1 OracleSelfCheckMain ==="
 "$JAVA_BIN" -cp "$SPI_JAR:$ORACLE_JAR" io.hotcoco.oracle.OracleSelfCheckMain \
   --out-json "$EV/l4-oracle-selfchecks.json" >/dev/null
 
-# 4. Run Official Vanilla 26.2 GameTest Dual-End Controls (isolated fresh dirs)
-echo "=== [Vanilla 26.2] Preparing GameTest datapack & unpacking Vanilla server ==="
+# 4. Run Official Vanilla 26.2 GameTest Controls (positive, verify400, broken, AND live no_input infra failure!)
+echo "=== [Vanilla 26.2] Preparing GameTest datapack (with LOG input-wire proof) & unpacking Vanilla server ==="
 PACKS_DIR="$SANDBOX/vanilla/packs"
+PACK_BASE="$PACKS_DIR/hotcoco-phase0b/data/hotcoco"
 python3 "$SCRIPT_DIR/generate_vanilla_datapack.py" --packs-root "$PACKS_DIR"
 
 VANILLA_WORK="$SANDBOX/vanilla/work"
@@ -167,22 +172,47 @@ run_vanilla_gametest() {
   echo "=== [Vanilla:$label] Exited with expected code $rc ==="
 }
 
-# 4a. Vanilla positive single run (1/1 PASS, rc=0)
+# 4a. Vanilla positive single run (1/1 PASS, rc=0, >=1 LOG input-wire proof)
 run_vanilla_gametest "signal" 0 --tests "hotcoco:repeater_signal"
 python3 "$SCRIPT_DIR/judge_phase0b_run.py" vanilla \
-  --xml "$EV/vanilla-signal.xml" --expected-tests 1 --expected-failures 0 --expected-test-substr "repeater_signal"
+  --xml "$EV/vanilla-signal.xml" \
+  --log "$EV/vanilla-signal.log" \
+  --structure-nbt "$PACK_BASE/structure/repeater_signal.nbt" \
+  --test-instance-json "$PACK_BASE/test_instance/repeater_signal.json" \
+  --expected-tests 1 --expected-failures 0 --expected-verdict "PASS" --expected-test-substr "repeater_signal" \
+  | tee "$EV/vanilla-signal-judge.json"
 
-# 4b. Vanilla positive 400x rotation verify run (400/400 PASS, rc=0)
+# 4b. Vanilla positive 400x rotation verify run (400/400 PASS, rc=0, >=400 LOG input-wire proofs)
 run_vanilla_gametest "verify400" 0 --verify=true --tests "hotcoco:repeater_signal"
 python3 "$SCRIPT_DIR/judge_phase0b_run.py" vanilla \
-  --xml "$EV/vanilla-verify400.xml" --expected-tests 400 --expected-failures 0 --expected-test-substr "repeater_signal"
+  --xml "$EV/vanilla-verify400.xml" \
+  --log "$EV/vanilla-verify400.log" \
+  --structure-nbt "$PACK_BASE/structure/repeater_signal.nbt" \
+  --test-instance-json "$PACK_BASE/test_instance/repeater_signal.json" \
+  --expected-tests 400 --expected-failures 0 --expected-verdict "PASS" --expected-test-substr "repeater_signal" \
+  | tee "$EV/vanilla-verify400-judge.json"
 
-# 4c. Vanilla negative control: repeater removed (1/1 FAIL, rc=1)
+# 4c. Vanilla negative control: repeater removed, input wire INTACT (1/1 FAIL, rc=1, >=1 LOG proof -> FAIL_BROKEN_CIRCUIT_REJECTED)
 run_vanilla_gametest "broken" 1 --tests "hotcoco:repeater_broken"
 python3 "$SCRIPT_DIR/judge_phase0b_run.py" vanilla \
-  --xml "$EV/vanilla-broken.xml" --expected-tests 1 --expected-failures 1 --expected-test-substr "repeater_broken"
+  --xml "$EV/vanilla-broken.xml" \
+  --log "$EV/vanilla-broken.log" \
+  --structure-nbt "$PACK_BASE/structure/repeater_broken.nbt" \
+  --test-instance-json "$PACK_BASE/test_instance/repeater_broken.json" \
+  --expected-tests 1 --expected-failures 1 --expected-verdict "FAIL_BROKEN_CIRCUIT_REJECTED" --expected-test-substr "repeater_broken" \
+  | tee "$EV/vanilla-broken-judge.json"
 
-# 4d. Vanilla guard: --verify=true WITHOUT --tests must fail non-zero
+# 4d. Vanilla live B1 adversarial control: repeater AND input wire removed (0 LOG proofs -> INFRASTRUCTURE_FAILURE, NEVER FAIL_BROKEN_CIRCUIT_REJECTED!)
+run_vanilla_gametest "no_input" 1 --tests "hotcoco:repeater_no_input"
+python3 "$SCRIPT_DIR/judge_phase0b_run.py" vanilla \
+  --xml "$EV/vanilla-no_input.xml" \
+  --log "$EV/vanilla-no_input.log" \
+  --structure-nbt "$PACK_BASE/structure/repeater_no_input.nbt" \
+  --test-instance-json "$PACK_BASE/test_instance/repeater_no_input.json" \
+  --expected-tests 1 --expected-failures 1 --expected-verdict "INFRASTRUCTURE_FAILURE" --expected-test-substr "repeater_no_input" \
+  | tee "$EV/vanilla-no_input-judge.json"
+
+# 4e. Vanilla guard: --verify=true WITHOUT --tests must fail non-zero
 MISS_RC=0
 (cd "$VANILLA_WORK" && "$JAVA_BIN" -Xmx512m -cp "$VANILLA_CP" net.minecraft.gametest.Main --universe "$SANDBOX/vanilla/universe-notests" --verify=true) >"$EV/vanilla-verify-no-tests.log" 2>&1 || MISS_RC=$?
 if [ "$MISS_RC" -eq 0 ]; then
@@ -197,9 +227,11 @@ run_candidate_t_session() {
   local case_id="$2"
   local scenario="$3"
   local expected_verdict="$4"
-  local expected_delay="$5"
-  local audit_cmds="$6"
-  local require_guards="$7"
+  local expected_redstone_delay="$5"
+  local expected_logical_delay="$6"
+  local audit_cmds="$7"
+  local require_guards="$8"
+  local expected_failure_substr="${9:-}"
 
   # Re-verify outer U + observer + executor hashes right before EVERY launch
   verify_file_sha256 "$BASE_U_JAR" "$U_OUTER_SHA" "${label}-U-outer" >/dev/null
@@ -227,12 +259,12 @@ allow-flight=true
 max-players=2
 view-distance=6
 simulation-distance=6
-motd=HotcocoServerCore Phase 0B Candidate T ($label)
+motd=HotcocoServerCore Phase 0B-R1 Candidate T ($label)
 enable-rcon=false
 enable-query=false
 EOF
 
-  local run_id="phase0b-${label}-$(date -u +%Y%m%dT%H%M%SZ)"
+  local run_id="phase0b-r1-${label}-$(date -u +%Y%m%dT%H%M%SZ)"
   cat > "$sdir/phase0b-run.properties" <<EOF
 run_id=$run_id
 case_id=$case_id
@@ -269,35 +301,47 @@ EOF
   assert_grep_fixed "[Phase0B-Executor] Enabled separate fixture executor" "$log"
 
   local extra_flags=()
-  if [ "$expected_delay" != "-1" ]; then
-    extra_flags+=(--expected-redstone-delay-ticks "$expected_delay")
+  if [ "$expected_redstone_delay" != "-1" ]; then
+    extra_flags+=(--expected-redstone-delay-ticks "$expected_redstone_delay")
+  fi
+  if [ "$expected_logical_delay" != "-1" ]; then
+    extra_flags+=(--expected-logical-delay-ticks "$expected_logical_delay")
   fi
   if [ "$require_guards" = "true" ]; then
     extra_flags+=(--require-guard-proofs)
+  fi
+  if [ -n "$expected_failure_substr" ]; then
+    extra_flags+=(--expected-failure-substr "$expected_failure_substr")
   fi
 
   python3 "$SCRIPT_DIR/judge_phase0b_run.py" candidate-t \
     --report "$outdir/observer-report.json" \
     --trace "$outdir/observer-trace.jsonl" \
+    --receipt "$outdir/executor-receipt.json" \
     --expected-verdict "$expected_verdict" \
     "${extra_flags[@]}" | tee "$outdir/judge-decision.json"
   echo "=== [Candidate-T:$label] VERIFIED: $expected_verdict ==="
 }
 
-# 5a. Candidate T Positive Control (repeater intact, expected delay = 2 ticks, full 16 valid ticks)
-run_candidate_t_session "positive" "repeater_signal" "POSITIVE_REPEATER" "PASS" "2" "true" "true"
+# 5a. Candidate T Positive Control (repeater intact, expected redstone delay=2, logical delay=1, full 16 consecutive ticks)
+run_candidate_t_session "positive" "repeater_signal" "POSITIVE_REPEATER" "PASS" "2" "1" "true" "true" ""
 
-# 5b. Candidate T Negative Control (repeater removed -> air, input proven + full 16 valid ticks -> FAIL_BROKEN_CIRCUIT_REJECTED)
-run_candidate_t_session "negative" "repeater_broken" "NEGATIVE_BROKEN" "FAIL_BROKEN_CIRCUIT_REJECTED" "-1" "false" "true"
+# 5b. Candidate T Negative Control (repeater removed -> air, input proven + full 16 consecutive ticks -> FAIL_BROKEN_CIRCUIT_REJECTED)
+run_candidate_t_session "negative" "repeater_broken" "NEGATIVE_BROKEN" "FAIL_BROKEN_CIRCUIT_REJECTED" "-1" "-1" "false" "true" ""
 
-# 5c. Candidate T Live Infrastructure Failure Control (un-ticketed faraway chunk -> INFRASTRUCTURE_FAILURE, NEVER fake negative pass!)
-run_candidate_t_session "infra-unready" "unready_chunk_control" "INFRA_UNREADY_CHUNK" "INFRASTRUCTURE_FAILURE" "-1" "false" "false"
+# 5c. Candidate T Live Infrastructure Failure Control (un-ticketed faraway chunk -> exact isPositionTickingWithEntitiesLoaded=false!)
+run_candidate_t_session "infra-unready" "unready_chunk_control" "INFRA_UNREADY_CHUNK" "INFRASTRUCTURE_FAILURE" "-1" "-1" "false" "false" "isPositionTickingWithEntitiesLoaded=false"
 
-# 6. Collect L2 JUnit XML Inventory + Live Disabled-Commands Audit
-echo "=== [L2 Inventory] Collecting real :folia-api:test & :folia-server:test counts + disabled commands ==="
-python3 "$SCRIPT_DIR/collect_l2_inventory.py" \
-  --upstream-folia "$UPSTREAM_FOLIA" \
-  --disabled-commands-json "$EV/candidate-t-positive/disabled-commands-audit.json" \
-  --out-json "$EV/l2-test-inventory.json" >/dev/null
+# 6. Collect L2 JUnit XML Inventory (Folia + optional standalone Paper 5d4f9bd0) + Live Disabled-Commands Audit
+echo "=== [L2 Inventory] Collecting fail-closed JUnit counts & live disabled-commands audit ==="
+L2_ARGS=(
+  --upstream-folia "$UPSTREAM_FOLIA"
+  --disabled-commands-json "$EV/candidate-t-positive/disabled-commands-audit.json"
+  --out-json "$EV/l2-test-inventory.json"
+)
+if [ -n "$UPSTREAM_PAPER" ]; then
+  L2_ARGS+=(--upstream-paper "$UPSTREAM_PAPER")
+fi
+python3 "$SCRIPT_DIR/collect_l2_inventory.py" "${L2_ARGS[@]}" >/dev/null
 
-echo "=== PHASE 0B FULL DUAL-END VERIFICATION PASSED ==="
+echo "=== PHASE 0B-R1 FULL DUAL-END VERIFICATION PASSED ==="

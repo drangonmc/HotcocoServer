@@ -8,13 +8,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Strict fail-closed judge for Phase 0B minimal natural-run observation reports.
+ * Strict fail-closed judge for Phase 0B minimal natural-run observation reports (Phase 0B-R1 hardened).
  *
- * Enforces docs/05 §2.2 rules:
- * - Never treats unready chunks, missing triggers, <16 valid logical ticks, topology discontinuity,
- *   region stall, duplicate run/case IDs, duplicate triggers, or stale generations as a valid negative rejection:
- *   ALL such conditions MUST be classified as INFRASTRUCTURE_FAILURE.
- * - Explicitly enforces mode == NATURAL_RUN_OBSERVED (never mislabeled as controlled stepping).
+ * NEVER trusts summary fields blindly: recomputes trigger T0, input wire activation, continuous 16-tick
+ * post-trigger REGION_TICK_END progression, region ID invariance across ALL events, and ACCEPT output
+ * state/timing directly from the immutable event log and cross-checks summary consistency.
  */
 public final class NaturalRunPhase0BJudge {
 
@@ -88,18 +86,26 @@ public final class NaturalRunPhase0BJudge {
                 "Input START trigger or downstream input wire activation was NOT proven"
             );
         }
-        final int requiredTicks = Math.max(Phase0BProtocol.DEFAULT_MIN_VALID_LOGICAL_TICKS, report.minRequiredLogicalTicks());
-        if (report.validLogicalTicksObserved() < requiredTicks) {
-            return new OracleVerdict.Decision(
-                OracleVerdict.INFRASTRUCTURE_FAILURE,
-                "Incomplete observation window: observed " + report.validLogicalTicksObserved()
-                    + " valid logical ticks < required " + requiredTicks
-            );
-        }
 
-        // Validate immutable event sequence integrity (monotonic seq, no stale gen, single START)
+        // Recompute EVERY invariant directly from the immutable event sequence
         long expectedSeq = 1L;
         int startCount = 0;
+        long recomputedT0 = -1L;
+        long recomputedR0 = -1L;
+        int startX = 0;
+        int startY = 0;
+        int startZ = 0;
+        boolean recomputedInputWireActivated = false;
+        long inputWireTick = -1L;
+        int inputWireX = Integer.MIN_VALUE;
+        int inputWireY = Integer.MIN_VALUE;
+        int inputWireZ = Integer.MIN_VALUE;
+        long lastTickEndTick = -1L;
+        int recomputedValidTicks = 0;
+        boolean recomputedAcceptTriggered = false;
+        long recomputedOutTick = -1L;
+        long recomputedOutRedstone = -1L;
+
         for (final RedstoneObservationEvent ev : report.events()) {
             if (!report.runId().equals(ev.runId()) || !report.caseId().equals(ev.caseId())) {
                 return new OracleVerdict.Decision(
@@ -114,6 +120,13 @@ public final class NaturalRunPhase0BJudge {
                         + " != reportGen=" + report.caseGeneration()
                 );
             }
+            if (ev.regionId() != report.initialRegionId()) {
+                return new OracleVerdict.Decision(
+                    OracleVerdict.INFRASTRUCTURE_FAILURE,
+                    "Region topology changed in event seq=" + ev.seq() + ": eventRegion=" + ev.regionId()
+                        + " != initialRegionId=" + report.initialRegionId()
+                );
+            }
             if (ev.seq() != expectedSeq) {
                 return new OracleVerdict.Decision(
                     OracleVerdict.INFRASTRUCTURE_FAILURE,
@@ -121,49 +134,127 @@ public final class NaturalRunPhase0BJudge {
                 );
             }
             expectedSeq++;
+
             if (ev.phase() == Phase0BProtocol.ObservationPhase.EXECUTOR_TRIGGER_START) {
                 startCount++;
+                recomputedT0 = ev.localLogicalTick();
+                recomputedR0 = ev.redstoneGameTime();
+                startX = ev.x();
+                startY = ev.y();
+                startZ = ev.z();
+            } else if (ev.phase() == Phase0BProtocol.ObservationPhase.IN_TICK_REDSTONE_EDGE) {
+                if ("minecraft:redstone_wire".equals(ev.blockId()) && ev.newSignal() > 0 && startCount == 0 && !recomputedInputWireActivated) {
+                    recomputedInputWireActivated = true;
+                    inputWireTick = ev.localLogicalTick();
+                    inputWireX = ev.x();
+                    inputWireY = ev.y();
+                    inputWireZ = ev.z();
+                }
+            } else if (ev.phase() == Phase0BProtocol.ObservationPhase.REGION_TICK_END) {
+                if (startCount == 1 && ev.localLogicalTick() > recomputedT0) {
+                    final long expectedTick = (lastTickEndTick == -1L) ? (recomputedT0 + 1L) : (lastTickEndTick + 1L);
+                    if (ev.localLogicalTick() != expectedTick) {
+                        return new OracleVerdict.Decision(
+                            OracleVerdict.INFRASTRUCTURE_FAILURE,
+                            "Non-consecutive REGION_TICK_END sequence: expected tick " + expectedTick
+                                + ", got " + ev.localLogicalTick()
+                        );
+                    }
+                    lastTickEndTick = ev.localLogicalTick();
+                    recomputedValidTicks++;
+                }
+                if ("minecraft:test_block[mode=accept]".equals(ev.blockId())
+                    && (ev.newSignal() > 0 || ev.oldSignal() > 0)) {
+                    if (!recomputedAcceptTriggered) {
+                        recomputedAcceptTriggered = true;
+                        recomputedOutTick = ev.localLogicalTick();
+                        recomputedOutRedstone = ev.redstoneGameTime();
+                    }
+                }
             }
         }
+
         if (startCount != 1) {
             return new OracleVerdict.Decision(
                 OracleVerdict.INFRASTRUCTURE_FAILURE,
                 "Expected exactly 1 EXECUTOR_TRIGGER_START event, observed " + startCount
             );
         }
+        if (recomputedT0 != report.triggerLogicalTickT0() || recomputedR0 != report.triggerRedstoneTimeT0()) {
+            return new OracleVerdict.Decision(
+                OracleVerdict.INFRASTRUCTURE_FAILURE,
+                "Summary T0/R0 contradicts START event"
+            );
+        }
+        if (!recomputedInputWireActivated
+            || inputWireTick != recomputedT0
+            || inputWireX != startX + 1 || inputWireY != startY || inputWireZ != startZ) {
+            return new OracleVerdict.Decision(
+                OracleVerdict.INFRASTRUCTURE_FAILURE,
+                "No IN_TICK_REDSTONE_EDGE event proving input wire activation at [startX+1,startY,startZ] on T0"
+            );
+        }
+        final int requiredTicks = Math.max(Phase0BProtocol.DEFAULT_MIN_VALID_LOGICAL_TICKS, report.minRequiredLogicalTicks());
+        if (recomputedValidTicks < requiredTicks || recomputedValidTicks != report.validLogicalTicksObserved()) {
+            return new OracleVerdict.Decision(
+                OracleVerdict.INFRASTRUCTURE_FAILURE,
+                "Incomplete or inconsistent observation window: recomputed " + recomputedValidTicks
+                    + " consecutive REGION_TICK_END events vs summary=" + report.validLogicalTicksObserved()
+                    + " (required>=" + requiredTicks + ")"
+            );
+        }
+        if (recomputedAcceptTriggered != report.outputDetected()) {
+            return new OracleVerdict.Decision(
+                OracleVerdict.INFRASTRUCTURE_FAILURE,
+                "Summary outputDetected=" + report.outputDetected()
+                    + " contradicts ACCEPT events=" + recomputedAcceptTriggered
+            );
+        }
 
         if ("POSITIVE_SIGNAL_PASS".equals(report.expectedOutcome())) {
-            if (!report.outputDetected()) {
+            if (!recomputedAcceptTriggered) {
                 return new OracleVerdict.Decision(
                     OracleVerdict.FAIL_MISMATCH,
-                    "Positive control failed: expected output signal within " + requiredTicks + " logical ticks, none observed"
+                    "Positive control failed: expected ACCEPT signal within " + requiredTicks + " logical ticks, none observed"
                 );
             }
-            if (report.outputDelayLogicalTicks() < 0 || report.outputDelayLogicalTicks() > requiredTicks) {
+            final int recomputedLogicalDelay = (int) (recomputedOutTick - recomputedT0);
+            final int recomputedRedstoneDelay = (int) (recomputedOutRedstone - recomputedR0);
+            if (recomputedLogicalDelay != report.outputDelayLogicalTicks()
+                || recomputedRedstoneDelay != report.outputDelayRedstoneTicks()) {
+                return new OracleVerdict.Decision(
+                    OracleVerdict.INFRASTRUCTURE_FAILURE,
+                    "Summary output delays contradict ACCEPT event timestamps"
+                );
+            }
+            if (recomputedLogicalDelay < 0 || recomputedLogicalDelay > requiredTicks
+                || recomputedRedstoneDelay < 0 || recomputedRedstoneDelay > requiredTicks) {
                 return new OracleVerdict.Decision(
                     OracleVerdict.FAIL_MISMATCH,
-                    "Positive control output delay out of window: " + report.outputDelayLogicalTicks()
+                    "Positive control output delay out of window: logical=" + recomputedLogicalDelay
+                        + ", redstone=" + recomputedRedstoneDelay
                 );
             }
             return new OracleVerdict.Decision(
                 OracleVerdict.PASS,
-                "Positive control passed: output observed at +" + report.outputDelayLogicalTicks()
-                    + " logical ticks across " + report.validLogicalTicksObserved() + " valid continuous ticks"
+                "Positive control passed: output recomputed at +" + recomputedRedstoneDelay
+                    + " redstone ticks (+" + recomputedLogicalDelay + " logical ticks) across "
+                    + recomputedValidTicks + " consecutive verified ticks"
             );
         }
 
         if ("NEGATIVE_BROKEN_REJECT".equals(report.expectedOutcome())) {
-            if (report.outputDetected()) {
+            if (recomputedAcceptTriggered) {
                 return new OracleVerdict.Decision(
                     OracleVerdict.FAIL_MISMATCH,
-                    "Negative control unexpectedly observed output at +" + report.outputDelayLogicalTicks() + " ticks"
+                    "Negative control unexpectedly observed ACCEPT output at tick " + recomputedOutTick
                 );
             }
             return new OracleVerdict.Decision(
                 OracleVerdict.FAIL_BROKEN_CIRCUIT_REJECTED,
-                "Negative control properly rejected broken circuit: input confirmed at T0="
-                    + report.triggerLogicalTickT0() + ", full " + report.validLogicalTicksObserved()
-                    + " valid logical ticks observed with zero output"
+                "Negative control properly rejected broken circuit: input edge confirmed at T0="
+                    + recomputedT0 + ", full " + recomputedValidTicks
+                    + " consecutive REGION_TICK_END events verified with zero ACCEPT output"
             );
         }
 
