@@ -1,99 +1,76 @@
-# 04. 多线程资源调度、硬件压榨与 Tier 1/2/3 优化全景蓝图
+# 04. 多线程资源调度、硬件优化与实证度量蓝图（R2 校准版）
 
-> **目标**：定位 Folia 现有线程调度模型的全部实测瓶颈，设计“最灵活的多线程 CPU 资源调配架构”，充分释放 **Java 25 + 现代多核硬件** 潜能，并对整个 Minecraft 生态的成熟优化做出严格的**原版安全性三级分类**。
+> **R2 校准说明**：本版按 **GPT 6.3 Astra** 评审修正了 Folia 默认线程计算公式、严格界定了 `#530`/`#327`/`#474` 等外部观测样本的适用范围（不直接作为本项目 26.2 基线）、修正了 OpenJDK 25.0.4 紧凑对象头 `BlockPos` 字节实测错误（`24B → 24B` 而非 `16B`）、移除了跨机器固定收益百分比承诺，并补充了严格的配对回放压测方案与 JMH 热路径验证协议。
 
 ---
 
-## 一、Folia 现有调度架构与六大实测性能瓶颈
+## 一、Folia 26.2（`acf6733`）真实线程基线与待本地量化瓶颈
 
-在 `PaperMC/Folia` `ver/26.2.x` 中，区域划分与调度核心参数（经源码实测确认）为：`gridExponent = 4`（每区段 `16×16` 区块 = `256×256` 格）、`emptySectionCreateRadius = 1`、`mergeRadius = 1`、默认调度器 `EDF`、默认静态线程数 `threads = -1`（约按物理核心 80% 静态切分）。
+### 1.1 源码核对后的精确基线参数
+- 区域划分默认参数：`gridExponent = 4`（每区段 `16×16` 区块 = `256×256` 格）、`emptySectionCreateRadius = 1`、`mergeRadius = 1`、默认调度器 `EDF`。
+- **默认线程数公式（P1 勘误！）**：经源码核验 `TickRegions.getTickThreads()`（`0001-Region-Threading-Base.patch` L5782–5796）：
+  ```java
+  tickThreads = OSNuma.getNativeInstance().getTotalCores() / 2;
+  if (tickThreads <= 4) tickThreads = 1;
+  else tickThreads = tickThreads / 4;
+  ```
+  注：README 中的 **80%** 是面向全机各类池的**总资源分配建议**，不是代码默认公式，且**绝不可与“固定预留 50% 逻辑核”简单叠加**！任何绑核与线程分配必须先探测实际容器 CPU 配额（cgroup）、`cpuset`、SMT 拓扑与是否共享宿主机，**仅在本机压测验证收益后才开启绑核**。
 
-### 六大实测生产瓶颈（均有一手 Issue / 基准佐证）
+### 1.2 待在 26.2 本地环境量化的六大候选瓶颈（严格区分外部观测 vs 本地基线）
 
-| # | 瓶颈名称 | 实测影响与证据 | 根因剖析 |
+| # | 候选瓶颈 | 外部来源/源码事实（不可直接当本项目容量结论） | 本项目必须先做的 26.2 本地验证 |
 | :---: | :--- | :--- | :--- |
-| **1** | **`PoiManager` 全局监视器锁护航**（`Folia#530`, 2026.10–12） | 95 人 / 44 区域线程服上，活跃区域刻时间的 **31–36%** 都在等同一把锁（实际锁内工作仅占 1.3–1.6%，**20:1 锁放大**！） | `PoiManager.sectionsToVillage()`（夜间僵尸 `MoveThroughVillageGoal` 触发占 94%）每次读取都持排他 `synchronized (this.villageDistanceTracker)` 并调用 `propagateUpdates()`，把 44 个核心全串行化！ |
-| **2** | **单区域热点坍缩（Single-Region Hotspot）** | 500 假人聚集在 `2000×2000` 区域时，Folia 暴跌至 **4.40 TPS**（甚至低于单线程 Purpur 的 5.25 TPS），其余 15–47 个核心彻底闲置 | `ThreadedRegionizer` 将相距 256–768 格内的玩家全合并进 **1 个单线程区域**；主城/PvP/大型生电基地完全无法享受区域多线程。 |
-| **3** | **每世界全局 `ThreadedRegionizer` 锁**（`Folia#291`） | 鞘翅高速飞行、大范围 `/rtp` 或合并拆分时出现 10–400ms 全世界所有区域线程集体停顿 | `addChunk()`、`tryMarkTicking()`、`markNotTicking()` 争抢同一把每世界全局锁（2026 年底 Canvas 社区验证可用每区域锁/`ReentrantAreaLock` 化解）。 |
-| **4** | **全局区同步卡死 & 区域线程同步写盘**（`Folia#474`, `#327`） | 全局区冻结 **5–30 秒**（全服 10,000ms+ 延迟尖峰）；单区域下线写盘卡顿最高 **5.26 秒** | `Connection.syncAfterConfigurationChange()` 在全局区无超时调 `syncUninterruptibly()`；`PlayerDataStorage.save()` 在区域线程同步压缩落盘。 |
-| **5** | **Folia Netty Flush 合并退化 + 原版 256 项存储 LRU 锁** | 高人数下产生数千倍 `write()`/`sendmsg()` 系统调用风暴；超过 256 区域 RTP 时 `RegionFileStorage` 全局 `synchronized` LRU 缓存命中率暴跌并引发 `fsync` 卡顿 | Folia 移除了原版/Paper 每刻暂停并末尾合并 Flush 的机制（CanvasMC 恢复后显著降 CPU）；原版区块文件句柄表使用 256 上限全局同步 LRU。 |
-| **6** | **静态线程池僵化与硬件无感知调度** | 开服/开荒期区块生成饿死、晚间高峰区块生成池闲置而主城满载；跨 AMD CCD（50–70ns Infinity Fabric）或跨 NUMA 迁移引发 **3–8ms MSPT 抖动**；伪共享（False Sharing）实测可致最高 **5.4× 减速** | 传统固定线程池无法随负载动态借调核心；Folia EDF 无线程-区域粘性，未做 P 核绑定、未隔离 SMT 超线程与网卡中断（IRQ）。 |
+| **1** | **`PoiManager` `villageDistanceTracker` 监视器锁（`#530`）** | 26.2 源码 L16257–16287 **确实存在**该同步块；外部 31–36% 阻塞数据来自 **26.3 DEV、95 人、44 区域线程、grid 2、WORK_STEALING** 的两份样本（分母含 tick+task）。因读路径会推进 `propagateUpdates()`，不能盲目换成旧快照或简单读锁。 | Phase 0C 在 26.2 本地多区域场景量化实际阻塞占比；若改写读写分离或快照，必须验证距离更新新鲜度与村庄/僵尸行为回归。 |
+| **2** | **单区域热点坍缩** | 邻近区块合并为同一区域后受单核上限约束（外部 ShreddedPaper 500 假人基准仅作现象参考，不代表 26.2 本机数据）。 | 100/200/300 人单区主城分布压测，记录排队/执行/提交分位数与玩家操作见效延迟。 |
+| **3** | **每世界全局 `ThreadedRegionizer` 锁（`#291`）** | 高速跑图/合并拆分时可能竞争每世界区域器锁。 | 量化鞘翅高速跑图与拓扑变化段的锁等待，确认后才推进细粒度锁改写并过 Lincheck。 |
+| **4** | **全局区同步阻塞（`#474`）与下线存盘（`#327`）** | `#474` 原报告为 `26.1.2`；`#327` 关闭说明指出 26.x 已含断线修复，评论中的 5.26s 单个看门狗样本**不能直接当作写盘净耗时**。 | 在 26.2 单独复现慢连接配置切换与高并发登出/重登，确认是否仍存在长阻塞后再定向改造。 |
+| **5** | **Netty 每刻 Flush 合并退化 + `RegionFileStorage` 256 项同步 LRU** | 上游 Folia 未保留每刻暂停/末尾合并 Flush；原版区域文件句柄缓存为 256 项全局同步 LRU。 | 压测高人数发包系统调用与 >256 区域随机传送；注意：**普通无锁 `ConcurrentHashMap` 无法保证驱逐时文件句柄不再被使用**，必须采用引用计数/代次安全关闭协议！ |
+| **6** | **全局锁步屏障（`BARRIER_SYNC`）的尾延迟传播** | 刻 `T` 完成延迟约等于 **`max(qᵢ + rᵢ) + C`**（含全局区依赖）；示意模型下若 $N$ 个独立区域各有 0.5% 超限概率，至少一个超限概率为 $1 - 0.995^N$（$N=20/50/100$ 时约 `9.5%/22.2%/39.4%`）。 | 按下文 §2.1 执行严格配对回放压测后再决定是否成为推荐模式。 |
 
 ---
 
-## 二、最灵活的多线程 CPU 资源调配架构设计（`hotcoco-scheduler`）
+## 二、配对回放压测方案与弹性资源调配设计
 
-### 2.1 三级动态弹性 CPU 预算控制器（彻底超越静态线程池）
-Minecraft 负载高度非平稳（跑图开荒时 ChunkGen 吃 70% CPU，高峰团战时 Region Tick + Entity Tracker + Netty 吃 85% CPU）。`hotcoco-scheduler` 采用**两级硬件分层 + 水位弹性控制器**：
+### 2.1 全局锁步 vs 独立时钟的科学对照协议（响应 Astra §1）
+在**同机、同 JDK 25、同堆参数、同插件集、同视距、同预生成与只读存档副本**下，对 ① 原始 Folia 26.2、② 仅插桩版、③ 屏障原型做配对回放：
+- **测试矩阵**：**100 / 200 / 300 人** × **三种分布**（分散基地 / 单区主城 / 跨维农场混合跑图），分开采集**冷启动、稳定段、拓扑变化段**；每格至少 **3 次独立回放**，预热后各采 30 分钟并**交替测试顺序**消除热缓存偏差。
+- **故障注入对照**：对单一区域分别注入 **一次性 80ms** 与 **周期性 80ms** 延迟，衡量欠刻与恢复速度。
+- **采集指标（严禁对区域 p95 求平均！须按轮取最大值后再算分位数）**：活跃区域数、工作线程、最大时钟域占比、排队/执行/提交 `p50/p95/p99/p99.9`、连续超期、玩家操作至见效延迟、积压最老年龄、内存峰值与 GC；**不对独立模式虚构全局 TPS**，改为按区域和玩家体验对齐。
+- **拟议试用门槛（待项目主确认）**：在声明支持的混合档，稳态计划起刻至提交 `p99 <= 50ms`、`p99.9 <= 75ms`、串行提交 `p99 <= 2ms`、跨域队列无持续增长，一次性 80ms 注入后 5 秒内恢复至注入前积压区间。
 
-1. **Tier 1 — 硬实时亲和度区域执行器（Pinned P-Cores）**：
-   - 借鉴并演进 **CanvasMC `AFFINITY` 调度器**：单原子 `scheduleLock`（杜绝早期 Folia Beta 调度器的死锁/丢任务灾难）+ 每工作线程本地队列 + **粘性区域-线程亲和度** + 仅当区域逾期超过 `stealThresholdMillis`（默认 `3ms`）才跨线程窃取。
-   - **中途任务排空（Mid-Tick Task Drain）**：区域提前完成刻任务（如 50ms 仅用 18ms）后，不盲目空转也不立即休眠——先排空本区中途任务（保留 `runTasksBufferMillis = 0.1ms` 截止缓冲），若剩余预算 `>5ms` 且无下一紧迫区域，临时向**热点子并行队列**借出算力！
-   - **硬件拓扑感知绑定**：在 Linux（6.6+ **EEVDF** 调度器）下通过 `net.openhft:affinity` 将区域线程独占绑定至**非超线程兄弟的物理 P 核**（同一 AMD CCD 内优先聚集），并**强制留出 ≥50% 逻辑 CPU（SMT 兄弟线程 + E 核）**给 GC、Netty、区块生成与 I/O，规避核心争抢与 NIC IRQ 干扰。
-2. **Tier 2 — 水位驱动弹性共享池（Unpinned Cores / SMT / E-Cores）**：
-   - 统一托管 ChunkGen（C2ME 风格无中心调度器并行生成）、子区域后置并行广播、异步寻路、异步刷怪预计算与区块压缩。
-   - **闭环反馈调配**：每 20 刻采样一次全服 `p95 Region MSPT` 与线程就绪延迟：
-     - `p95 MSPT < 25ms`：自动放宽 ChunkGen / 世界预生成并发度至高水位，吃满全部闲置核心；
-     - `25ms ≤ p95 MSPT < 35ms`：平衡分配，优先保障实体追踪与网络压缩；
-     - `p95 MSPT ≥ 35ms`：自动向下压低 ChunkGen 与非关键异步任务并发配额，将全部 CPU 带宽与 L3 缓存让渡给活跃游戏区域和 GC！
-3. **伪共享防御**：对所有热点每线程/每区域计数器（TPS 统计、任务队列头尾指针、区块持有者状态）应用 `@Contended` 或显式 **128 字节缓存行填充** + `LongAdder`，并用 Linux `perf c2c` 验证零缓存行乒乓。
-
-### 2.2 破解单区域热点：子区域并行可行性矩阵（严守原版语义边界）
-
-当 100+ 玩家挤入同一热点区域（主城/活动/红石基地）时，严禁盲目并发修改方块与红石，而是将单区域 50ms 刻拆分为 **确定性模拟主循环 + 后置只读快照 Fork-Join 并行阶段**：
-
-| 热点区域子系统 | 能否在不破坏原版语义下并行？ | 安全实现方式与预期收益 |
-| :--- | :---: | :--- |
-| **实体追踪可见性与数据包拼装** | **可以（Tier 1）** | 实体刻结束后基于不可变位置/元数据快照并行计算 $O(P^2)$ 玩家可见性与发包队列（契合 MC 26.4 官方拆分方向），高人数主城立降 **30–50% MSPT**（兼容模式保护 Citizens 类插件）。 |
-| **网络序列化、原生压缩加密与广播共享** | **可以（Tier 1）** | 恢复每区域刻 Netty Flush 暂停/恢复合并；对多玩家相同广播包执行**单次序列化+压缩进引用计数 `ByteBuf`** 再无锁扇出，降低 **10–25% 区域 CPU**。 |
-| **无状态光照传播** | **可以（Tier 1）** | 沿用 Starlight/ScalableLux 无状态机制，区块生成期全并行，运行期保证下一刻刷怪前可见。 |
-| **刷怪上限与候选区块预计算** | **基本可以（Tier 1–2）** | 异步读取快照统计刷怪帽与合法坐标，同步回主区域线程 `addFreshEntity`（极限生电农场可关，因有 1gt 刷怪帽滞后）。 |
-| **A* 寻路与目标感知扫描** | **部分可以（Tier 2）** | 基于只读方块快照异步算路径并在下刻交付，村庄交易厅/僵尸围城降 **10–30%**（1gt 反应延迟，需 `CALLER_RUNS` 背压防队满 OOM）。 |
-| **核心实体移动/漏斗/红石更新** | **否（同区块内不可）** | 严格顺序状态机；若多区块超大集群持续超载（如 >40 人且 >22 MSPT），可作为非生电 `SURVIVAL_SCALE` 模式的紧急逃生舱启用 **ShreddedPaper 式 3×3 空间锁子分片**。 |
+### 2.2 硬件感知与弹性资源调度架构（`hotcoco-scheduler`）
+1. **亲和度与中途任务排空**：借鉴 Canvas `AFFINITY` 思路（单原子 `scheduleLock` + 本地队列 + 粘性区域亲和 + 逾期阈值窃取 + 中途任务排空与截止缓冲）；Linux 6.6+（EEVDF）绑核须先识别 cgroup 配额、`cpuset` 与 SMT 拓扑并在本机压测证实收益后启用。
+2. **水位驱动弹性共享池**：将 ChunkGen、异步寻路、异步刷怪预计算与压缩统一纳入有界弹性池，按近期 `p95 MSPT` 与排队迟到度动态调节非关键并发度，同时为所有内存队列（快照、待写存档、传送票据、追踪扇出、插件队列）设定显式字节/数量/最老年龄上限。
+3. **热点区域后置两阶段实体追踪与广播共享（响应 Astra §3 严谨边界）**：
+   - 参考 `Folia#557`（开放中）拆分 `tick` 与 `send` 的接口演进，但**不提前宣称通用异步发包安全或预设 30–50% MSPT 降幅**；
+   - 26.2 安全执行协议：**由拥有者捕获不可变快照 → 工作线程仅计算候选集合 → 拥有者复验实体世代、可见性与连接代次后再按接收者序列提交**，全面覆盖消失后重生、跨维、换乘、隐藏玩家、插件改包与慢连接；
+   - 共享序列化**仅限协议版本、注册表、翻译语言、权限过滤与压缩参数完全一致的不可变内容**，加密、连接状态与 `ByteBuf` 释放必须各自独立处理。
 
 ---
 
-## 三、Java 25 LTS 与现代底层技术栈深度压榨
+## 三、Java 25 特性实证边界与 JMH 热路径验证规范
 
-MC 26.2 强制要求 **Java 25**，为 HotcocoServerCore 解锁了旧时代核心无法企及的原生性能红利：
+### 3.1 Java 25 核心能力与实测勘误
+- **JEP 519 紧凑对象头（`-XX:+UseCompactObjectHeaders`）— 实测勘误！**：
+  - 经 Astra 在 **Microsoft OpenJDK 25.0.4 + ZGC (`-Xmx256m`)** 上运行 `AllocationProbe.java` 实测（预热 5 轮，每组 10 万对象重复 3 轮）：
+    - **`BlockPos`**：`24.000 B → 24.000 B`（`8B` 对象头 + `3 × 4B` 坐标 = `20B`，8 字节对齐仍为 **`24B`**，修正首轮错误的 `16B` 推算！）；
+    - **`Vec3`**：`40.000 B → 32.000 B`（`8B` 对象头 + `3 × 8B` double = `32B`）。
+  - 仅说明单对象分配量，**严禁据此直接推算整服常驻内存、延迟或吞吐百分比**；须在 26.2 实际运行负载下独立测量堆、GC 与 MSPT。
+- **垃圾回收器（JDK 25）**：分代 ZGC（`-XX:+UseZGC`，勿传 `-XX:+ZGenerational`，勿套用旧 Aikar G1 标志，预留足够堆余量防 `ZAllocationStall`）、分代 Shenandoah（JEP 521，支持 `CompressedOops`，非 Oracle JDK 可用）与 G1GC，按内存上限与容器余量实测选型。
+- **虚拟线程（JEP 444/491）与 `ScopedValue`（JEP 506）**：仅用于阻塞型外部 I/O（认证、HTTP、DB、按 UUID 串行化的最新有效会话异步存盘），**严禁用于 CPU 密集的区域刻线程、区块生成与 Netty EventLoop**。
+- **Vector API SIMD（JEP 508）、FFM（JEP 454）+ `PaperMC/crumple`、Netty 4.2 `AdaptiveByteBufAllocator`/`io_uring`、Leyden AOT（JEP 514/515）**：均按外部参考技术归档，**每一项须在本项目 26.2 环境下独立测试算法/并发/JVM/存储收益，移除任何跨机器固定收益承诺**（例如不再把外部 VectorX 的 `1.33×` 或他人服的 `30–50%` 写成 Hotcoco 保证值）。
 
-1. **JEP 519 紧凑对象头（`-XX:+UseCompactObjectHeaders`）— 重要辟谣！**
-   - 将 HotSpot 对象头从 12–16 字节压缩至 **8 字节**（`BlockPos` 24B→16B 省 33%，`Vec3` 40B→32B 省 20%，`HashMap$Node`/`NBT` 全面省 8B），实测 **堆内存下降 10–23%、CPU 下降最高 8%、GC 次数减少 15%**。
-   - **关键核实**：网络上不少二手博客误传其不兼容 ZGC；经 **JEP 450/519 原文与 2026 年 C2ME 实测**确认，**紧凑对象头 100% 兼容分代 ZGC（且 ZGC 是唯一支持 >8 TB 堆仍启用 COH 的回收器）**！
-2. **50ms 严格预算下的 Java 25 垃圾回收器选型**：
-   - **大中型多线程服（≥12–16 GB RAM，≥8 核）**：首选 **分代 ZGC**（`-XX:+UseZGC -XX:+UseCompactObjectHeaders -XX:+AlwaysPreTouch`，注意 JDK 24 JEP 490 后分代已是唯一 ZGC，**严禁传 `-XX:+ZGenerational`**，也**严禁套用旧 Aikar G1 参数**如 `MaxTenuringThreshold=1`！保留 25–40% 堆余量防 `ZAllocationStall`，STW 停顿 **<0.2–1ms**）。
-   - **中大型内存敏感服（8–24 GB RAM）**：可选 **分代 Shenandoah（JEP 521，JDK 25 转正）**（`-XX:+UseShenandoahGC -XX:ShenandoahGCMode=generational`，支持 `CompressedOops` 比 ZGC 省内存，停顿 **1–5ms**，需用 Temurin/Corretto/Zulu 非 Oracle JDK）。
-   - **小型服（<10 GB RAM，≤4 核）**：G1GC + COH + `-XX:MaxGCPauseMillis=30`。
-3. **虚拟线程（JEP 444 + JEP 491 解除 `synchronized` 钉死）与 `ScopedValue`（JEP 506）**：
-   - **该用场景**：Mojang 皮肤/登录认证 HTTPS、异步聊天/Webhook、异步数据库/Redis、**异步玩家存档写盘（根治 `Folia#327` 5.26s 卡顿）**（需配合信号量连接池防压垮 DB）。
-   - **绝对禁用场景**：**绝不用于区域刻线程、区块生成或 Netty EventLoop**——会破坏 P 核亲和度、饿死公共 carrier 池、搞乱 `ThreadLocal` 缓冲池并破坏 `TickThread` 断言。
-4. **Vector API SIMD（JEP 508）**：借鉴 **VectorX** 实测经验，对 `DensityFunctions`、`SimpleBitStorage`、`PalettedContainer`、`CanyonWorldCarver` 及地图 RGB 调色板启用 AVX2/AVX-512/NEON 向量化——**100% 原版等价且端到端世界生成提速 ~1.33×（内核提速 5–12×）**。
-5. **FFM（JEP 454）+ 原生 `libdeflate`/OpenSSL + Netty 4.2 `io_uring`**：
-   - 将 PaperMC 2026 年底拆出的 **`PaperMC/crumple`**（`libdeflate` 压缩快 2–5× + OpenSSL AES-NI 硬件加密）推进至零拷贝 **FFM `MemorySegment`**，彻底摆脱 JNI 固定开销与 JEP 472/498 `Unsafe` 告警。
-   - 升级 **Netty 4.2.21+**，默认启用 `AdaptiveByteBufAllocator` 降低堆外碎片，Linux 6.6+ 环境提供经安全加固的 **`io_uring` 传输层**（规避 2026 年 12 月旧版 `IoUringBufferRing` CVE，容器受限时无缝回退 `epoll`）。
-6. **Project Leyden AOT 缓存（JEP 514/515）**：`-XX:AOTCache=server.aot` 持久化类链接与 JIT 预热配置，消除重启后前 5 分钟的冷启动卡顿（提速 15–51%，必须与 COH 参数匹配录制）。
+### 3.2 热路径 SPI 边界与 JMH 测量协议（响应 Astra §6）
+- **热路径分工**：高频直触 NMS 逻辑留在宿主原生 Java 类（`hotcoco-host`），按一次区域刻或一次更新链选定 `final` 策略，采用基本类型、打包坐标与定长批次，重入时隔离临时空间；重点严查 `Map<Long, ...>` 装箱、捕获 lambda、每邻居快照分配、跨层复制、共享原子计数与多实现分发。
+- **JMH 标准化对照实验**：在同一算法下对比 5 组实现——① 原始宿主、② 静态直连、③ 单实现 SPI、④ 多实现 SPI、⑤ 装箱反例；使用相同 JDK 25 与 JVM 参数、多个独立 fork、预热、固定输入与结果校验，同时记录 `ns/op`、`B/op` 与 JIT 内联日志，再用真实红石链的 JFR 分配、每刻更新数与 `p99` 复核。
+- **阻断门槛**：热路径目标为**新增稳定分配 `0 B/op`**（基线为 `0 B` 时禁止用相对百分比！），仅当吞吐降幅 `> 5%` 且复测置信区间排除噪声时阻断 PR。
 
 ---
 
-## 四、生态成熟优化总表：严格的 Tier 1 / Tier 2 / Tier 3 原版安全分级
+## 四、生态优化三级治理清单（逐项本地验证后方可启用）
 
-HotcocoServerCore 制定铁律：**绝不为了跑分悄悄开启破坏生电与原版玩法的优化！**
-
-### Tier 1：100% 原版等价（零玩法/红石差异 — 全模式默认开启）
-- **修复 Folia 锁与 I/O 阻塞**：`PoiManager` 读写分离/快照消除 31–36% 锁阻塞（`#530`）；`ThreadedRegionizer` 每区域/`ReentrantAreaLock` 锁（`#291`）；`syncAfterConfigurationChange` 超时异步化（`#474`）；按 UUID 串行化的虚拟线程异步玩家存盘（`#327`）；无锁 `ConcurrentHashMap` / 分片 LRU 替换原版 256 项同步 `RegionFileStorage`。
-- **调度与硬件**：Canvas 风格 `AFFINITY` 调度器 + 中途任务排空 + P 核绑定 + 水位弹性控制器 + `@Contended`/128B 消除伪共享。
-- **JVM 与内存**：JDK 25 JEP 519 紧凑对象头、分代 ZGC/Shenandoah、Leyden AOT、**FerriteCore `FastMap`** 压缩方块状态邻接表与 `BlockStateCache` 去重。
-- **区块与光照**：Moonrise/C2ME 风格无中心调度器高并发区块生成（C2ME 在 26.2 上可达 Paper 的 **8.3×** 生成吞吐）+ Starlight/ScalableLux 无状态光照 + VectorX SIMD 地形密度/位存储/地图调色板。
-- **网络**：`PaperMC/crumple`（`libdeflate` + OpenSSL AES-NI）+ 恢复每刻 Netty Flush 合并 + 广播包单次序列化共享 `ByteBuf` + Netty 4.2 `AdaptiveByteBufAllocator` / 加固 `io_uring`。
-- **引擎算法**：**Lithium `LithiumStackList`** 漏斗库存版本缓存与方块实体休眠（100% 原版替代 Aikar 漏斗补丁）、`ChunkAwareBlockCollisionSweeper`、`VoxelShapeSimpleCube`、快速爆炸/流体 BFS、**VMP 区域索引映射（$O(1)$ 邻近玩家查找）**、**SparklyPaper 活跃集合 `EntityScheduler#executeTick`**（1.5 万实体下 CPU 从 **7.70% 暴降至 0.02%**！）、批索引移除（`MC-117075`）、后置只读快照并行实体追踪。
-
-### Tier 2：近原版 / 存在细微可观测边界（默认关闭于 `VANILLA_TECHNICAL`，按需开启于 `SURVIVAL_SCALE`）
-- **红石加速引擎**：`EIGENCRAFT`（快 3–5×）与线程隔离版 `ALTERNATE_CURRENT`（快 2–14×，按区块/区域可切换，但改变红石粉更新顺序）。
-- **异步 AI/刷怪预计算**：异步刷怪计数（1gt 刷怪帽滞后）、异步 A* 寻路与目标搜索（1gt 反应延迟，需严格背压）。
-- **拥挤区域逃生舱与包过滤**：ShreddedPaper 式 3×3 锁子区域分片（非确定性跨区执行序）、远距粒子与冗余速度包过滤（Canvas）、单实体最大追踪人数上限（主城破 $O(P^2)$ 悬崖）、满箱漏斗轮询节流、实体碰撞上限（`max-entity-collisions`）。
-- **替代区块存储**：BufferedLinear (`.b_linear`) 或带 Hamming ECC + 256B CoW 块的故障隔离格式（如 LeafAnvil 思路）——**严禁使用原始 `.linear` v1/v2（单字节损坏即毁整整 1,024 个区块）**。
-
-### Tier 3：破坏原版机制（**永久默认关闭**，仅放于显式 `non-vanilla` 命名空间）
-- **DAB（Dynamic Activation of Brain）**与 **Spigot EAR 实体激活范围**（导致远处村民溺水、铁机/刷怪塔/掉落物水道停摆）。
-- **村民去智化（Villager Lobotomize）**、跳阶段催熟农作物、全局替换原版 `RandomSource` 为 `Xoroshiro128PlusPlus`（破坏史莱姆区块与种子 RNG 一致性）。
-- 缩减 `simulation-distance` / 刷怪频率/刷怪上限、投射物超时强制清除 / `max-loads-per-projectile`（摧毁末影珍珠炮与远程轨道炮）、禁盔甲架刻与猫坐箱子检测。
+| 分级 | 治理原则 | 代表性候选优化（进入默认前均须过 L1–L6 本地实证） |
+| :--- | :--- | :--- |
+| **Tier 1（原版等价候选）** | 目标零玩法/红石行为差异，须通过 L4 差分验证后进入默认 | 经验证的锁与 I/O 改造（`PoiManager` 保新鲜度改造、`ThreadedRegionizer` 细粒度锁、引用计数安全关闭的区块文件缓存、Netty 每刻 Flush 合并、按 UUID 最新会话串行化存盘）、`AFFINITY` 亲和调度、JDK 25 COH/ZGC/Shenandoah/AOT、FerriteCore `FastMap`、Lithium `LithiumStackList` 漏斗版本缓存、SparklyPaper 活跃集 `EntityScheduler`、两阶段只读快照实体追踪、条件严格受限的共享不可变广播序列化、`crumple` 原生压缩加密、Netty 4.2（安全加固 `io_uring` 可选）。 |
+| **Tier 2（近原版 / 存在可观测边界）** | 默认关闭，仅在显式配置且明示边界时启用 | `EIGENCRAFT` / 每区域独立 `ALTERNATE_CURRENT` 红石引擎、异步刷怪计数（1gt 滞后）、异步 A* 寻路（1gt 延迟）、远距粒子/速度包过滤、单实体追踪人数上限、满箱漏斗轮询节流、离线可逆验证通过的候选存储格式。 |
+| **Tier 3（破坏原版机制）** | **永久默认关闭**，隔离于显式 `non-vanilla` 命名空间 | DAB（动态大脑激活）、Spigot EAR 冻结远处实体、村民去智化、跳阶段农作物、全局替换原版 `RandomSource`、缩减视距/刷怪上限、强制清理投射物/限制投射物加载区块。 |

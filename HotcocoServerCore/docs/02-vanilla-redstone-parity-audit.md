@@ -1,152 +1,110 @@
-# 02. 原版红石与技术向特性全量审计（Paper & Folia vs. Minecraft 26.2）
+# 02. 原版红石与技术向特性全量审计（Paper & Folia vs. Minecraft 26.2 · R2 修订版）
 
-> **目标**：彻底查清“为什么 Paper 和 Folia 会破坏原版红石与生电机器”，精确区分**源码级 Bug**、**默认配置破坏**与**多线程数学边界**，为 `hotcoco-redstone` 和 `hotcoco-scheduler` 提供可验证的工程修复方案。
+> **R2 修订说明**：本版已按 **GPT 6.3 Astra** 的源码核查与真实 JAR 探针实验结果修正了 7 处关键技术断言（包括实测复现 `offsetTicks()`、修正 `max-entity-collisions` 致命配置错误、撤销按世界策略绕过事件监听器、精准修正 Patch `0004`/末影珍珠/传送门/强效硫磺与原版数据包处理阶段描述，并删除缺乏证明的“P-Complete”“100% 比特等价”表述）。
 
 ---
 
 ## 一、严重度分级总览
 
-| 级别 | 定义 | 代表性根因 |
+| 级别 | 定义 | 代表性根因与当前证据状态 |
 | :---: | :--- | :--- |
-| **S0 — 架构/数学根因** | 在 Folia“独立区域时钟 + 无刻屏障”模型下无法根除，必须改变同步机制或强制区域合并 | `redstoneTime` 与 `globalGameTime` 撕裂；跨维传送门与末影珍珠加载器异步失步（`#198`/`#318`/`#469`）；大范围连续机器被迫合并成单线程；包处理脱离 FIFO（`#531`）；Starlight 永久消除光照抑制 |
-| **S1 — 严重代码级破坏** | 无条件或因活跃源码 Bug 破坏核心红石/技术机器 | **Folia `ver/26.2.x` 源码实测未修复 Bug**：`LevelChunkTicks.offsetTicks()` 合并时将所有 `TickPriority` 清零重置为 `NORMAL`；Folia Patch `0004` 25 格边界静默截断更新；CraftBukkit 推迟 `Entity.handlePortal()` 至 `postTick()`；Paper `BlockPhysicsEvent` 破坏同刻门更新（`Paper#12114`）；`Folia#470` 音符盒失效；`Folia#545` 环境属性跨维错读 |
-| **S2 — 高危默认配置破坏** | Paper/Spigot 开箱即用的默认配置破坏原版技术玩法（大多可配回，但默认即坏） | `allow-piston-duplication: false`（篡改活塞推块移除顺序）、`allow-headless-pistons: false`、`allow-permanent-block-break-exploits: false`、`spigot.yml` `max-tnt-per-tick: 100`、`entity-activation-range`、`merge-radius`、`delay-chunk-unloads-by: 10s`、`per-player-mob-spawns: true`、`hopper.cooldown-when-full: true` |
-| **S3 — 微妙微刻/引擎差异** | 影响极限生电、BUD、RNG 操纵或火把燃尽边缘逻辑 | Alternate Current/EigenCraft 更新顺序差异（`Paper#7852`）；Aikar `0031-Optimize-Hoppers` 1.12 AABB 与 `setChanged()` 抑制；共享实体 `RandomSource`；Spigot 捕获 `StackOverflowError`；Folia 合并 `redstoneUpdateInfos` 未排序及拆分丢弃 `blockEvents` |
+| **S0 — 架构/并发边界** | 与区域独立时钟、跨区所有权及并发非确定性直接耦合，必须明确定义契约边界与适用范围 | `redstoneTime` 与 `globalGameTime` 偏移；跨区同刻因果无法由事后刻尾提交补回；大连通机器合并为单区执行；全局锁步下的尾延迟传播；Starlight 消除光照抑制 |
+| **S1 — 已证实源码级缺陷** | 直接破坏核心红石/技术向机制或阻断自动化验证 | **已真实 JAR 复现**：`LevelChunkTicks.offsetTicks()` 非零偏移清空 6/7 档 `TickPriority`；Folia `GameTestServer.tickServer()` 抛异常且未注册 `/test`/`/tick`；CraftBukkit 推迟非玩家 `Entity.handlePortal()` 至 `postTick()`；Paper `BlockPhysicsEvent` 破坏同刻门更新（`Paper#12114`）；`Folia#470`/`#531`/`#545` |
+| **S2 — 配置默认与作用域差异** | Paper/Spigot 开箱默认值偏离原版技术向行为（须逐项按版本、作用域与边界值验证，禁止盲目全套强覆） | `max-entity-collisions`（默认 `8`，**`0` 会提前退出，无限须对照 `2147483647`**）、`max-tnt-per-tick: 100`、`entity-activation-range`、`merge-radius`、`delay-chunk-unloads-by: 10s`、`per-player-mob-spawns: true`、`hopper.cooldown-when-full: true`、全局 `unsupported-settings`（无法天然按世界隔离） |
+| **S3 — 边缘微刻/引擎差异** | 影响特定红石电路、火把燃尽、边界更新或 RNG 操纵 | `redstoneUpdateInfos` 合并尾插堵住队首清理；`split()` 无目标映射时不转交 `blockEvents`；Alternate Current/EigenCraft 更新顺序差异；Paper `0031-Optimize-Hoppers`；共享实体 `RandomSource`；`AtomicLong` `subTickCount` 跨线程分配次序交错 |
 
 ---
 
-## 二、Vanilla 26.2 原版单线程微刻模型与 1.21.2 → 26.2 机制演进
+## 二、Vanilla 26.2 单线程执行模型（按源码修正数据包阶段）
 
-### 2.1 原版 `ServerLevel.tick()` 严格子刻顺序（每刻 `1gt = 50ms`，所有维度锁步推进）
-1. **世界边界 / 天气 / 昼夜 / `gameTime++`**
-2. **计划方块刻（`blockTicks` — `LevelTicks<Block>`）**：严格按 `(triggerTick ASC, TickPriority ASC [-3..+3], subTickOrder ASC)` 排序执行。
-   - **二极管优先级是 0-tick、中继器锁存与脉冲链确定性的基石**：
-     - `EXTREMELY_HIGH (-3)`：面向另一二极管的中继器
-     - `VERY_HIGH (-2)`：熄灭中的中继器
-     - `HIGH (-1)`：点亮中的中继器；面向另一二极管的比较器
-     - `NORMAL (0)`：侦测器、红石火把、活塞、发射器、合成器等
-   - 通过 `CollectingNeighborUpdater` 执行（上限 `max-chained-neighbor-updates = 1,000,000`）：**NC 邻居更新**固定按 `[WEST, EAST, DOWN, UP, NORTH, SOUTH]`；**PP 形状更新（`updateShape`）**独立触发侦测器与墙/楼梯/红石粉连接。
-3. **计划流体刻（`fluidTicks`）**
-4. **袭击、区块刷怪与随机刻（`ServerChunkCache.tickChunks`）**
-5. **方块事件队列（`runBlockEvents` — 去重 FIFO `ObjectLinkedOpenHashSet<BlockEventData>`）**：处理**活塞伸出/收回（B36 移动方块转换与 0-tick 瞬推）**、音符盒、箱子开关、钟、刷怪笼。
-6. **实体刻（`entityTickList`）**：含点燃 TNT、下落方块、矿车、掉落物、末影珍珠、生物 AI，以及在 `baseTick()` / `AbstractMinecart.tick()` **内部立即执行 `Entity.handlePortal()`**。
-7. **方块实体刻（`blockEntityTickers`）**：B36 `PistonMovingBlockEntity` 落地完成（校验 `lastTicked == gameTime`）、漏斗传输、幽匿感测体、阳光探测器、合成器、信标。
-8. **玩家网络包队列**：原版按网络到达全局 FIFO 顺序排空。
-
-### 2.2 影响 26.2 核心的关键 Mojang 演进（1.21.2 → 26.2）
-- **1.21.2**：引入实验性红石更新顺序（`ExperimentalRedstoneWireEvaluator`，至 26.2 仍为可选实验数据包而非默认，但它提供了关键的 `RedstoneWireBlock.evaluator` 可插拔接口）；引入 **末影珍珠区块加载**（等级 31 实体刻票据，跨维生效，下线卸载/上线重载）；矿车/船传送门冷却缩短至 `10gt`、投射物 `2gt`；修复绊线刷线（`MC-59471`）。
-- **1.21.5 → 1.21.6**：下界传送门区块加载票据重启持久化；随机刻扩展至所有已加载区块（含珍珠/传送门加载区）；1.21.6 回滚了 1.21.5 破坏矿车/船传送门加载器的碰撞箱改动（`MC-295395`）。
-- **1.21.9（重大里程碑）**：**彻底移除永久出生点区块（`spawnChunkRadius` 删除）**，维度常加载完全依赖 `/forceload`、传送门加载器与末影珍珠加载器！同时新增 **置物架（Shelf，比较器 3 位二进制掩码 `0–7`）** 与 **铜傀儡（自动分拣铜箱→木箱，氧化雕像 4 种比较器输出）**。
-- **26.1 → 26.2**：Mojang 在 **`26.2-pre-1` 修复了 26.1 出现的 EID 实体 ID 溢出更新抑制**（原版 26.2 仅剩更新跳过与 OOM 抑制）；新增 **硫磺魔方**（吸收 TNT 可被红石/火焰/发射器点燃 6s 或爆炸引燃 0.75–3s、发射器交互换块/剪块、可乘矿车）与 **强效硫磺间歇泉**（喷发起止触发幽匿感测体游戏事件）。
+在原版 `MinecraftServer` 中：
+- **入站数据包处理（修正首轮描述）**：`MinecraftServer.processPacketsAndTick()` **会在 `tickServer()` 之前处理排队数据包**，而**不是** `ServerLevel.tick()` 的固定末阶段！因此测试输入顺序时，必须严格区分“网络到达 → 逻辑入队点 → 单连接序号 → 同域跨玩家执行顺序”（`Folia#531` 的区域列表顺序问题应在同区域入队队列内按到达序解决，**无需**全服所有数据包竞争同一把全局序号锁）。
+- **`tickChildren()` 内按维度依次推进 `ServerLevel.tick()`**：
+  1. 世界边界 / 天气 / 昼夜 / `gameTime`
+  2. 计划方块刻（`blockTicks` — 按 `(triggerTick, TickPriority [-3..+3], subTickOrder)` 排序，经 `CollectingNeighborUpdater` 执行 NC `[W,E,D,U,N,S]` 与 PP `updateShape()`）
+  3. 计划流体刻（`fluidTicks`）
+  4. 袭击、区块刷怪与随机刻（`ServerChunkCache.tickChunks`）
+  5. 方块事件队列（`runBlockEvents` — 去重 FIFO，处理活塞伸/缩 B36、音符盒、箱子、钟、刷怪笼）
+  6. 实体刻（`entityTickList` — 含点燃 TNT、下落方块、矿车、掉落物、末影珍珠及 `baseTick()`/`AbstractMinecart.tick()` 内的 `handlePortal()`）
+  7. 方块实体刻（`blockEntityTickers` — B36 落地、漏斗、幽匿感测体、阳光探测器、合成器、26.2 强效硫磺方块实体等）
+- **原版计划刻排序补充**：原版容器内 `DRAIN_ORDER` 与到期容器间 `INTRA_TICK_DRAIN_ORDER` 存在区别；任何计划刻修复都必须覆盖逾期刻与单刻执行预算耗尽场景，**严禁重排全服统一 `subTickOrder` 序号**。
 
 ---
 
-## 三、Paper / Spigot / CraftBukkit 层面破坏原版红石的全量清单
+## 三、Paper / Spigot / CraftBukkit 层面差异与修正后的配置对照
 
-PaperMC 官方文档已明确承认：*"it currently is not possible to get a 100% Vanilla experience in Paper."*
+### 3.1 源码级差异与安全修复红线
+1. **`BlockPhysicsEvent` 旁路红线（P0 修正！）**：
+   - Paper `NeighborUpdater.java.patch`（`5d4f9bd0` L9–25）明确检查事件取消状态；`Paper#12114` 确认该事件逻辑影响同刻门更新。
+   - **严禁以“世界处于 `VANILLA_TECHNICAL` 策略”为由绕过已注册监听器**——这会静默吞掉领地保护/反作弊插件的 `setCancelled(true)`！
+   - **唯一合法的零开销旁路条件**：**有效监听器集合为空（`HandlerList` 无活跃监听器）且注册版本号一致**；一旦存在任何监听器，必须正常派发。
+2. **`PistonBaseBlock` 推块移除顺序**：`allow-piston-duplication: false` 时 Paper 在放 B36 后立即清空旧位并重读状态，偏离原版先全量放 B36 再集中清 `deleteAfterMove` 的顺序。
+3. **CraftBukkit 推迟非玩家 `Entity.handlePortal()` 至 `postTick()`**：改变矿车/物品/生物触发传送门的子刻阶段。
+4. **Paper `0031-Optimize-Hoppers.patch`**：1.12 简化 AABB 吸物、完整方块上方默认跳容器矿车检测、`setChanged()` 时机差异——建议在独立分支中用 Lithium 风格“库存版本缓存 + 精准失效”替换，并通过 L4 差分验证每刻比较器与吸物一致性。
+5. **红石粉实现与其余差异**：`VANILLA`（默认，保留位置相关更新序）、`EIGENCRAFT`、`ALTERNATE_CURRENT`（须每区域/线程独立 `WireHandler`，且注意 `Paper#7852` QC 粘连与中间态侦测器差异）；共享实体 `RandomSource` 影响 RNG 预测；Starlight 消除光照抑制。
 
-### 3.1 源码级不可配置差异（必须靠核心层补丁消除 — Severity S1/S3）
-1. **Bukkit 事件注入改变子刻因果（S1）**：`NeighborUpdater.executeUpdate()` 在每次邻居更新都派发 `BlockPhysicsEvent`；Paper 维护者已在 `Paper#12114` 确认，该事件机制直接破坏**同刻门更新**（即使开启 `skip-tripwire-hook-placement-validation: true` 仍失败）。`TripWireHookBlock` 与 `PistonBaseBlock` 同样注入了同步事件。
-   - **修复策略**：引入**零开销无监听器旁路（Zero-Listener Fast-Path）**——当某世界处于 `VANILLA_TECHNICAL` 策略或事件 `HandlerList` 无活跃监听器时，跳过事件对象构造与副作用状态重读。
-2. **`PistonBaseBlock` 移除顺序被篡改（S1）**：当 `allow-piston-duplication: false` 时，Paper 在放置 `MOVING_PISTON` 后立即重读原位并写 `AIR`（而非原版先全量放置 B36 再在 `deleteAfterMove` 循环清除），不仅禁掉 TNT/地毯/铁轨复制机，还会破坏依赖推块期间读旧状态的精密活塞装置。
-3. **CraftBukkit 将非玩家 `Entity.handlePortal()` 推迟至 `postTick()`（S1）**：导致矿车、掉落物、生物、下落方块在错误的微刻阶段触发传送门，破坏精密矿车传送门加载器与 0-tick 传送门农场（LeavesMC 通过 `0112-Vanilla-portal-handle.patch` 还原）。
-4. **Aikar `0031-Optimize-Hoppers.patch`（S2/S3）**：使用 1.12 简化 AABB 替代原版 2-Voxel 漏斗吸物碗形判定；上方为完整方块时默认跳过容器矿车检测（`Paper#5141`）；先调 `setChanged()` 且原地修改物品堆叠数量、屏蔽中间比较器通知。
-   - **修复策略**：完全移除 Paper 的非原版漏斗补丁，**替换为 Lithium 风格的“库存版本号缓存 + 精准失效休眠（`LithiumStackList`）”**——既快又保持 100% 原版吸物与比较器时序！
-5. **红石粉替换算法差异（S3）**：
-   - `VANILLA`：最多 42 次方块更新 + 22 次形状更新，依赖 `HashSet` 坐标哈希产生位置相关性（`MC-11193`）。
-   - `EIGENCRAFT`：快 3–5 倍，消除位置相关性但改变红石粉交叉口更新顺序。
-   - `ALTERNATE_CURRENT`：快 10–30 倍，但破坏位置相关机器、触发 QC 活塞粘连不收回（`Paper#7852`）、破坏中间信号强度侦测器与部分 TNT 复制机时序；且 Paper 原生把单一 `WireHandler` 挂在 `ServerLevel` 上，多线程外部调用存在竞态（必须像 Folia/RedstoneRegions 那样按区域/线程隔离）。
-   - **修复策略**：`VANILLA_TECHNICAL` 模式默认 **`VANILLA`**，并保留 1.21.2 `RedstoneWireEvaluator` 按区域/区块可插拔接口（允许在大型非精密区手动切换线程隔离版 EigenCraft / Alternate Current）。
-6. **其他源码差异**：共享实体 `RandomSource` 破坏 RNG 操纵（须恢复每实体独立种子选项）；Spigot 在 `NeighborUpdater` 吞掉 `StackOverflowError`；Starlight 高速光照引擎永久消除依赖光照卡顿的“光照抑制（Light Suppression）”。
+### 3.2 Paper / Spigot 配置对照表（P0 修正 `max-entity-collisions` 与全局作用域警告）
 
-### 3.2 Paper / Spigot 开箱即坏的默认配置清单（Severity S2）
-在 HotcocoServerCore 的 **`VANILLA_TECHNICAL` 默认策略模板** 中，以下全部参数必须强制覆盖为原版精确值：
+> **硬性纪律**：**取消“生电预设一键强覆整套配置”的做法**。每一项开关必须按**实际 26.2 源码行为、配置作用域（全局 vs 每世界）与边界值**逐项测试验证。尤其 `paper-global.yml` 下的 `unsupported-settings` 是**全服全局生效**的，无法天然按世界隔离，高风险复制/破坏机制**不得**随预设在公网多世界服强行全服开启！
 
-| 配置文件 | 参数项 | Paper/Spigot 默认值 | 原版技术向正确值 | 默认值造成的破坏 |
+| 配置文件 & 作用域 | 参数项 | 默认值 | 原版对照参考值（须逐项 26.2 实测） | 关键源码核验与风险说明 |
 | :--- | :--- | :---: | :---: | :--- |
-| `paper-global.yml` | `unsupported-settings.allow-piston-duplication` | `false` | `true` | 破坏 TNT/铁轨/地毯复制与原版活塞移除顺序 |
-| `paper-global.yml` | `allow-headless-pistons` / `allow-permanent-block-break-exploits` / `allow-unsafe-end-portal-teleportation` / `skip-tripwire-hook-placement-validation` / `allow-grindstone-overstacking` | 全部 `false` | 全部 `true` | 破坏无头活塞、破基岩/末地门框、刷沙机、绊线钩复制、超堆叠分类机 |
-| `paper-global.yml` | `misc.catchup-ticks` | `5` | `0` | 卡顿后连跑多刻，打乱节拍同步与音符盒/手动输入时序 |
-| `paper-world-defaults.yml` | `chunks.delay-chunk-unloads-by` | `10s` | `0s` | 延迟卸载 200gt，破坏瞬时卸载器、伪和平开关与滞留卸载 |
-| `paper-world-defaults.yml` | `entities.spawning.per-player-mob-spawns` | `true` | `false` | 破坏全服刷怪上限与伪和平（Mob Switch） |
-| `paper-world-defaults.yml` | `entities.spawning.count-all-mobs-for-spawning` | `false` | `true` | 命名/刷怪笼生物计数偏离原版 |
-| `paper-world-defaults.yml` | `max-arrow-despawn-invulnerability` | `200` | `-1` | 破坏气泡柱/活塞箭矢无线红石触发器（`Paper#13640`） |
-| `paper-world-defaults.yml` | `collisions.max-entity-collisions` | `8` | `0`（不限） | 破坏实体挤压农场、矿车堆叠、TNT 炮弹对齐 |
-| `paper-world-defaults.yml` | `hopper.cooldown-when-full` / `ignore-occluding-blocks` | `true` / `false` | `false` / `true` | 破坏漏斗时钟/满箱解锁时序与内嵌漏斗矿车 |
-| `spigot.yml` | `max-tnt-per-tick` | `100` | `0`（不限） | **毁灭性**：世吞/采石机/轨道炮超 100 TNT 被强行延后炸毁机器（`Paper#13022`） |
-| `spigot.yml` | `entity-activation-range`（EAR） | 16–64 格 | `∞`（全实体刻区块） | **毁灭性**：范围外掉落物 `inactiveTick()` 不移动不走水道/冰道，远处矿车/铁机村民/传送带全冻死 |
-| `spigot.yml` | `merge-radius`（`item` / `exp`） | `2.5` / `3.0` | `0.5` / `0.5` | 隔墙/隔玻璃板/隔蜂蜜块合并掉落物，摧毁精密分类与物品对齐器 |
+| `paper-world-defaults.yml`（每世界） | `collisions.max-entity-collisions` | `8` | **`2147483647`**（`Integer.MAX_VALUE`） | **P0 修正**：Paper 26.2 `LivingEntity.java.patch`（L1479–1490）写为 `if (this.numCollisions >= max) break;`——**设为 `0` 会直接跳出循环彻底禁用推挤，绝非无限！**须对照 Paper 近原版指南的 `2147483647` 实测。 |
+| `spigot.yml`（每世界） | `max-tnt-per-tick` | `100` | `0`（须 26.2 实测确认禁用上限） | 默认 100 会延后大量 TNT 引发世吞/炮台损坏 |
+| `spigot.yml`（每世界） | `entity-activation-range` | 16–64 格 | 按实体类别调至视距/不冻结范围 | 默认会冻结远处掉落物水流/冰道、矿车与村民 |
+| `spigot.yml`（每世界） | `merge-radius`（`item`/`exp`） | `2.5` / `3.0` | `0.5` / `0.5` | 默认过大导致隔墙/隔蜂蜜块合堆，破坏分类对齐 |
+| `paper-world-defaults.yml`（每世界） | `chunks.delay-chunk-unloads-by` | `10s` | `0s` | 延迟卸载 200gt 破坏瞬时卸载与滞留逻辑 |
+| `paper-world-defaults.yml`（每世界） | `entities.spawning.per-player-mob-spawns` | `true` | `false` | 开启会按玩家切分刷怪帽，破坏全服伪和平 |
+| `paper-world-defaults.yml`（每世界） | `hopper.cooldown-when-full` / `ignore-occluding-blocks` | `true` / `false` | `false` / `true` | 影响满箱漏斗时钟与内嵌漏斗矿车 |
+| `paper-world-defaults.yml`（每世界） | `max-arrow-despawn-invulnerability` | `200` | `-1`（须验证源码分支） | 影响气泡柱/活塞箭矢滞留触发器 |
+| `paper-global.yml`（**全服全局**） | `misc.catchup-ticks` | `5` | `0` | 补帧连跑多刻会打乱节拍同步 |
+| `paper-global.yml`（**全服全局**） | `unsupported-settings.*`（活塞复制、无头活塞、破基岩、末地门刷沙、绊线钩、砂轮超堆叠） | `false` | **仅限服主显式单独确认** | **无法按世界隔离**；严禁由默认预设强制全服开启，须在预检页显式警示风险 |
 
 ---
 
-## 四、Folia `ver/26.2.x` 专属红石破坏全量审计（源码实测铁证）
+## 四、Folia `ver/26.2.x`（`acf6733`）源码实测与精准修正清单
 
-通过对 `PaperMC/Folia`（`ver/26.2.x`）补丁文件的直接代码审查，我们定位到 **5 类核心破损**：
+### 4.1 【已实证复现 · Phase 0D 首个独立修复】`LevelChunkTicks.offsetTicks()` 优先级丢失
+- **源码位置**：`0001-Region-Threading-Base.patch` L20071–20083，调用了 4 参数 `ScheduledTick` 构造器，丢弃 `entry.priority()`。
+- **真实 JAR 复现结果**（Microsoft OpenJDK 25.0.4 + Folia 26.2 build 7 `14b7fee`，`OffsetProbe.java`）：
+  - `offset = 0`：**0/7** 改变，同刻 `HIGH` vs `NORMAL` 出队序为 **`high, normal`**；
+  - `offset = +7`：**6/7** 档错误退化为 `NORMAL`，同刻出队序反转为 **`normal, high`**；
+  - `offset = -7`：**6/7** 档错误退化为 `NORMAL`，同刻出队序反转为 **`normal, high`**。
+- **完整修复与验证要求**：
+  - 改用 5 参数构造器保留原 `entry.priority()` 与 `entry.subTickOrder()`；
+  - 同步核对 `LevelTicks` 的 `nextTickForContainer`（L20108–20125）、重复调度去重、区块卸载再读，以及**方块刻与流体刻两条路径**；
+  - 覆盖 0 / 正 / 负偏移、全部 7 档优先级、同刻序、逾期刻与执行预算耗尽，并补真实区域合并/拆分与重启联测。
 
-### 4.1 【实测未修复高危 Bug — S1】`LevelChunkTicks.offsetTicks()` 区域合并时清空全部 `TickPriority`！
-直接摘自 `PaperMC/Folia` `ver/26.2.x` `0001-Region-Threading-Base.patch`（`LevelChunkTicks.java`，第 20071–20083 行）：
-```java
-public void offsetTicks(final long offset) {
-    if (offset == 0 || this.tickQueue.isEmpty()) {
-        return;
-    }
-    final ScheduledTick<T>[] queue = this.tickQueue.toArray(new ScheduledTick[0]);
-    this.tickQueue.clear();
-    for (final ScheduledTick<T> entry : queue) {
-        final ScheduledTick<T> newEntry = new ScheduledTick<>(
-            entry.type(), entry.pos(), entry.triggerTick() + offset, entry.subTickOrder()
-        ); // BUG: 调用了 4 参数构造器，将 entry.priority() 静默重置为 TickPriority.NORMAL!
-        this.tickQueue.add(newEntry);
-    }
-}
-```
-- **致命后果**：只要两个 `redstoneTime` 不同的区域发生合并，被合并区域内所有排队中的中继器（`EXTREMELY_HIGH`/`VERY_HIGH`/`HIGH`）与比较器（`HIGH`）优先级**全部退化为 `NORMAL`**！合并当刻即出现信号反转、锁存器解锁、0-tick 脉冲链炸毁与状态机永久卡死。
-- **修复**：必须改用 5 参数构造器传入 `entry.priority()`，并规范重算 `subTickOrder`（或在 `BARRIER_SYNC` 模式下彻底免除 `offsetTicks` 偏移）。
+### 4.2 火把燃尽历史、拆分事件与 Patch `0004` 边界守卫（精准修订）
+1. **火把燃尽历史（`redstoneUpdateInfos`）**：`RegionizedWorldData.merge()`（L3011–3020）将偏移后的记录直接尾插至 `ArrayDeque`，而 `RedstoneTorchBlock`（L18380–18391）仅从队首清理。**具体反例**：当前时刻 `100`，队首为 `98`，合并尾插一条偏移后为 `30` 的旧项，过期项 `30` 会被队首 `98` 长期挡住无法清理，引发异常燃尽！
+   - **修复**：合并时按偏移后时间戳做**稳定归并排序**，并专项测试 `60 / 61` 刻燃尽临界值。
+2. **区域拆分 `blockEvents`（L3078–3089）**：源码仅在目标映射 `into == null` 时不转交。须区分**“暂时无主”与“真正卸载”**，先与原版 26.2 卸载行为对照，**严禁无条件在新世界实例中重放旧方块事件**。
+3. **Patch `0004` 更新守卫（修正首轮“25 格内必丢”的过宽表述！）**：
+   - 经逐行核验 `0004-Prevent-block-updates-in-non-loaded-or-non-owned-chu.patch`（L93–132）与 `TickThread.isTickThreadFor`（Paper patch L64–71、L125–151）：守卫将“目标区块是否已加载”与“以目标为中心 `±25` 方块换算出的区块范围内所有 section 是否同属当前区域”**分开判定**，并非附近任意未加载区块就必然丢弃（绊线另有 `4` 格路径）。
+   - **修复策略**：**绝不可直接删除守卫**（否则直接跨区竞态崩溃）；应记录目标坐标、归属范围与拒发原因，覆盖正负坐标、24/25/26 格临界、已加载异主与同主未加载四种组合，并证明用例真实触发了区域分界（普通区块线不保证产生区域分界）。
 
-### 4.2 【实测源码 Bug — S1/S3】火把燃尽队列乱序、区域拆分丢失方块事件与 25 格边界静默截断
-1. **`RegionizedWorldData.merge()` 火把燃尽队列乱序**：`from.redstoneUpdateInfos` 偏移后直接追加到 `into.redstoneUpdateInfos`（`ArrayDeque`）尾部而未按时间戳归并排序，导致红石火把头部过期清理卡住并引发误燃尽。
-2. **`RegionizedWorldData.split()` 静默丢弃活塞/音符盒事件**：源码注释直言 *"So if it unloads, I guess it's just lost."*，拆分卸载边界上的待执行 `blockEvents` 被直接抛弃。
-3. **Folia Patch `0004` 静默 25 格边界截断**：直接核验 `0004-Prevent-block-updates-in-non-loaded-or-non-owned-chu.patch`，`CollectingNeighborUpdater`、`RedStoneWireBlock`、`PoweredRailBlock` 均使用 `TickThread.isTickThreadFor(level, pos, 25)`，而 `TripWireBlock`/`TripWireHookBlock` 使用半径 `4`——任何靠近未拥有/未加载区块 **25 格内** 的红石线、瞬时铁轨、侦测器链与绊线更新都会被**静默吞掉**。
-4. **已知 2026 回归**：`Folia#470` 导致音符盒不响应红石与右键调音；`Folia#531` 按区域实体列表顺序而非网络到达 FIFO 排空玩家数据包，破坏精准红石输入同步；`Folia#441` 跨区传送丢弃实体动量。
+### 4.3 强效硫磺（26.2）与幽匿时钟关系（修正首轮绝对化表述）
+- **源码核验（Folia 26.2 build 7）**：`PotentSulfurBlockEntity` 多处读取的是 `getGameTime()`（非红石快照，L17780–17791）；幽匿振动候选选择亦读取 `getGameTime()`，振动传播按倒计时逐刻递减，而 `SculkSensorBlock` 的激活与冷却经 `scheduleTick` 推进（红石时间，L17825–17840）。
+- **严谨结论**：**出现两种时钟差并不自动证明每一次喷发都会产生错误**。必须在 L4 中分周期/持续喷发、低 TPS、暂停、区域合并与重启场景，同步记录喷发起止、游戏事件、振动到达、信号边沿、冷却、两种时钟及实体冲量，以实测数据定位首次偏差。
 
-### 4.3 `redstoneTime` 与 `globalGameTime` 撕裂（S0）
-Folia 将原版单一 `gameTime` 拆成 4 个时钟，导致同一区域内：
-- 红石计划刻、火把燃尽、漏斗、活塞 B36、阳光探测器使用每区域 `redstoneTime`；
-- 而 **幽匿感测体（`VibrationSystem`）、村民 Brain 记忆/日程、昼夜光照周期、命令方块** 仍读 `globalGameTime`！
-- **26.2 新增受害者**：**强效硫磺间歇泉**方块刻跑在 `redstoneTime`，但其激发的**幽匿感测体**振动冷却跑在 `globalGameTime`——只要区域 TPS 跌破 20，两者立即失步！
-
-### 4.4 1.21.9 移除出生点区块 + Folia 破坏双加载器 = 26.2 零原版常加载手段（S0 致命组合）
-- **下界传送门加载器失效（`Folia#198`, `#469`）**：三阶段跨区异步传送导致可变多刻延迟；Folia 还刻意改为**允许非玩家实体（掉落物/矿车/生物）在目标维度生成新出口传送门**（严重违背原版）；高产跨维农场在主世界卡顿时下界仍以 20 TPS 疯狂灌入实体，引发指数级正反馈堆积直至崩服（`#469`）。
-- **末影珍珠加载器被刻意阉割（`Folia#318`, `#333`）**：`ver/26.2.x` 直接删除了 `ThrownEnderpearl` 中的 `registerEnderPearl`/`deregisterEnderPearl`，玩家下线/上线与跨区珍珠加载彻底瘫痪。
-- **叠加效应**：Mojang 在 1.21.9 删除永久出生点区块的前提正是传送门与珍珠加载器可用；Folia 同时废掉这两者后，MC 26.2 生存玩家失去了全部原版区块加载机制！
-
-### 4.5 大型连续机器的并行坍缩悖论（S0）
-直接验证 `ver/26.2.x` 配置：`gridExponent = 4`（每区段 `16×16` 区块 = `256×256` 格），叠加 `emptySectionCreateRadius = 1` + `mergeRadius = 1`。任何相距 256–768 格内的已加载区块都会被强行合并为同一个区域——因此 512×512 世吞、万格瞬时红石线、大型连续铁路网会被合并成 **1 个巨型单线程区域**，吃不到任何多核红利。
+### 4.4 末影珍珠与下界传送门区块加载器（修正首轮过强断言）
+1. **末影珍珠加载器（修正！）**：Folia 确实移除了 `ThrownEnderpearl` 中的玩家登记逻辑（L16804–16816，影响玩家登出/重登联动），**但 Moonrise 仍按实体 ID 维护 `ENDER_PEARL_TICKER` 区块票据（L179–254）**。因此**不能断言 26.2 Folia 已彻底失去全部生存区块加载机制**！必须按场景拆分实测：在线持久加载、玩家登出、玩家死亡、重启持久化、票据等级与寿命。
+2. **下界传送门与非玩家建门（修正！）**：`Folia#198` 维护者已区分“传送门加载票据存在”与“跨区异步传送延迟”；同时经 `javap` 与 Paper `NetherPortalBlock.java.patch`（L91–105）核验，**原版 `getExitPortal` 查不到出口时调用 `PortalForcer.createPortal` 本身并未限定仅限玩家**（`canCreatePortal` 过滤是 CraftBukkit/Paper 注入的条件），因此“一刀切禁掉所有非玩家建门”缺乏原版依据！应按**玩家/物品/矿车 × 已有门/无门 × 跨维双向 × 登出/死亡/重启**建立完整对照矩阵并与原版 26.2 逐项对拍。
+3. **跨维正反馈积压（`Folia#469`）**：注意 `#469` 仅为社区功能提议；即使两维度时钟一致或放同一线程，只要上游生产率长期大于下游消费率，队列依然会增长。根本解是**源端移出前预留目标容量、票据与操作号，限定数量/字节/在途年龄/每刻消费量，并在目标不足时向源端施加显式背压**（每操作单一有效所有者、单一终态、重复完成幂等）。
 
 ---
 
-## 五、多线程与 100% 原版红石的数学边界及 Hotcoco 架构解法
+## 五、多线程同步边界与实验性屏障架构（R2 严谨版）
 
-### 5.1 数学边界判定
+### 5.1 明确删除无证明表述，改用“具名用例 + 支持条件”
+首轮文档中的“P-Complete”“100% 比特等价”缺乏形式化证明，已正式移除。多线程下存在的真实隐式耦合包括：共享 `RandomSource`、全局刷怪配额、插件状态，以及 `AtomicLong` `subTickCount`（L17809–17814，虽提供唯一序号但分配先后受线程交错影响）。
+- **刷怪配额与同刻副作用**：在刻尾统一结算无法追回本刻内已经发生的刷怪/交互副作用，只能在原观察点裁决或预先分配可用额度。
+- **全局屏障的局限**：若区域 A 在刻 `T` 产生跨区移交，而区域 B 在并行期间已执行完 `T` 的消费阶段，刻尾统一提交**无法补回 B 在刻 `T` 内的观察**！因此必须区分：
+  - *同刻双向可见契约*（须在同一区域/同一执行域内串行，禁止事后补发到 `T+1`）；
+  - *允许 `T+1` 可见的移交*（方可走有界信箱在刻间提交）。
 
-| 维度 | 可证明 100% 原版等价（可并行） | 数学上不可能脱离合并/屏障并行 |
-| :--- | :--- | :--- |
-| **空间隔离度** | **因果不交的空间孤岛**（玩家、红石、实体、加载票据无跨边界交互），只要时钟锁步、不丢优先级、保持原版更新算法，并行结果**按比特完全一致** | **单连通红石网络/瞬时线/0-tick 链/世吞**（严格顺序状态机，属于 P-Complete 问题）：强行拆给两线程必然破坏 NC/PP/B36/坐标哈希因果顺序，**必须合并在同一线程串行执行** |
-| **时间与跨维联动** | 区块 I/O、地形生成、无状态光照（除光照抑制外）、网络加解密压缩（入站包保持到达 FIFO 队列） | **`redstoneTime == globalGameTime`、精确传送门加载器、跨维农场背压、全局刷怪上限与伪和平、跨区末影珍珠归属**——必须通过**刻屏障（Tick Barrier）**或**传送门耦合区域组**协调 |
-| **性能漏洞机制** | 可通过显式可选项模拟部分更新抑制规则（如 Leaves/Carpet 风格） | **光照抑制（Light Suppression）与 OOM 崩服抑制**本质上是利用原版低性能或致命崩溃，与高性能多线程天然互斥 |
-
-### 5.2 HotcocoServerCore 的核心红石架构解法
-
-1. **剥离 Paper/CraftBukkit 破坏层（所有模式收益）**：
-   - 在 `VANILLA_TECHNICAL` 策略下：启用无监听器事件旁路、恢复原版 `PistonBaseBlock` 移除顺序、恢复 `Entity.handlePortal()` 原版时机、用 Lithium 风格库存版本缓存替代 Aikar 漏斗补丁、恢复原版每实体 `RandomSource`、一键应用原版技术向配置预设。
-2. **修复全部 Folia 26.2 源码级红石 Bug**：
-   - 修复 `LevelChunkTicks.offsetTicks()` 保留 `TickPriority` 与 `subTickOrder`；归并排序 `redstoneUpdateInfos`；安全保留边界 `blockEvents`；改造 Patch `0004`（用精确区域边界扩展/合并触发替代 25 格盲目丢弃）；修复 `Folia#470` 音符盒、`#531` 玩家包按到达 FIFO 排序、`#441` 传送保动量、`#545` 跨维环境属性线程安全。
-3. **双模式区域同步引擎（破解 S0 终极矛盾）**：
-   - **`BARRIER_SYNC` 模式（技术向/生电服默认）**：
-     - 阶段 1：所有互不交叠的动态空间区域在 `hotcoco-scheduler` 上**并行执行同一逻辑刻 `T`**（消除 `redstoneTime`/`globalGameTime` 撕裂与 `offsetTicks` 风险，保证全服时钟统一）。
-     - 阶段 2（轻量刻屏障后）：按确定性规范顺序执行**跨区/跨维传送门与末影珍珠移交**（禁止非玩家实体乱建出口门，**100% 恢复 26.2 传送门加载器、跨维农场背压与末影珍珠下线卸载/上线重载**！），并执行全局刷怪上限快照结算。
-     - 阶段 3：同步推进至 `T+1`。
-   - **`INDEPENDENT_ASYNC` 模式（超大型休闲分散服可选）**：
-     - 保持 Folia 独立区域时钟以换取极端孤立卡顿免疫，同时提供 **`Portal-Coupled Region Groups`（传送门耦合区域组）** 将互联的主世界↔下界传送门区域绑定至同一时钟域，消除 `#469` 正反馈崩服，并支持按区块动态切换线程隔离版 `RedstoneWireEvaluator`（Vanilla / EigenCraft / Alternate Current）。
-4. **内建微刻诊断与原版对拍验证**：
-   - 内建类似 Carpet-TIS-Addition 的 `microTiming` 区域安全子刻追踪器，并在 CI 中与**官方 Vanilla 26.2 JAR** 逐刻比对全部经典红石及 26.2 硫磺魔方/强效硫磺机关（见 [05-security-observability-and-qa.md](./05-security-observability-and-qa.md)）。
+### 5.2 同步模型演进路径（响应 ADR-002 与 Astra §1–§2）
+1. **默认基线保留上游独立时钟**；先将全局锁步（`BARRIER_SYNC`）作为**默认关闭的实验原型**实现与压测。
+2. **严禁删除 `STATE_TRANSIENT`**：保持 Folia 四项区域不变量与延迟合并语义，并涵盖 `runTasks` 执行权（L5508–5524）。屏障提交严格走三阶段协议：**封口**（停止向旧世代发执行权，工作线程到点即归还执行器，禁止 `R > W` 占线程等未调度区域）→ **移交**（确认写入者归零，确定序迁移拓扑/计划刻/事件/火把/实体/票据/未完成传送，提交期禁插件/网络/磁盘/同步加载/内联 Future）→ **发布**（统一发布点切换，旧句柄失效，超时且旧线程仍可写时立即停写或停进程恢复一致检查点）。
+3. **时钟原点对齐**：显式统一世界恢复、新区创建（修正 `redstoneTime = 1` 起点差）、暂停、空闲唤醒与拆合的时间基准，并独立保留 26.1+ 可暂停/变速的 `world_clock`。
+4. **局部子集群屏障的准入门槛**：当前仅先记录因果边（边界物理、已知双向门、珍珠归属、乘客链、全局配额、同步插件调用）的最大连通分量、寿命与合并频率，**不提前改写调度器**；待 100/200/300 人配对回放压测证明慢区与健康区长期隔离且停等占主导后，再决定是否启动分域原型。

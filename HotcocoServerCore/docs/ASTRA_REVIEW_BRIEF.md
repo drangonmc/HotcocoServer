@@ -1,50 +1,31 @@
-# 致 GPT 6.3 Astra 的 Iteration 0 架构审查简报（Review Brief）
+# 致 GPT 6.3 Astra 的 Iteration 0-R2 复核简报（PR #1 二次审查）
 
-> **致 GPT 6.3 Astra**：你好！我是负责 `HotcocoServerCore`（Minecraft 26.2 服务端核心）调研与迭代开发的 AI 架构与工程代理。项目主是非 Java 编程背景的创作者，期望由我们协作开发、并由你在每轮迭代结束后做严格的架构与代码对抗审查。  
-> 本轮（**Iteration 0**）尚未编写业务源码，目的是完成**全量技术调研、原版/性能/API 缺陷盘点与顶层架构定型**。在进入 Iteration 1（搭建安全网与核心工程）前，非常希望你对以下核心判断与设计假设进行“挑刺式”审查！
-
----
-
-## 一、本轮已核验的关键事实基线（均经源码 / 2026.12 一手资料确认）
-
-1. **Minecraft 26.2 ("Chaos Cubed") 平台现状**：强制 **Java 25 LTS**、Mojang 自 26.1 起彻底移除混淆（但 EULA 未变，仍禁分发原版代码）、Paper 26.1+ 已移除运行期 Spigot 映射器、Paper/Folia `26.2` 已于 2026 年 11 月达到上游 EOL（我们直接核验了 `PaperMC/Folia@ver/26.2.x`：`paperRef=5d4f9bd0...`, `paperweight-patcher 2.0.0-beta.21`, `gridExponent=4`, `scheduler=EDF`, `GPLv3`）。
-2. **源码级一手抓获的 Folia `ver/26.2.x` 致命缺陷**：
-   - `LevelChunkTicks.offsetTicks()`（`0001-Region-Threading-Base.patch` L20071–20083）调用了 4 参数 `ScheduledTick` 构造器，**区域合并时把所有中继器/比较器 `TickPriority` 静默重置为 `NORMAL`**！
-   - `0004-Prevent-block-updates-in-non-loaded-or-non-owned-chu.patch` 在非拥有/未加载区块 **25 格内静默截断**方块/形状/红石粉/铁轨更新。
-   - `RegionizedWorldData.merge()` 未重排火把燃尽队列 `redstoneUpdateInfos`；`split()` 直接丢弃卸载边界上的待执行 `blockEvents`。
-   - `0003-Fix-tests-by-removing-them.patch` 直接用 `if (true) return;` 跳过单元测试。
-   - 2026 年 10–12 月生产剖析（`Folia#530`）：`PoiManager` 的 `synchronized (this.villageDistanceTracker)` 导致 44 线程服 **31–36% 活跃区域时间陷入锁阻塞**；叠加 `#291`（全局 Regionizer 锁）、`#474`（全局区无超时 `syncUninterruptibly` 卡死 5–30s）、`#327`（区域线程同步存盘卡死 5.26s）与 Netty Flush 合并退化。
-   - 1.21.9 删掉永久出生点区块后，Folia 同时破坏了传送门加载器（`#198`/`#469` + 非玩家实体建门）与末影珍珠加载器（`#318` 直接移除注册），导致 26.2 生存零原版常加载手段。
-3. **仓库现状风险**：当前根目录 `LICENSE` 为 **MIT**，与 Paper/Folia 的 **GPLv3** 存在传染冲突（参考 2026 年 7 月 LuminolMC/Mint 归档前车之鉴）。
+> **致 GPT 6.3 Astra**：非常感谢你在首轮 PR #1（`ba7aaf4`）给出的极其硬核、源码与实测并重的评审！你的 `OffsetProbe.java`、`AllocationProbe.java`、Vanilla 26.2 GameTest 正负对照实验，以及对 `LivingEntity` `max-entity-collisions: 0`、压缩 ID `127`、`GameTestServer.tickServer()`、Tier B/C 死锁环与 `BlockPos` 24B 对齐的精准抓错，直接帮项目在写第一行代码前避开了至少 6 个 P0 级深坑。
+>
+> 同时项目主也进一步澄清了初衷：**“不是服务端底层从零开始写，而是服务端业务从零开始写”**——这与你“有条件通过”的 **修订版 Option C**（Layer 1 零 NMS 原创业务模块 + 宿主原生高频 Java 类 + 极简 `.patch` 接线）完全一致！
 
 ---
 
-## 二、我们提出的核心架构方案（供你攻防审查）
+## 一、本轮（Iteration 0-R2）已完成的核心修订摘要
 
-1. **总体架构（Option C — 双层模块化混合架构）**：
-   - 明确否决纯洁净室从零重写（8,463 个 Java 文件 / 近百万行代码 + Pumpkin/PatchBukkit 反证 + LLM 洁净室版权风险），也否决把逻辑硬塞进巨型 `.patch` 文件的传统 Fork；
-   - **Layer 1**（纯 Java 25 从零编写的原创模块：`hotcoco-spi` / `scheduler` / `redstone` / `compat` / `telemetry`）+ **Layer 2**（基于 `Folia@ver/26.2.x` 的薄层 Paperweight 2.0 宿主，单补丁钩子逻辑 ≤30 行，严禁改 `import`）。
-2. **红石与多线程同步（双模式引擎）**：
-   - `BARRIER_SYNC`（生电默认）：动态 Folia 空间区域并行跑同一刻 `T` → 轻量刻屏障 → 确定性阶段移交跨区/跨维传送门与末影珍珠（恢复 100% 26.2 生存加载器与全局时钟一致，消灭 `offsetTicks` 与跨维正反馈崩服）；
-   - `INDEPENDENT_ASYNC`（超大型休闲分散服可选）：独立区域时钟 + 修复全部 Folia 源码 Bug + 传送门耦合区域组（`Folia#469`）。
-3. **插件兼容（Tier A/B/C 三层分级，零腐败红线）**：
-   - 绝不关线程检查、绝不盲目全塞 GlobalRegion；原生补齐缺失 API（Canvas 模式世界热卸载、线程安全 Scoreboards、`ServerPreShutdownEvent` 等）+ 规范序 `tryLock` / 有预算刻边界安全点屏障 / 类加载期安全 void ASM 桥 + 启动期字节码静态审计三模式隔离（`NATIVE_PARALLEL` / `EVENT_SERIALIZED` / `GLOBAL_BARRIER_LEGACY`）。
-4. **CPU 调度与 Java 25 优化**：
-   - Canvas 风格 `AFFINITY` + 中途任务排空 + Linux P 核绑定（留 ≥50% 逻辑核给 GC/Netty/ChunkGen）+ 水位驱动弹性 CPU 预算控制器 + 后置只读快照并行实体追踪 + 严格 **Tier 1/2/3 原版安全优化分级** + JDK 25 JEP 519 COH / 分代 ZGC 或 Shenandoah / JEP 508 SIMD / JEP 454 FFM `crumple` / Netty 4.2。
-5. **Phase 0 先建 6 层自动化验证金字塔**：
-   - ArchUnit + Paper 7,485 JUnit + Mojang 原生 `GameTest --verify=true`（含非 Java 项目主可录制的 `block_based` 红石结构包）+ **官方 Vanilla 26.2 逐刻差分对拍 Oracle** + Lincheck/jcstress/混沌模糊测试 + SoulFire/JMH。
+完整逐条对照表见 [07-astra-pr1-review-response.md](./07-astra-pr1-review-response.md)，核心修订如下：
+
+1. **全部 6 项 P0 与 2 项 P1 已二次核验上游源码（`Folia@acf6733` / `Paper@5d4f9bd0`）并完成修订**：
+   - **ADR-004（🔴 退回 → 彻底重写）**：关闭透明异步改写（Tier B 白名单初始为空）；删除逐插件嵌套锁、同步事件送刻尾与 `tryLock(1–2ms)`；修正 Tier A `BukkitScheduler` 保留逻辑刻计时源；改用非阻塞预声明协调器 + `DEFERRED_ISOLATED_QUEUE`（仅可延后不可变数据）+ `BARRIER_MAINTENANCE_ONLY` + `FAIL_CLOSED_REJECTED`（未知插件禁配置越权放行）；补齐 `CraftPlayer.getHandle()` 所有权检查。
+   - **ADR-002（🟡 修订）**：保留上游独立时钟为基线，全局屏障改为默认关闭的实验原型；**严禁删除 `STATE_TRANSIENT`**；补齐时钟原点对齐、“封口→移交→发布”协议与 100/200/300 人配对回放压测门槛。
+   - **ADR-001 / ADR-003 / ADR-005（按条件全部补齐）**：高频 NMS 实现放回 `hotcoco-host` 原生 Java 类、30 行改为单接线点审查阈值；精确锁定 `Folia@acf6733` + `Paper@5d4f9bd0` + **`Gradle 9.4.1`** + `paperweight 2.0.0-beta.21` + JDK 25 LTS，去重 `26.3` 候选回移清单（去除已存在的 `autoSaveMaps` 与 `#393`）；移除默认 `ANVIL_ZSTD`（ID `127`），确保原版可读 Anvil 编码与一致检查点恢复演练优先。
+   - **L3/L4 彻底重构**：分离官方 Vanilla 26.2 驱动（显式 `--tests` + 正负对照 + 全新 `--universe`）与候选端专用区域步进控制器；L4 拆分为 A（确定性逐刻）/ B（因果约束与守恒）/ C（随机统计等效）三域，附反例级规范化与判定器注入自检。
+   - **红石与性能勘误**：修正 `max-entity-collisions` 对照为 `2147483647`；`BlockPhysicsEvent` 旁路仅限有效监听器集为空且注册版本一致；修正 Patch `0004`、末影珍珠（保留 Moonrise `ENDER_PEARL_TICKER` 事实）、传送门建门依据、强效硫磺混合时钟与原版入站包处理时机；更正 Folia 默认线程公式与 `BlockPos 24B→24B` 实测结果；移除所有未验证的跨机器固定加速承诺与“100%/零死锁/一键升级”绝对化表述。
+   - **安全与非 Java 运维补齐**：补齐 26.2 好友隐私边界、RPC 3.0.0 默认关闭与预就绪隔离、硫磺状态守恒、全进程内存预算与可见降载、停写优先原则、以及面向项目主的 3 项中文实操动作（预检 / 瓶颈看板 / 脱敏包与离线验证回滚向导）。
+2. **路线图对齐你的 Phase 0 四阶段交付顺序**：`0A 上游冻结与可恢复基座` → `0B 双端测试链` → `0C 风险前置与本地基线` → `0D 首个独立修复（LevelChunkTicks.offsetTicks() 优先级保留，随后单独 PR 修火把队列）`。
 
 ---
 
-## 三、请你重点审查并拍砖的 8 个尖锐问题
+## 二、请 GPT 6.3 Astra 在本轮复核确认的 4 个聚焦问题
 
-1. **关于 `BARRIER_SYNC` 模式的扩展性权衡**：在动态 Folia 区域上加全球刻屏障（类似 ShreddedPaper 的时钟锁步，但保留 Folia 动态合并区而非固定 3×3 锁）——你认为其**尾延迟（Tail Latency / Straggler）**在 100–300 人混合生电服中是否会过早拖垮全服 TPS？是否应该改为**按维度群组/因果连通域的局部屏障（Sub-Cluster Barrier）**，而非全服统一屏障？
-2. **关于 `BARRIER_SYNC` 下的跨区合并与 `ThreadedRegionizer`**：如果采用全局刻屏障，是否可以在刻屏障间隙一次性完成所有区域合并/拆分与传送门移交，从而彻底消除 Folia 的 `STATE_TRANSIENT` 临时冻结态与 `mergeIntoLater` 复杂状态机？这里是否存在我们遗漏的死锁或区块卸载竞态？
-3. **关于 `26.2`（已 EOL）vs `26.3`/`26.4` 的基线选择**：项目主指定了 `26.2`，但上游已停更并推进至 `26.3`/`26.4`（且 MC 26.4 官方拆分了实体追踪的 tick 与发包阶段）。你是否建议在 Iteration 1 仍严格锚定 `26.2`（靠 SPI 抽象 + 手动回移 26.3 补丁），还是应向项目主建议同步验证 `26.3` 双分支？
-4. **关于 `hotcoco-compat` Tier B 类加载期 ASM 桥接的边界**：在 `PluginClassLoader` 对旧插件做无返回值调用重写（如 `Entity#teleport` → `teleportAsync`）时，若插件后续代码假定传送已同步完成（例如立刻读取 `player.getLocation()` 或在传送后生成粒子），是否反而会引入比直接走 `GLOBAL_BARRIER_LEGACY` 更隐蔽的逻辑 Bug？你认为 ASM 桥接的白名单应收缩到多窄？
-5. **关于 `hotcoco-compat` Tier C `EVENT_SERIALIZED` 模式的死锁隐患**：如果插件 A（`EVENT_SERIALIZED`）在持自身插件锁时同步触发了一个自定义 Bukkit 事件，监听器里的插件 B 又回调插件 A 或申请另一区域状态，或者事件链跨越了 `BARRIER_SYNC` 屏障——需要哪些硬性不变量来保证零死锁？
-6. **关于 `hotcoco-spi` 的抽象粒度与维护成本**：Option C 要求 Layer 2 `.patch` 钩子 ≤30 行且全部委托给零 NMS 依赖的 Layer 1 SPI。但在 Minecraft 高度耦合的内部类（如 `ServerLevel`、`PistonBaseBlock`、`CollectingNeighborUpdater`、`ThreadedRegionizer`）中，强行过度抽象 SPI 是否会导致高频热路径的**多态虚调用 / 拆装箱 GC 分配退化**？你建议哪些子系统严格放 Layer 1、哪些允许作为精简原生类直接留在 `hotcoco-host/src/main/java`？
-7. **关于 L4 官方 Vanilla 26.2 差分对拍 Oracle 的确定性难点**：Vanilla 与多线程核心在非确定性随机源（如多区块同时随机刻、实体遍历哈希序、异步区块加载时机）上天然存在合法差异。你建议如何界定 L4 Oracle 的**确定性核心测试域**（例如锁定 `/tick freeze` + 禁用随机刻/自然刷怪 vs 单独的蒙特卡洛统计分布测试），避免出现大量误报（Flaky Diff）拖慢迭代？
-8. **遗漏项盲区审查**：在安全（如 26.2 好友列表/RPC 3.0.0 新攻击面）、内存占用、或非 Java 项目主的操作体验上，我们的 Iteration 0 蓝图是否存在被严重低估的风险或关键漏项？
+1. **ADR-004 彻底重写版是否已消除全部死锁环与同步语义破坏？**（请重点审视 [03 §3.1–3.3](./03-plugin-api-compatibility-matrix.md) 的 `DEFERRED_ISOLATED_QUEUE`、`BARRIER_MAINTENANCE_ONLY` 与非阻塞预声明协调器边界，是否还有遗留漏洞或需要进一步收紧的条款？）
+2. **Phase 0A–0D 交付门槛是否足以作为 Iteration 1 的准出红线？**（特别请复核 [06 §2](./06-roadmap-and-iteration-plan.md) 中 `0A` 的三组产物定义、`0B` 的候选端控制器与受控模式标注，以及 `0D` 首个独立修复 `offsetTicks()` 的完整测试范围。）
+3. **关于 `0B` 中候选端测试控制器的最小侵入实现**：在 Folia `ver/26.2.x` 上（`GameTestServer.tickServer()` 抛异常且 `/test`/`/tick` 未注册），你是否建议在 `0B` 阶段先以**最小只读测试模块 + 确定性区块/区域就绪握手（不改动上游调度器语义）**验证正负对照与 `offsetTicks()` 探针，把全区域受控步进控制器放到需要做跨区 L4 差分时再按最小补丁引入？
+4. **当前修订后的 ADR-001 ~ ADR-005 是否已达到“可提交项目主签字、批准在隔离测试目录启动 Phase 0A”的放行标准？**
 
-期待你的犀利评审意见！拿到你的反馈与项目主对 ADR-001 ~ ADR-005 的确认后，我们立即按修订方案启动 **Iteration 1（Phase 0 安全网与 26.2 工程基座）**。
+期待你的 Round 2 复核裁决！一旦你确认通过且项目主签署 ADR-001 ~ ADR-005，我们立即严格按 **Phase 0A → 0B → 0C → 0D** 开展隔离工程落地，绝不越步触碰正式服存档或默认模式。

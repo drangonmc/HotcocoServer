@@ -1,79 +1,54 @@
 # HotcocoServerCore — Minecraft 26.2 下一代多线程原版兼容服务端核心
 
-> **当前阶段**：Iteration 0（全栈深度技术调研、缺陷与优化全景盘点、架构蓝图设计）  
-> **目标版本**：Minecraft Java Edition **26.2 ("Chaos Cubed")** · **Java 25 LTS**  
-> **开发协作模式**：项目主（非 Java 背景）+ AI 编码代理集群 + **GPT 6.3 Astra** 逐轮架构与代码审查
+> **当前阶段**：Iteration 0-R2（已完成 GPT 6.3 Astra 首轮源码与实测评审全部 P0/P1 修订，待复核与项目主签字启动 Phase 0A）  
+> **目标版本**：Minecraft Java Edition **26.2 ("Chaos Cubed")** · **Java 25 LTS** · 上游锁定 `PaperMC/Folia@acf6733`（build 7 `14b7fee`）+ `PaperMC/Paper@5d4f9bd0`  
+> **开发定位澄清**：**不是从零重写 Minecraft 协议与底层引擎，而是服务端核心业务模块从零自研**，以薄层可控方式接入经实证基线验证的 Folia 26.2 宿主。  
+> **协作治理**：项目主（非 Java 背景）+ AI 编码代理集群 + **GPT 6.3 Astra** 逐轮实证与代码对抗审查。
 
 ---
 
-## 项目愿景与核心目标
+## 项目愿景与现实边界
 
-`HotcocoServerCore` 旨在打造一个面向 **Minecraft 26.2** 的高性能、高可扩展、高兼容服务端核心，重点突破现有 Paper / Folia 生态的四大长期痛点：
+`HotcocoServerCore` 面向 **Minecraft 26.2**，目标是构建一套**业务模块原创、红石行为可验证、插件边界透明、故障可恢复、资源调度可度量**的现代化服务端核心：
 
-1. **原版红石与技术向生电特性完整还原**：以 Folia 区域化多线程思想为基础，彻底修复 Paper、CraftBukkit 与 Folia 破坏原版红石（0-tick、QC/BUD、二极管优先级、区块边界截断、刷沙/刷铁轨/刷 TNT、跨维度传送门与末影珍珠加载器、26.2 硫磺方块/强效硫磺与幽匿联动等）的根因。
-2. **最大化 Bukkit / Spigot / Paper 插件 API 兼容**：在绝不牺牲数据一致性、不禁用线程安全校验的前提下，通过原生线程安全重写 + 有界安全点屏障 + 启动期字节码静态审计与三模式隔离，尽可能让主流与遗留插件正常运行。
-3. **最灵活的多线程与硬件资源调配**：消除 Folia 实测锁争用瓶颈，引入硬件亲和度调度、热点区域子并行（Entity Tracker / 网络序列化 / 异步路径与刷怪预计算）、水位驱动弹性线程池控制器，以及 Java 25 原生能力（JEP 519 紧凑对象头、分代 ZGC/Shenandoah、SIMD Vector API、FFM 零拷贝原生压缩加密、Netty 4.2 `io_uring`）。
-4. **超越常规核心的 S 级生产能力**：原版安全的协议与反区域合并攻击加固、内建每区域 HDR 延迟直方图与 JDK 25 JFR 插件级 CPU 归因、区域故障隔离与安全玩家疏散、可插拔世界存储、按世界/区域动态策略配置文件，以及专为“非 Java 项目主 + AI 迭代”打造的 **6 层自动化实证验证金字塔**。
-
----
-
-## 一句话通俗结论（给项目主）
-
-经过对 2026 年 12 月最新技术生态、GitHub 实测代码规模与 `PaperMC/Folia`（`ver/26.2.x`）源码的一手调研，我们得出一项最核心的架构结论：
-
-- **纯从零手写整个 MC 26.2 + Bukkit/Paper 核心（Option A）在工程与法律上均不可行**：原版 MC 26.2 + Paper API + CraftBukkit + Folia 总规模达 **约 8,463 个 Java 文件 + 1,025 个补丁（近 90–100 万行代码）**。即便是 380 位人类开发者历时 28 个月编写的 Rust 核心 PumpkinMC，至今仍未修好活塞与侦测器，且其 Bukkit 兼容桥（PatchBukkit）最终不得不内嵌 JVM 启动一个完整的 Paper 服务端。此外，用大模型做“洁净室重写”还存在极高的版权污染风险。
-- **最佳实践是 Option C —— 双层模块化混合架构（核心引擎从零构建 + 薄层 Folia 26.2 宿主集成）**：
-  - **Layer 1（真正从零编写的纯 Java 25 引擎模块）**：`hotcoco-spi`、`hotcoco-scheduler`（弹性 CPU/亲和度调度器）、`hotcoco-redstone`（原版红石还原与边界协调引擎）、`hotcoco-compat`（三层插件兼容与字节码审计引擎）、`hotcoco-telemetry`（观测与热点诊断）。代码完全原创、结构清爽、零 Mojang 代码耦合，极度适合 AI 代理高质量开发、JCStress/JUnit 自动化验证与 **GPT 6.3 Astra** 逐行审查。
-  - **Layer 2（薄层 Folia 26.2 Paperweight 2.0 宿主核心）**：基于 `PaperMC/Folia@ver/26.2.x` 与 Mojang 26.1+ 已去混淆源码，仅保留极薄的接线补丁（严格遵守每文件补丁、零业务逻辑塞入 `.patch` 的纪律），第 1 周即可产出合法合规（Paperclip 分发）、可进服游玩、100% 兼容 26.2 协议与原版基线的服务端！
+1. **红石与技术向原版一致性（实证驱动，拒绝口号）**：基于 Folia 区域化多线程基座，逐项修复 Paper、CraftBukkit 与 Folia 经源码与实验确认的红石/机制缺陷（首项即已完成真实 JAR 复现的 `LevelChunkTicks.offsetTicks()` 优先级丢失缺陷），并通过“官方原版 26.2 vs 候选端”分层验证体系逐用例锁定行为，明确列出支持前提与边界反例。
+2. **安全可解释的 Bukkit / Spigot / Paper 插件兼容（零腐败红线）**：绝不通过关闭线程检查、盲目透明异步改写或危险嵌套锁制造“伪兼容”。原生补齐合法且线程安全的缺失 API，保留启动期 ASM 静态审计与严格所有权检查（含修补 `CraftPlayer.getHandle()` 检查缺口），不合格的遗留插件提前在启动预检中明确列明原因并拒绝加载。
+3. **基于实测的多线程资源调配与硬件优化**：先在 26.2 本地环境建立空载/固定负载/热点基线，再逐项验证锁争用修复、亲和度调度、只读快照后置实体追踪、弹性线程池与 Java 25 特性（严格区分外部观测样本与本项目实测数据，不搬用跨版本或跨机器的固定加速承诺）。
+4. **非 Java 项目主友好与可回退优先**：保留原版可读的 Anvil 存档编码为默认值，所有正式改动以**一致检查点备份 + 离线恢复校验**为前置条件，提供启动前预检、运行中中文瓶颈看板与故障脱敏诊断/回滚向导。
 
 ---
 
-## 文档目录导航
+## 文档目录导航（Iteration 0-R2 修订版）
 
 | 文档 | 内容摘要 | 适合读者 |
 | :--- | :--- | :--- |
-| [00-executive-summary-and-decisions.md](./docs/00-executive-summary-and-decisions.md) | 两大核心工程矛盾剖析、Option A/B/C 全面对比矩阵、许可证（MIT vs GPLv3）合规审计，以及 **5 项待拍板架构决策（ADR-001 ~ ADR-005）** | **项目主必读** · GPT 6.3 Astra |
-| [01-mc26.2-and-folia-baseline.md](./docs/01-mc26.2-and-folia-baseline.md) | Minecraft 26.1/26.2（Chaos Cubed）全量技术基线、Java 25、Mojang 去混淆影响、世界目录大改、Paper Hard-Fork 与 Folia `ver/26.2.x` 现状与未修复问题清单 | 架构师 · GPT 6.3 Astra |
-| [02-vanilla-redstone-parity-audit.md](./docs/02-vanilla-redstone-parity-audit.md) | Paper/CraftBukkit/Folia 破坏原版红石的**全量分级审计**（含 `ver/26.2.x` 源码级实测未修复 Bug：`LevelChunkTicks.offsetTicks()` 清空 `TickPriority` 等）、多线程与 100% 原版的数学边界、双模式同步架构设计 | 核心开发 · 生电测试 · Astra |
-| [03-plugin-api-compatibility-matrix.md](./docs/03-plugin-api-compatibility-matrix.md) | Folia 1,162 个区域锁定 API 盘点、Unchecked `Player` 静默竞态、`PaperLib` 26.x 回退 Bug、主流插件现状，以及 **Tier A/B/C 三层分级兼容引擎** 设计 | 插件生态 · 核心开发 · Astra |
-| [04-multithreading-and-cpu-optimization.md](./docs/04-multithreading-and-cpu-optimization.md) | Folia 四大实测锁与卡顿瓶颈（含 `PoiManager` 31–36% 锁阻塞）、热点区域子并行可行性、硬件亲和度与弹性 CPU 控制器、Java 25 JEP 深度利用，以及 **Tier 1/2/3 原版安全优化总表** | 性能架构 · 运维调优 · Astra |
-| [05-security-observability-and-qa.md](./docs/05-security-observability-and-qa.md) | 原版安全反攻击与反 Folia 区域合并 DoS、JDK 25 JFR + Prometheus 可观测性、**6 层自动化实证验证金字塔**（含官方 Vanilla 26.2 差分对拍 Oracle），以及 S 级高阶特性蓝图 | 安全 · QA · 项目主 · Astra |
-| [06-roadmap-and-iteration-plan.md](./docs/06-roadmap-and-iteration-plan.md) | Phase 0（安全网先行）至 Phase 4 分阶段迭代路线图、风险分级 PR 门禁，以及 AI 编码代理 + GPT 6.3 Astra 协作工作流规范 | **项目主必读** · 开发排期 |
-| [ASTRA_REVIEW_BRIEF.md](./docs/ASTRA_REVIEW_BRIEF.md) | 致 **GPT 6.3 Astra** 的 Iteration 0 架构审查交接简报与 8 项关键攻防质疑点 | **GPT 6.3 Astra 专用** |
+| [00-executive-summary-and-decisions.md](./docs/00-executive-summary-and-decisions.md) | “业务从零自研”双层混合架构（Option C 修订版）、MIT/GPLv3 范围划分，以及 **ADR-001 ~ ADR-005 修订待拍板清单**（含彻底重写的 ADR-004） | **项目主必读** · GPT 6.3 Astra |
+| [01-mc26.2-and-folia-baseline.md](./docs/01-mc26.2-and-folia-baseline.md) | MC 26.2 规范、固定上游提交与工具链（`Folia@acf6733` / `Gradle 9.4.1` / `paperweight 2.0.0-beta.21`）、26.2 EOL 自主维护规范与**去重后的 26.3 候选回移台账** | 架构师 · GPT 6.3 Astra |
+| [02-vanilla-redstone-parity-audit.md](./docs/02-vanilla-redstone-parity-audit.md) | Paper & Folia 红石差异全量审计（含真实 JAR 复现的 `offsetTicks()`、修正后的 `max-entity-collisions: 2147483647`、Patch `0004` / 末影珍珠 / 传送门 / 强效硫磺精确源码分析与实验性屏障原型边界） | 核心开发 · 生电测试 · Astra |
+| [03-plugin-api-compatibility-matrix.md](./docs/03-plugin-api-compatibility-matrix.md) | Folia 1,162 项区域锁 API 盘点，以及**彻底修订后的 `hotcoco-compat` 方案**（Tier B 自动异步改写白名单初始为空、取消逐插件嵌套锁与同步事件延后、改用非阻塞预声明协调器与失败关闭策略） | 插件生态 · 核心开发 · Astra |
+| [04-multithreading-and-cpu-optimization.md](./docs/04-multithreading-and-cpu-optimization.md) | Folia 线程公式实测核对、`#530`/`#291`/`#474`/`#327` 范围界定、Java 25（含 OpenJDK 25.0.4 实测 `BlockPos 24B→24B`、`Vec3 40B→32B`）、JMH 热路径协议与 Tier 1/2/3 优化分级 | 性能架构 · 运维调优 · Astra |
+| [05-security-observability-and-qa.md](./docs/05-security-observability-and-qa.md) | 26.2 安全与运维隔离（好友隐私边界、RPC 3.0.0 预就绪隔离、硫磺状态守恒）、双端分离 L3/L4 验证与三域差分判定、原版可读默认存储与一致检查点回滚演练 | 安全 · QA · 项目主 · Astra |
+| [06-roadmap-and-iteration-plan.md](./docs/06-roadmap-and-iteration-plan.md) | 按 Astra 审定重构的 **Phase 0（0A 上游冻结 → 0B 测试链 → 0C 风险前置 → 0D 首个独立修复 `offsetTicks`）** 及后续压测驱动迭代路线 | **项目主必读** · 开发排期 |
+| [07-astra-pr1-review-response.md](./docs/07-astra-pr1-review-response.md) | **PR #1 首轮审查逐项整改闭环台账**：完整对照 6 项 P0、2 项 P1、8 项架构裁决、实测数据与 ADR 修订位置 | **GPT 6.3 Astra** · 项目主 |
+| [ASTRA_REVIEW_BRIEF.md](./docs/ASTRA_REVIEW_BRIEF.md) | 致 **GPT 6.3 Astra** 的 Iteration 0-R2 复核简报与 Phase 0A 启动前确认项 | **GPT 6.3 Astra 专用** |
 
 ---
 
-## 本轮（Iteration 0）全量盘点速览：需要完善 vs 需要优化
+## 本轮已实证确认 vs 明确标记「未验证」的边界
 
-### 一、必须完善与修复的功能/正确性缺口（Correctness & Parity Gaps）
-- **Folia 26.2 源码级实测 Bug（已核验代码行）**：
-  - `LevelChunkTicks.offsetTicks()` 调用 4 参数构造器，区域合并时将所有计划刻 `TickPriority`（中继器 `-3/-2/-1`、比较器 `-1`）**静默重置为 `NORMAL`**！
-  - `0004-Prevent-block-updates-in-non-loaded-or-non-owned-chu.patch` 在非拥有/未加载区块 **25 格半径内静默丢弃**方块更新、形状更新、充能铁轨与红石粉连接。
-  - `RegionizedWorldData.merge()` 合并红石火把燃尽队列 `redstoneUpdateInfos` 未按时间戳重排；`split()` 明确注释直接丢弃卸载区块的待执行 `blockEvents`（活塞/音符盒）。
-  - `0003-Fix-tests-by-removing-them.patch` 直接跳过测试而非修复测试。
-- **Paper/CraftBukkit 底层原版红石破坏**：
-  - `BlockPhysicsEvent` 破坏同刻门更新（`Paper#12114`）；`PistonBaseBlock` 在 `allow-piston-duplication: false` 时篡改方块清除顺序；CraftBukkit 将非玩家 `Entity.handlePortal()` 推迟至 `postTick()`；Aikar `0031-Optimize-Hoppers` 1.12 碰撞箱与 `setChanged()` 抑制；共享实体 `RandomSource`；`spigot.yml` 默认 `max-tnt-per-tick: 100`、`entity-activation-range` 冻结远处掉落物/矿车、`delay-chunk-unloads-by: 10s` 等。
-- **26.2 与 1.21.9+ 叠加致命缺口**：
-  - 1.21.9 移除了永久出生点区块，而 Folia 同时破坏了 **下界传送门区块加载器**（`#198` 异步延迟 + 非玩家实体建门、`#469` 跨维正反馈崩服）与 **末影珍珠区块加载器**（`#318` 直接移除注册逻辑），导致 MC 26.2 Folia 下**零原版生存区块加载手段**。
-  - 26.2 新增 **强效硫磺间歇泉 → 幽匿感测体** 存在 `redstoneTime` 与 `globalGameTime` 时钟撕裂问题。
-- **Folia API 与命令大面积缺失**：
-  - 禁用 24–25 条原版命令；`Scoreboard`、`createWorld`/`unloadWorld`、`BukkitScheduler`（含异步接口）、`Entity#teleport` 全部报错；`Player` 对象缺少线程检查导致静默竞态；`onDisable()` 在 `TickRegionScheduler` 停机后才执行（`#353`）；`PlayerTeleportEvent` / `PlayerChangedWorldEvent` 缺失（`#490`, `#546`）；`ver/26.2.x` 已于 2026 年 11 月 EOL，需向后移植 `ver/26.3.x` 已修复的地图自动保存（`#372`/`#540`）、玩家保存、并发集合等修复补丁。
+### 已通过源码核验与真实 JAR 实验确认的事实
+- **`LevelChunkTicks.offsetTicks()` 优先级丢失已实证复现（P0 首修项）**：在 Microsoft OpenJDK 25.0.4 + Folia 26.2 build 7（`14b7fee`）实测，`offset=0` 保留 7/7 档优先级，`offset=+7` / `-7` 各有 **6/7 档退化为 `NORMAL`**，同刻 `HIGH` 与 `NORMAL` 出队顺序反转。
+- **原版 26.2 GameTest 可用，但 Folia 端存在三个独立阻断点**：原版 26.2 中继器正对照 `400/400` 通过、移除中继器负对照按预期超时退出 `1`；但原版 `--verify=true` 必须显式传 `--tests`（省略退出 `-1`），而 Folia 26.2 的 `GameTestServer.tickServer()` 直接抛 `UnsupportedOperationException` 且未注册 `/test` 与 `/tick`，必须为原版与候选端建立独立测试驱动。
+- **紧凑对象头（JEP 519）单对象分配实测**：在 OpenJDK 25.0.4 + ZGC 下，`BlockPos` 维持 **`24 B → 24 B`**（`8B` 对象头 + `12B` 坐标 = `20B`，8 字节对齐后仍为 `24B`），`Vec3` 由 **`40 B → 32 B`**。
+- **关键源码勘误已落盘**：Paper 26.2 `LivingEntity` 推挤循环遇 `numCollisions >= max` 立即退出（`0` 会提前退出而非无限，无限应对照 `2147483647`）；Vanilla 26.2 `RegionFile` 将压缩 ID `127` 视为自定义标识并返回 `null`（默认存储不得用 `ANVIL_ZSTD`）；Folia 26.2 已包含 `autoSaveMaps`（`#372`）与 `#393` 死亡判断；Folia 虽移除末影珍珠玩家登记但 Moonrise 仍维护按实体 ID 管理的 `ENDER_PEARL_TICKER`。
 
-### 二、必须优化的性能与资源调度瓶颈（Performance & Resource Gaps）
-- **锁争用“核弹”**：
-  - `Folia#530`（2026 年 10–12 月实测）：`PoiManager` 的 `synchronized (this.villageDistanceTracker)` 导致 44 线程服 **31–36% 的活跃区域刻时间陷入阻塞**（20:1 锁护航效应）。
-  - `Folia#291`：每世界全局 `ThreadedRegionizer` 锁在鞘翅跑图/RTP 时阻塞全服所有区域线程。
-  - `Folia#474`：`Connection.syncAfterConfigurationChange()` 无超时同步阻塞导致全局区域卡死 5–30 秒。
-  - `Folia#327`：玩家下线在区域线程同步写盘 `PlayerDataStorage.save()`，造成最高 5.26 秒卡顿。
-  - Vanilla `RegionFileStorage` 256 项全局同步 LRU 缓存在大范围 RTP 时剧烈抖动。
-- **网络与热点瓶颈**：
-  - Folia 回退了原版/Paper 的每刻 Netty Flush 合并机制，退化为逐包 `flush` 系统调用风暴。
-  - 单区域热点问题（主城/活动/大型红石基地 100+ 玩家坍缩至 1 核，Folia 500 假人压测跌至 4.40 TPS）：需通过**只读快照后置并行实体追踪 + 广播包单次序列化 + 可选子区域分片**破解。
-- **静态线程池僵化 & Java 25 潜能未释放**：
-  - 需用 **Canvas Affinity 亲和度 + 中途任务排空 + 水位驱动弹性 CPU 预算控制器** 取代固定配比静态线程池，并全面启用 Java 25 **JEP 519 紧凑对象头**、**分代 ZGC / 分代 Shenandoah**、**JEP 508 SIMD 世界生成/位存储**、**JEP 454 FFM 原生 `libdeflate`/OpenSSL**、**Netty 4.2 `AdaptiveByteBufAllocator`/`io_uring`** 与 **Leyden AOT 预热缓存**。
+### 当前明确保持「未验证」的事项（禁止提前宣称结论）
+- Hotcoco 26.2 自主构建产物、Folia 世界内真实合并拆分联测、双端 L4 逐刻差分结果；
+- 100 / 200 / 300 人承载量、全局屏障与独立时钟的真实尾延迟对照、本项目的内存节省与插件兼容率；
+- JMH 热路径内联与分配测量、完整备份与离线恢复演练、线上安全与高并发压测结论。
 
 ---
 
 ## 下一步行动
 
-请项目主与 **GPT 6.3 Astra** 审阅 [00-executive-summary-and-decisions.md](./docs/00-executive-summary-and-decisions.md) 中的 **5 项关键决策（ADR-001 ~ ADR-005）** 与 [ASTRA_REVIEW_BRIEF.md](./docs/ASTRA_REVIEW_BRIEF.md)。一旦架构路线拍板，Iteration 1 将立即启动 **Phase 0（JDK 25 + Paperweight 2.0 工程基座 + 自动化测试与 Vanilla 26.2 差分对拍安全网）**。
+待 **GPT 6.3 Astra** 复核本轮修订（[07-astra-pr1-review-response.md](./docs/07-astra-pr1-review-response.md) & [ASTRA_REVIEW_BRIEF.md](./docs/ASTRA_REVIEW_BRIEF.md)）且项目主签字确认修订后的 **ADR-001 ~ ADR-005** 后，立即在隔离测试目录启动 **Phase 0A（上游冻结 + 26.2 隔离启动/存盘重启/备份恢复基线）**，暂不改动任何正式服存档、插件或默认调度器。

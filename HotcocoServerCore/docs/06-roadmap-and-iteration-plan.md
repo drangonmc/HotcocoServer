@@ -1,106 +1,85 @@
-# 06. 分阶段迭代路线图与 AI 代理 + GPT 6.3 Astra 协作治理规范
+# 06. 分阶段实证迭代路线图与 AI + GPT 6.3 Astra 治理规范（R2 修订版）
 
-> **设计原则**：**先建安全网与验证标尺，再动引擎内核**。每一次迭代都必须产出可运行、可自动验证、可由 **GPT 6.3 Astra** 完整审计、且附带“一页通俗中文决策卡”给项目主的明确交付物。
+> **R2 核心调整**：全面采纳 **GPT 6.3 Astra** 审定的 **Phase 0 四小步交付顺序（`0A` 上游冻结 → `0B` 测试链 → `0C` 风险前置 → `0D` 首个独立修复 `offsetTicks`）**；明确锁定构建工具链为 **`Gradle 9.4.1` + `paperweight 2.0.0-beta.21` + OpenJDK 25 LTS**；将“30 行”调整为单接线点审查阈值并允许高频原生类留在 `hotcoco-host`；在每轮里程碑中明确写出 **“应交付的证据”** 与 **“不能据此宣称什么”**。
 
 ---
 
-## 一、目标目录与模块化工程结构（Option C 落地蓝图）
+## 一、修订后的双层模块化工程结构（Option C · R2）
 
-待 ADR-001 ~ ADR-005 确认后，`HotcocoServerCore/` 将演进为以下双层 Gradle 9.8 + Java 25 多模块工程：
+待 **GPT 6.3 Astra** 复核通过且项目主签字确认 **ADR-001 ~ ADR-005** 后，按以下清晰边界建仓（Layer 1 保留 MIT，Layer 2 遵守 GPLv3 + 上游逐文件例外与版权台账）：
 
 ```text
 HotcocoServerCore/
 ├── README.md
-├── LICENSE-GPLv3                         # Layer 2 宿主与发行物 GPLv3 协议
-├── NOTICE-UPSTREAM.md                    # Paper / Folia / Canvas / Lithium / AC 上游署名台账
-├── docs/                                 # 调研、ADR 与架构设计文档
-├── hotcoco-spi/                          # [Layer 1 · MIT · 零NMS依赖] 稳定跨版本核心 SPI 契约接口
-├── hotcoco-scheduler/                    # [Layer 1 · MIT · 纯Java 25] 双模式(Barrier/Async) + Affinity + 弹性CPU预算调度器
-├── hotcoco-redstone/                     # [Layer 1 · MIT · 纯Java 25] 原版红石还原策略、边界协调器与可插拔WireEvaluator
-├── hotcoco-compat/                       # [Layer 1 · MIT · 纯Java 25] 启动期ASM字节码静态体检 + Tier A/B/C 三模式兼容引擎
-├── hotcoco-telemetry/                    # [Layer 1 · MIT · 纯Java 25] HDR直方图、JFR插件CPU归因、Prometheus/OTLP、AI快照
-├── hotcoco-verification/                 # [验证引擎] ArchUnit、Lincheck、JCStress、GameTest红石包、Vanilla 26.2差分Oracle
-└── hotcoco-host/                         # [Layer 2 · GPLv3 · Paperweight 2.0] 基于 Folia@ver/26.2.x 的薄层宿主与极简接线补丁
-    ├── build.gradle.kts
+├── LICENSE-GPLv3                         # Layer 2 宿主与补丁 GPLv3 协议范围说明
+├── NOTICE-UPSTREAM.md                    # Paper / Folia / 上游逐文件署名与变更台账
+├── docs/                                 # 调研、ADR、评审响应与架构文档
+├── hotcoco-spi/                          # [Layer 1 · MIT · 零NMS/Bukkit] 稳定策略与契约接口
+├── hotcoco-scheduler/                    # [Layer 1 · MIT · 纯Java 25] 排队/预算策略、交接状态机、版本与操作号
+├── hotcoco-redstone-core/                # [Layer 1 · MIT · 纯Java 25] 时钟换算、不可变红石策略与规则判定
+├── hotcoco-compat-audit/                 # [Layer 1 · MIT · 纯Java 25] ASM 静态审计规则、白名单校验与执行分类
+├── hotcoco-telemetry/                    # [Layer 1 · MIT · 纯Java 25] 有界轮转指标聚合、内存预算追踪与脱敏导出
+├── hotcoco-oracle/                       # [Layer 1 · MIT · 纯Java 25] A/B/C 三域差分判定引擎与反例规范化器
+├── hotcoco-verification/                 # [验证套件] ArchUnit、L2 清单、Vanilla/候选端 L3/L4 驱动、Lincheck/JMH
+└── hotcoco-host/                         # [Layer 2 · GPLv3 · Paperweight 2.0.0-beta.21 · Gradle 9.4.1]
+    ├── build.gradle.kts                  # 锁定 Folia@acf6733 & Paper@5d4f9bd0
     ├── hotcoco-api/
     └── hotcoco-server/
-        ├── minecraft-patches/            # 每文件极简钩子（门禁：单钩子逻辑 <= 30 行，严禁写业务逻辑）
+        ├── src/main/java/                # 宿主原生高频 Java 类（活塞/邻居栈/区域所有权/事件派发/快照提取等）
+        ├── minecraft-patches/            # 每文件极简补丁（单接线点 >30 行触发审查并附顺序回归）
         └── paper-patches/
 ```
 
 ---
 
-## 二、分阶段迭代计划（Iteration 0 → Iteration 6）
+## 二、Phase 0 四阶段实证交付顺序（Iteration 1 核心任务）
 
-### Iteration 0（当前已完成）：全栈深度调研与架构蓝图
-- **交付物**：[README.md](../README.md) 与 `docs/00` ~ `docs/06` + [ASTRA_REVIEW_BRIEF.md](./ASTRA_REVIEW_BRIEF.md)。
-- **出口门禁**：项目主与 **GPT 6.3 Astra** 审查并拍板 **ADR-001 ~ ADR-005**。
+**硬性原则**：全部在**隔离测试目录**执行，暂不切换默认调度器、暂不开启旧插件改写、暂不修改正式存档格式、暂不对外公网发布。
 
-### Iteration 1（Phase 0 — 安全网先行）：JDK 25 基座 + 6 层验证骨架 + 26.2 可启动核心
-- **目标**：不写任何高风险性能优化，先搭出合法合规、可启动、带实证测试标尺的 26.2 工程基座。
-- **核心任务**：
-  1. 落实 GPLv3 / MIT 双层许可证与上游署名台账；升级开发/CI 环境至 **OpenJDK 25 LTS** + Gradle 9.8 + `paperweight-patcher 2.0`。
-  2. 初始化 `hotcoco-host`（锚定 `PaperMC/Folia@ver/26.2.x`）并**向后移植 `ver/26.3.x` 稳定性修复**（地图/玩家保存、`ConcurrentHashMap`、`#393`、`#495`）与 **P0 安全修复**（`#454`, `#520`）。
-  3. **撤销 `0003-Fix-tests-by-removing-them.patch`**，全面恢复 Paper ~7,485 个 JUnit 测试。
-  4. 建立 **L1（ArchUnit + ErrorProne/NullAway + 严格 `TickThread` 断言）**、**L3（区域化改造的 Mojang 原生 `net.minecraft.gametest.Main` + 首批红石机关 `.nbt` 测试包）**与 **L4（官方 Vanilla 26.2 服务端逐刻差分对拍 Oracle 原型）**。
-- **验收标准**：成功产出可进服的 `hotcoco-paperclip-26.2.jar`；CI 跑通 L1 + L2 + L3 + L4 基线报告（明确列出尚未修复的红石差异基线清单）。
-
-### Iteration 2（Phase 1 — 锁核弹清零与观测先行）：可观测性 + Folia 四大瓶颈根治
-- **目标**：先装上“仪表盘”，再用数据验证消除 Folia 最致命的 4 个锁与卡顿核弹。
-- **核心任务**：
-  1. 从零构建 `hotcoco-telemetry`（每区域 HDR MSPT/Lateness 直方图、热点探测器、JDK 25 JFR JEP 509/518/520 插件 CPU 与锁争用归因、Prometheus/OTLP + Spark 恢复 + AI JSON 诊断快照）及 `VarHandle` 无锁热重载配置框架。
-  2. 根治四大实测瓶颈：
-     - `PoiManager` `villageDistanceTracker` 读写分离/快照消除 31–36% 锁阻塞（`Folia#530`）；
-     - `ThreadedRegionizer` 细粒度每区域/`ReentrantAreaLock` 锁（`Folia#291`）；
-     - `Connection.syncAfterConfigurationChange()` 超时异步化（`Folia#474`）；
-     - 虚拟线程按 UUID 串行化异步玩家存盘（`Folia#327`）+ 无锁 `RegionFileStorage` 文件句柄缓存 + 恢复每刻 Netty Flush 合并。
-- **验收标准**：L5 `Lincheck` 证明新锁与无锁结构无竞态；对比原版 Folia 26.2 压测，`PoiManager` 锁阻塞 <1%，下线存盘停顿归零。
-
-### Iteration 3（Phase 2 — 原版红石全还原里程碑）：`hotcoco-redstone` + 双模式同步引擎
-- **目标**：实现 **L4 官方 Vanilla 26.2 差分对拍 0 差异** 的核心里程碑！
-- **核心任务**：
-  1. 修复全部 Folia 26.2 源码红石 Bug：`LevelChunkTicks.offsetTicks()` 保留 `TickPriority`、归并排序 `redstoneUpdateInfos`、保护边界 `blockEvents`、重写 Patch `0004` 消除 25 格边界静默丢更新、修复 `#470`（音符盒）、`#531`（玩家包 FIFO）、`#441`（传送保动量）、`#545`（跨维环境属性）。
-  2. 剥离 Paper/CraftBukkit 破坏层（`VANILLA_TECHNICAL` 策略默认启用）：无监听器事件快路径旁路、原版 `PistonBaseBlock` 顺序、原版 `Entity.handlePortal()` 时机、**Lithium 风格 `LithiumStackList` 替换 Aikar 漏斗补丁**、每实体独立 `RandomSource`、全套原版技术向配置预设。
-  3. 在 `hotcoco-scheduler` 中实现 **双模式同步引擎**（`BARRIER_SYNC` 确定性跨区/跨维传送门与末影珍珠加载器移交，恢复 26.2 完整生存区块加载；`INDEPENDENT_ASYNC` + 传送门耦合区域组），并内置 `microTiming` 区域安全诊断。
-- **验收标准**：L3（`--verify=true` 100× 旋转）与 **L4（官方 Vanilla 26.2 差分 Oracle）在完整生电测试集（含 0-tick/QC/BUD/复制机/世吞/传送门&珍珠加载/1.21.9 置物架铜傀儡/26.2 硫磺魔方&强效硫磺间歇泉）上达成 0 差异通过！**
-
-### Iteration 4（Phase 3 — 极致弹性多线程与 Java 25 硬件压榨）：`hotcoco-scheduler` 完整版
-- **目标**：让多核 CPU 在分散服与热点服下均被安全榨干。
-- **核心任务**：
-  1. 完整实现 `hotcoco-scheduler`：Canvas 风格 `AFFINITY` 亲和度调度 + 中途任务排空 + 逾期窃取 + Linux 物理 P 核绑定 + **水位驱动弹性 CPU 预算控制器**（按 `p95 MSPT` 动态在区域刻与 ChunkGen/异步池间调配算力）+ 128B 防伪共享。
-  2. 热点区域 Tier 1 子并行：后置不可变快照并行实体追踪 + 广播包单次序列化共享 `ByteBuf`。
-  3. Java 25 底层全开：`PaperMC/crumple` FFM 化 + Netty 4.2 `AdaptiveByteBufAllocator`/加固 `io_uring` + VectorX 风格 SIMD 地形/位存储/地图 + FerriteCore `FastMap` + SparklyPaper 活跃集 `EntityScheduler` + Leyden AOT 预热脚本 + 默认 JDK 25 ZGC/Shenandoah + JEP 519 启动模版。
-- **验收标准**：L5（Lincheck + jcstress + 区域混沌模糊测试 0 死锁）+ L6（SoulFire 200 假人分散 & 150 假人主城压测 + JMH 微基准）全部达标，并确认 L4 原版红石差分仍为 0 差异！
-
-### Iteration 5（Phase 4 — 插件生态大一统）：`hotcoco-compat` 三层分级兼容引擎
-- **目标**：在 0 存档腐败红线下，让尽可能多的 Bukkit/Spigot/Paper 插件开箱可用。
-- **核心任务**：
-  1. **Tier A 原生补齐**：异步 `BukkitScheduler` 桥接与 `delay<=0` 钳位、Canvas 风格 `createWorld`/`unloadWorldAsync`、线程安全 Scoreboards/Teams/BossBars、Map 锁、World PDC 锁、`ServerPreShutdownEvent`（修 `#353`）、`PlayerTeleportEvent`/`PlayerChangedWorldEvent`（修 `#490`/`#546`）、`getRespawnLocationAsync()`、修复 `PaperLib` 26.x 探测兼容。
-  2. **Tier B 有界同步原语与加载期 ASM 桥接**：规范序多区域 `tryLock`、带阿姆达尔归因预算的刻边界安全点屏障、类加载期安全 void/实体调用自动重写。
-  3. **Tier C 启动期字节码体检与三模式隔离**：`NATIVE_PARALLEL` / `EVENT_SERIALIZED` / `GLOBAL_BARRIER_LEGACY` + 老 Spigot-NMS 硬拦截提示 + 严堵 Unchecked `Player` 静默竞态。
-- **验收标准**：主流 30+ 热门插件自动化冒烟与多区域并发压测矩阵（覆盖 PacketEvents/ViaVersion/LuckPerms/WorldEdit/WorldGuard/VaultUnlocked/EssentialsX/MythicMobs/Citizens 等）0 静默坏档、0 死锁。
-
-### Iteration 6（Phase 5 — S 级生产韧性与高阶能力）
-- **核心任务**：
-  1. **三级区域故障隔离与玩家安全疏散**（单区异常/超时仅隔离该区并转移玩家，健康区持续 20 TPS）。
-  2. **按世界/坐标动态 Policy Profiles**（`VANILLA_TECHNICAL` / `SURVIVAL_SCALE` / `LOBBY_HUB`）在线热切换 + `SURVIVAL_SCALE` 拥挤区紧急 3×3 锁子分片逃生舱。
-  3. **可插拔世界存储**（`ANVIL_ZSTD` 默认、`ECC_COW`/`BLINEAR_V3` 带 CRC32C、`POLAR_INMEM` 大厅模板 + 离线校验转换器）。
-  4. **Velocity 4.0 + Transfer Packet 两阶段零停机滚动更新（`/hotcoco drain`）+ 运行期插件熔断器**。
+| 阶段 | 必须交付的可复核证据 | 严禁据此宣称的内容 |
+| :--- | :--- | :--- |
+| **Phase 0A：上游冻结与可恢复基座** | ① 精确锁定 `Folia@acf6733`、`Paper@5d4f9bd0`、`Gradle 9.4.1`、`paperweight 2.0.0-beta.21`、OpenJDK 25 LTS、依赖锁与全部产物 SHA-256；② 产出三组隔离对照产物（纯上游 / 仅测试适配 / 后续逐项修复）；③ 完成隔离启动、测试账号进退、存盘重启、一致检查点备份与**新目录离线恢复核验**演练；④ 保留未修改原始 Folia 26.2 为独立基线。 | ❌ 不能宣称已完成安全修复或可开放公网生产服。 |
+| **Phase 0B：双端正负对照验证链** | ① **L1**：ArchUnit 跨层与非阻塞等待规则、ErrorProne/NullAway、严格 `TickThread` 断言；② **L2**：同提交 Paper、原始 Folia、候选端各自的 `discovered/executed/skipped/failed` 明细表与禁用命令断言；③ **L3**：分离的 Vanilla 26.2 驱动与候选端专用控制器，**正对照通过 + 故意破坏负对照按预期失败**；④ **L4**：受控模式下的 Vanilla 10× 自比、候选自比、A/B/C 首差报告，且注入断线/+1 刻/反转优先级验证判定器自身必报错（0 用例或旧 XML 必失败）。 | ❌ 不能宣称“旋转 400 次等于验证 400 种机制”，不能宣称可取消同步事件适合放刻尾执行。 |
+| **Phase 0C：并发风险前置与本地基线** | ① **L5**：最小化所有权、拓扑交接、两区反向插件回调、队列满、Future 重入与失败恢复模型测试；② **L6**：本机 26.2 空载、固定负载、热点基线与 JMH 5 组对比框架（原始/直连/单 SPI/多 SPI/装箱反例）；③ 对去重后的 26.3 独立候选回移（`#497`/`#536`/`#495`）与开放问题（`#454`/`#520`）逐项附**修改前失败 → 修改后通过**证据。 | ❌ 不能宣称“有限测试证明零死锁”，不能用外服或 26.3 DEV 跑分（如 `#530` 31–36%）代替本项目本地容量基线。 |
+| **Phase 0D：首个独立红石修复** | ① **首修 `LevelChunkTicks.offsetTicks()` 优先级保留**（5 参构造 + `nextTickForContainer` + 去重 + 卸载再读 + 方块/流体双路径），在真实合并/拆分与重启下验证 0/+7/-7、全部 7 档优先级与同刻序；② 随后**单独一笔 PR** 处理 `redstoneUpdateInfos` 合并稳定归并排序与 `60/61` 刻临界测试。 | ❌ 证明修复此缺陷**无需**先重写整个调度器；亦不能据此宣称全部红石已 100% 等价。 |
 
 ---
 
-## 三、风险分级 PR 门禁与 GPT 6.3 Astra 审查机制
+## 三、后续迭代路线（数据驱动，逐项压测解禁）
 
-每次迭代结束，所有改动按风险分级通过强制 CI 门禁，自动打包 **PR 证据包（Evidence Bundle）** 提交给 **GPT 6.3 Astra** 审查：
+### Iteration 2（红石主干修复 + 26.2 新特性核验 + 观测/预检上线）
+- **观测与运维落地**：落地 `hotcoco-telemetry`（有限轮转直方图 + 内存各队列预算监控 + 脱敏本地故障包 + 启动前中文预检 + 停机一致检查点回滚向导），默认关闭并严格隔离 RPC 3.0.0 管理面，落实 26.2 好友隐私边界。
+- **红石逐项修复与验证（每项独立 PR + 先败后过）**：
+  - 精确化 Patch `0004` 边界观测与正负坐标 24/25/26 格临界测试（不删守卫）；
+  - 仅在有效监听器集为空且注册版本一致时启用 `BlockPhysicsEvent` 快路径旁路；
+  - 逐项核验 `Entity.handlePortal()`、`PistonBaseBlock`、Lithium 风格漏斗缓存、26.2 硫磺魔方状态守恒、强效硫磺 ↔ 幽匿时钟、末影珍珠与传送门完整对照矩阵（禁止整套强覆全局 `unsupported-settings`，修正 `max-entity-collisions` 对照 `2147483647`）；
+  - 逐项在本地 26.2 量化 `#530` / `#291` / `#474` / `#327` 与 Netty Flush 合并后再提交对应优化 PR。
 
-| 风险级别 | 涉及模块 | 强制 CI 门禁 | 审查与放行机制 |
-| :---: | :--- | :--- | :--- |
-| **Tier 0（低）** | 文档、配置 Schema、日志/指标、只读管理命令 | L1 + L2 | Astra 快速审计 |
-| **Tier 1（中）** | 玩法/红石修复、Bukkit/Paper API、安全护栏、存储编解码 | L1 + L2 + L3（`--verify`）+ L4（Vanilla 26.2 差分 = 0） | Astra 深度审查 + 项目主中文决策卡签字 |
-| **Tier 2（高危）** | `hotcoco-scheduler`、区域锁/刻屏障、Netty 管道、ASM 字节码桥、区块 I/O | **全套 L1–L6**（含 Lincheck + 区域混沌测试 + SoulFire + JMH 对比） | Astra 对抗式并发与不变量审计 + 灰度浸泡测试 |
+### Iteration 3（实验性同步引擎原型与 100/200/300 人配对压测）
+- 在严格保留 `STATE_TRANSIENT`、修复时钟原点并实现“封口 → 移交 → 发布”协议的前提下，落地**默认关闭**的全局锁步屏障原型（`BARRIER_SYNC`）。
+- 执行 **100 / 200 / 300 人 × 三种分布 × 80ms 延迟注入** 的配对回放压测，同时只读采集跨区因果图分量、寿命与合并频率。
+- 向项目主提交实测决策卡，依据数据正式裁决 ADR-002 的默认模式，以及是否需要立项评估局部子集群屏障。
 
-### GPT 6.3 Astra 强制审查红线清单
-1. **防作弊检查**：编码代理是否以任何理由弱化、跳过、注释或删除了已有测试、ArchUnit 规则、GameTest 断言或 L4 差分校验？（无正当理由直接一票否决）
-2. **并发不变量检查**：所有跨线程共享可变状态是否均有严格证明（区域独占 `TickThread.ensureTickThread`、不可变快照或 Lincheck 证明）？刻线程是否 100% 零无界阻塞？
-3. **补丁卫生检查**：Layer 2 `.patch` 文件是否遵守“每文件补丁、全限定类名不改 `import`、逻辑 ≤30 行全部委托给 Layer 1 SPI”的纪律？
-4. **向项目主交付一页白话中文决策卡**：说明“改了什么、L1–L6 实测通过情况、性能/内存变化、已知权衡点、一键回滚方式”。
+### Iteration 4（`hotcoco-compat` R2 落地：静态审计 + Tier A 补齐 + 失败关闭）
+- **Tier A**：保留逻辑刻计时源的异步 `BukkitScheduler` 桥接、`createWorld`/`unloadWorldAsync`、线程安全 Scoreboards/Teams/BossBars、Map 与 World PDC 锁、`ServerPreShutdownEvent`（修 `#353`）、补齐 `CraftPlayer.getHandle()` 所有权检查。
+- **Tier B & C**：上线启动期 ASM 静态审计（透明异步改写白名单初始为空，`UNKNOWN` 不升权）、非阻塞预声明多区域协调器（取代 `tryLock`）、`DEFERRED_ISOLATED_QUEUE`（仅可延后不可变数据）、`BARRIER_MAINTENANCE_ONLY` 与 `FAIL_CLOSED_REJECTED` 中文预检拒载页；通过 L5 反向自定义事件与重入对抗测试。
+
+### Iteration 5（性能压榨与可选高阶能力 — 全部受前置验证门禁约束）
+- 逐项独立验证并合入 Tier 1 候选优化（Affinity 调度、两阶段只读快照实体追踪、条件受限的共享不可变广播序列化、引用计数安全关闭的文件句柄缓存、`crumple`/Netty 4.2/Vector API/Leyden AOT），每项附带 JMH 与全服压测对比。
+- 仅在一致检查点备份恢复稳定通过多次演练后，再按需评估：离线可逆转换的替代存储格式、明确停写优先的故障隔离、以及带旧世代写权撤销证明的跨服 Transfer Packet 滚动切服。
+
+---
+
+## 四、风险分级 PR 门禁与 GPT 6.3 Astra 审查规范
+
+| 风险级别 | 涉及范围 | 强制 CI 门禁 | 放行与证据要求 |
+| :--- | :--- | :--- | :--- |
+| **Tier 0** | 文档、配置 Schema、脱敏日志/只读看板 | L1 + L2 差异表 | Astra 快速审计 |
+| **Tier 1** | 红石修复、Tier A API、协议安全、26.2 机制 | L1 + L2 + 双端 L3（正+负）+ L4（对应 A/B/C 域） | Astra 深度审查 + 项目主中文决策卡 |
+| **Tier 2** | 调度器、拓扑/屏障、锁与缓存、ASM 审计、Netty、存储 | **全套 L1–L6**（含 L5 对抗模型 + JMH + 本地配对压测） | Astra 对抗式并发审计 + 隔离环境浸泡演练 |
+
+### 每轮 PR 证据包必备条款（Astra 红线）
+1. **先失败、后通过**：修复类 PR 必须附带修复前精准复现失败记录与修复后通过记录；修复与性能优化必须拆分 PR。
+2. **禁止作弊与静默跳测**：任何弱化断言、提前 `return`、复用旧报告、省略负对照的行为直接一票否决。
+3. **补丁阈值审查**：单个 `.patch` 接线点超 30 行必须附原地控制流说明与顺序回归；绝不为满足行数拆碎原子操作。
+4. **诚实边界声明**：每份 PR 摘要必须显式列出 **“已验证清单”** 与 **“当前未验证 / 不能据此宣称的清单”**，并附一页白话中文决策卡给项目主。
