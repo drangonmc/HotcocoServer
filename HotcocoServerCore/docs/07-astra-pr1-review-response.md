@@ -1,31 +1,33 @@
-# 07. GPT 6.3 Astra PR #1 首轮评审逐项整改闭环台账
+# 07. GPT 6.3 Astra PR #1 两轮评审整改与证据追踪台账
 
-> **评审基线**：PR #1 提交 `ba7aaf4` · 评审包 `HotcocoServerCore-PR1-ba7aaf4-Review.zip`（Microsoft OpenJDK 25.0.4+7 LTS / Folia 26.2 build 7 `14b7fee` / Official Vanilla 26.2）  
-> **本轮复核状态**：已对照 `PaperMC/Folia@acf6733` 与 `PaperMC/Paper@5d4f9bd0` 源码二次核实全部引用行，并完成 **6 项 P0、2 项 P1、8 项架构裁决、实测勘误与 ADR-001 ~ ADR-005** 的全量文档修订。
-
----
-
-## 一、6 项 P0 + 2 项 P1 逐项闭环表
-
-| 级别 | Astra 发现摘要 | 我们二次源码核验结论 | R2 整改落地位置与具体变更 | 状态 |
-| :---: | :--- | :--- | :--- | :---: |
-| **🔴 P0-1** | `offsetTicks()` 优先级丢失已在真实 Folia 26.2 build 7 JAR 复现（`+7`/`-7` 偏移 6/7 档退化为 `NORMAL`，同刻 `HIGH`/`NORMAL` 顺序反转） | 确认复现结果完全准确；同时核对 `nextTickForContainer`、重复去重、卸载再读、方块/流体双路径及 `DRAIN_ORDER` vs `INTRA_TICK_DRAIN_ORDER` | [02 §4.1](./02-vanilla-redstone-parity-audit.md)、[06 Phase 0D](./06-roadmap-and-iteration-plan.md)：写入实测数据，将其列为 **Phase 0D 首个独立修复**（不以重写调度器为前提），随后单独 PR 修复火把历史归并。 | ✅ 已闭环 |
-| **🔴 P0-2** | 原版 `--verify=true` 缺 `--tests` 退出 `-1`；Folia `GameTestServer.tickServer()` 直接抛异常，且 `/test` 与 `/tick` 未注册，原 L3/L4 方案不可直接运行 | 已直拉 `Folia@acf6733` L7410–7413 & L7508 验证 `if (true) throw new UnsupportedOperationException();` 与命令注释禁用 | [01 §2.2](./01-mc26.2-and-folia-baseline.md)、[05 §2.2–2.3](./05-security-observability-and-qa.md)、[06 Phase 0B](./06-roadmap-and-iteration-plan.md)：拆分为原版驱动与候选端专用控制器；加入正负对照、全新 `--universe`、A/B/C 三域差分、反例级规范化与判定器注入自检；同步修正 L2 `0003` 补丁数量口径。 | ✅ 已闭环 |
-| **🔴 P0-3** | 全局屏障无法自动保证跨区同刻子刻因果顺序，且严禁直接删除 `STATE_TRANSIENT`；新区域 `redstoneTime=1` 须重设时钟原点 | 已核验 `Folia` 四项不变量、`runTasks` 执行权及 `redstoneTime = 1` 起点 | [00 ADR-002](./00-executive-summary-and-decisions.md)、[02 §5](./02-vanilla-redstone-parity-audit.md)、[04 §2.1](./04-multithreading-and-cpu-optimization.md)：保留上游独立时钟为基线，全局屏障降级为**默认关闭的实验原型**；明文**禁止删除 `STATE_TRANSIENT`**；补齐“封口→移交→发布”协议、时钟原点对齐及 100/200/300 人配对压测门槛；删除“P-Complete”“100% 比特等价”。 | ✅ 已闭环 |
-| **🔴 P0-4** | Tier B ASM 自动异步改写破坏同步语义；Tier C 逐插件重入锁存在 AB-BA 死锁，同步事件送刻尾存在屏障死锁；Tier A `BukkitScheduler` 计时单位有误；`tryLock(1–2ms)` 仍能阻塞 | 全部反例数学成立，且已核验 `CraftPlayer.getHandle()` 缺少完整线程检查 | [00 ADR-004](./00-executive-summary-and-decisions.md)、[03 全文重写](./03-plugin-api-compatibility-matrix.md)：**Tier B 透明改写白名单初始为空**；保留逻辑刻计时源；**彻底删除**逐插件嵌套锁、同步事件送刻尾与 `tryLock(1–2ms)`；改为非阻塞预声明协调器 + `DEFERRED_ISOLATED_QUEUE` + `BARRIER_MAINTENANCE_ONLY` + `FAIL_CLOSED_REJECTED`。 | ✅ 已闭环 |
-| **🔴 P0-5** | `max-entity-collisions: 0` 会使 Paper 推挤循环提前退出；按世界策略绕过已有 `BlockPhysicsEvent` 监听器会吞掉取消；全局 `unsupported-settings` 无法按世界隔离 | 已直拉 `Paper@5d4f9bd0` `LivingEntity.java.patch` 验证 `if (this.numCollisions >= max) break;`（0 立即 break！） | [02 §3.1–3.2](./02-vanilla-redstone-parity-audit.md)：`max-entity-collisions` 对照修正为 **`2147483647`**；事件旁路收紧为**仅当有效监听器为空且注册版本一致**；取消整套默认配置强覆，标注全局 `unsupported-settings` 不可随预设全服开启。 | ✅ 已闭环 |
-| **🔴 P0-6** | 压缩 ID `127` 是 Mojang 自定义标识，原版 26.2 `RegionFile` 返回 `null`，默认 `ANVIL_ZSTD` 破坏原版可读性；故障区域仍持写权时不可承诺其余区 20 TPS；切服须先撤销写权 | 确认 `RegionFileVersion.VERSION_CUSTOM = 127` 原版不识别；确认停写优先与一致检查点恢复必要性 | [00 ADR-005](./00-executive-summary-and-decisions.md)、[05 §3](./05-security-observability-and-qa.md)：**移除默认 `ANVIL_ZSTD`**，默认保留原版可读 Anvil 编码；暂缓自定义压缩、跨服切服与热切核心模式；确立停写优先、一致检查点备份、离线验证回滚向导与每 UUID 最新会话写序。 | ✅ 已闭环 |
-| **🟠 P1-1** | `autoSaveMaps`（`#372`）与 `#393` 死亡判断已存在于 26.2（`acf6733`），回移清单需去重；Gradle 实为 `9.4.1` 非 `9.8`；`#454`/`#520` 仍开放；`#540` 不等同补自动保存 | 已直拉 `Folia@acf6733` 验证 `gradle-9.4.1-bin.zip` 与 `autoSaveMaps`（L1985–1992）存在 | [01 §1 & §2.3](./01-mc26.2-and-folia-baseline.md)、[06 §1–2](./06-roadmap-and-iteration-plan.md)：锁定 `Gradle 9.4.1`，将回移表拆分为“已有仅测回归 / 26.3 独立候选 / 需单独审计 `#540` / 开放自研修复 / 本地量化”五类并去重。 | ✅ 已闭环 |
-| **🟠 P1-2** | `#530` 的 31–36% 来自 26.3 DEV 特定服样本不能当本项目基线；`#327` 5.26s 看门狗非净写盘耗时；`BlockPos` 实测 `24B → 24B`（仅 `Vec3` `40B → 32B`）；Folia 默认线程公式实为 `(cores/2)/4` | 已直拉 `Folia@acf6733` L5782–5796 验证 `getTickThreads()` 公式；确认 `8+12=20 → 24B` 对齐计算正确 | [04 全文](./04-multithreading-and-cpu-optimization.md)：更正线程公式与 `BlockPos` 实测数据，剔除跨机器固定收益百分比承诺，严格区分外部参考与本项目未验证指标。 | ✅ 已闭环 |
+> **重要状态口径（采纳 Astra Round 2 建议）**：严格拆分 **「设计已改」「原始复现」「候选验证」「联测通过」** 四列，绝不将“文档修订完成”与“代码已修复/已实测通过”混为一谈！当前 PR #1 为纯文档与架构定稿阶段，**所有候选验证与真实世界联测均为待执行状态（⏳）**，将在项目主签字启动 Phase 0A–0D 后逐项用实测证据更新。
 
 ---
 
-## 二、其余补充勘误闭环
+## 一、Round 1（`ba7aaf4`）6 项 P0 + 2 项 P1 追踪表
 
-- **末影珍珠与传送门表述修正**（[02 §4.4](./02-vanilla-redstone-parity-audit.md)）：明确指出 Moonrise 仍维护按实体 ID 管理的 `ENDER_PEARL_TICKER`，不能断言生存加载全部失效；同时核实原版 `NetherPortalBlock#getExitPortal` 本身未限制非玩家建门（`canCreatePortal` 系 Paper/CraftBukkit 条件），改为分实体/有无门/跨维/登出死亡重启全矩阵对拍。
-- **Patch `0004` 精准描述**（[02 §4.2](./02-vanilla-redstone-parity-audit.md)）：修正“25 格内必丢”过宽断言，明确“目标是否加载”与“`±25` 格内 section 是否同属当前区”分开判定，不删守卫，按正负坐标与 24/25/26 格临界实测。
-- **强效硫磺时钟表述修正**（[02 §4.3](./02-vanilla-redstone-parity-audit.md)）：准确写出 `PotentSulfurBlockEntity` 读 `getGameTime()` 与 `SculkSensorBlock` 用 `scheduleTick` 红石时间的混合路径，不以时钟差直接推断必错，以实测首差为准。
-- **原版入站包顺序修正**（[02 §2](./02-vanilla-redstone-parity-audit.md)）：明确 `MinecraftServer.processPacketsAndTick` 在 `tickServer` 之前处理排队包，非 `ServerLevel.tick` 固定末阶段。
-- **26.2 专项安全与非 Java 运维补齐**（[05 §1 & §3.3](./05-security-observability-and-qa.md)）：补全好友列表隐私边界、RPC 3.0.0 预就绪隔离（默认关、4 个健康信号、不排队预就绪请求）、硫磺魔方完整组件预算与守恒、全进程内存预算与可见降载、非 Java 项目主三项运维动作。
-- **许可证表述严谨化**（[00 §2](./00-executive-summary-and-decisions.md)）：明确文档 PR 不构成 MIT/GPLv3 违规；清晰界定 MIT（原创）与 GPLv3（衍生宿主及逐文件例外）范围，说明 Paperclip 仅解决交付形式的一部分、不把技术路线写成法律保证。
-- **项目主核心定位澄清**（[README.md](../README.md)、[00 §1](./00-executive-summary-and-decisions.md)）：明确项目不是从零重写 Minecraft 底层，而是**服务端核心业务从零自研**，与修订后的 Option C 完全契合。
+| 编号 | 评审发现摘要 | 文档落地位置 | 设计已改 | 原始复现 | 候选验证 | 联测通过 |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
+| **P0-1** | `LevelChunkTicks.offsetTicks()` 合并丢失 `TickPriority`（+7/-7 偏移 6/7 档退化，预算 1 错序） | [02 §4.1](./02-vanilla-redstone-parity-audit.md)、[06 0D](./06-roadmap-and-iteration-plan.md) | ✅ | ✅ 双探针复现（build 7 `14b7fee`，`OffsetProbe` & `TickHandoffProbe` 退出 `2`） | ⏳ 待 0D (`F₁`) | ⏳ 待 0D 真实世界拆合 |
+| **P0-2** | 原版 `--verify` 缺 `--tests` 退 `-1`；Folia `GameTestServer.tickServer()` 抛异常且未注册 `/test`/`/tick` | [01 §2.2](./01-mc26.2-and-folia-baseline.md)、[05 §2.2–2.3](./05-security-observability-and-qa.md)、[06 0B](./06-roadmap-and-iteration-plan.md) | ✅ | ✅ 源码确认 + 原版 400/400 正例 & 16gt 负例复现 | ⏳ 待 0B (`T`) | ⏳ 待 0B 双端实测 |
+| **P0-3** | 全局屏障不能自动保同刻子刻因果、禁删 `STATE_TRANSIENT`、须重设 `redstoneTime=1` 起点 | [00 ADR-002](./00-executive-summary-and-decisions.md)、[02 §5](./02-vanilla-redstone-parity-audit.md)、[04 §2.1](./04-multithreading-and-cpu-optimization.md) | ✅ | ✅ 源码确认 | ⏳ 待 Iter 3 原型 | ⏳ 待 100/200/300 人压测 |
+| **P0-4** | Tier B 自动异步改写破同步语义；Tier C 逐插件锁 AB-BA 死锁、同步事件送刻尾屏障死锁、`tryLock` 阻塞、计时源有误 | [00 ADR-004](./00-executive-summary-and-decisions.md)、[03 全文](./03-plugin-api-compatibility-matrix.md) | ✅ | ✅ 源码 + `QueueContractProbe` 反例模型 | ⏳ 待 0C 模型 & Iter 4 | ⏳ 待 Iter 4 |
+| **P0-5** | `max-entity-collisions: 0` 提前退出循环；世界策略旁路事件吞取消；全局 `unsupported-settings` 不可隔离 | [02 §3.1–3.2](./02-vanilla-redstone-parity-audit.md) | ✅ | ✅ Paper `5d4f9bd0` 源码确认 | ⏳ 待 Iter 2 逐项实测 | ⏳ 待 Iter 2 |
+| **P0-6** | 压缩 ID `127` 原版返回 `null` 禁默认 `ANVIL_ZSTD`；故障持写权停写优先；一致检查点恢复先行 | [00 ADR-005](./00-executive-summary-and-decisions.md)、[05 §3](./05-security-observability-and-qa.md) | ✅ | ✅ 原版 26.2 `RegionFile` 字节码确认 | ⏳ 待 0A 备份恢复 | ⏳ 待 0A 新目录读回 |
+| **P1-1** | `autoSaveMaps` 与 `#393` 已在 26.2 存在须去重；Gradle 为 `9.4.1`；`#454`/`#520` 仍开放；`#540` 独立审 | [01 §1 & §2.3](./01-mc26.2-and-folia-baseline.md)、[06 0C](./06-roadmap-and-iteration-plan.md) | ✅ | ✅ `acf6733` 源码确认 | ⏳ 待 0C 适用性台账 | ⏳ 待独立分支验证 |
+| **P1-2** | `#530` 31–36% 来自 26.3 DEV 不能当基线；`#327` 5.26s 另查；`BlockPos` `24B→24B`；默认线程公式 `(cores/2)/4` | [04 全文](./04-multithreading-and-cpu-optimization.md) | ✅ | ✅ `AllocationProbe` + `acf6733` 源码确认 | ⏳ 待 0C 本地基线 | ⏳ 待 Iter 2/5 压测 |
+
+---
+
+## 二、Round 2（`3ca9ac8`）新增约束与定稿条款追踪表
+
+| 编号 | Round 2 新增发现与限定条款 | 文档落地位置 | 设计已改 | 原始复现 / 模型 | 候选验证 | 联测通过 |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
+| **R2-1** | 区分源码锚点 `acf6733` 与官方 build 7 构建 `14b7fee`（相差 3 笔工作流/README 提交，0A 分别登记源码与二进制） | [00 ADR-003](./00-executive-summary-and-decisions.md)、[01 顶部](./01-mc26.2-and-folia-baseline.md)、[06 0A](./06-roadmap-and-iteration-plan.md) | ✅ | ✅ GitHub compare API 确认 | ⏳ 待 0A 输入清单 | ⏳ 待 0A |
+| **R2-2** | `tryMarkTicking()` 阻塞写锁且 `setTickingRegion()` 单区绑定——禁止包装为多区获取原语或拼多区 `ThreadLocal`，协调器仅做预检/不可变计划/分派至拥有者/取消 | [00 ADR-004](./00-executive-summary-and-decisions.md)、[03 §2.2](./03-plugin-api-compatibility-matrix.md) | ✅ | ✅ `acf6733` L4714–4741 & L5292–5309 源码确认 | ⏳ 待 0C 模型 & Iter 4 | ⏳ 待 Iter 4 |
+| **R2-3** | 禁同队列唯一消费者自等、禁 `CallerRunsPolicy`/阻塞 `put()`、安全停服先封请求保留依赖执行器排空、维护通道释放锁与提交上下文后再投递完成/异常/取消回调 | [00 ADR-004](./00-executive-summary-and-decisions.md)、[03 §2.3](./03-plugin-api-compatibility-matrix.md) | ✅ | ✅ `QueueContractProbe` JDK 反例复现 | ⏳ 待 0C L5 模型 | ⏳ 待 Iter 4 |
+| **R2-4** | 所有同步调用（含不可取消同步事件）默认保留返回前效果；按“入口+共享状态”分类；关键保护插件缺席保持未就绪；`CraftPersistentDataContainer` `toPrimitive`/`fromPrimitive` 锁外转换；同步 `createWorld` 禁入维护队列阻塞 | [00 ADR-004](./00-executive-summary-and-decisions.md)、[03 §2.1 & §2.3](./03-plugin-api-compatibility-matrix.md) | ✅ | ✅ Paper `CraftPersistentDataContainer` L39–45 源码确认 | ⏳ 待 0C / Iter 4 | ⏳ 待 Iter 4 |
+| **R2-5** | 逻辑刻 `G` 唯一绑定至 `globalTick` scheduler 阶段（仅全局心跳暂停停止 `G`），完整对齐 Paper `CraftScheduler`/`CraftTask`/`CraftAsyncScheduler` 边界与重叠/取消/禁用代次 | [00 ADR-004](./00-executive-summary-and-decisions.md)、[03 §2.1](./03-plugin-api-compatibility-matrix.md) | ✅ | ✅ Paper 源码确认 | ⏳ 待 Iter 4 | ⏳ 待 Iter 4 |
+| **R2-6** | 0B 采用“最小只读观察模块 + 独立测试执行器 + 确定性就绪握手”自然运行协议，暂缓受控步进；负例必证输入触发且完整观察 16 个有效逻辑刻；同步消除 `05` 与 `06` 条款冲突 | [05 §2.2–2.3](./05-security-observability-and-qa.md)、[06 0B](./06-roadmap-and-iteration-plan.md) | ✅ | ✅ `acf6733` 阶段顺序核验 | ⏳ 待 0B (`T`) | ⏳ 待 0B |
+| **R2-7** | 修正 0A–0D 分阶段产物（`0A→U`、`0B→T`、`0D→F₁`）、0C 适用性台账不挤占 0D 首修、0A/0B 基线建立期 PR 门禁自洽条款 | [00 ADR-005](./00-executive-summary-and-decisions.md)、[06 §2 & §4](./06-roadmap-and-iteration-plan.md) | ✅ | ✅ 逻辑审校确认 | ⏳ 待 0A–0D | ⏳ 待 0A–0D |
+| **R2-8** | 0D 补齐四项判据（含迁移后新队首回调、预算 `1`、保存再读不断言跨重启 `subTickOrder` 绝对值相同、真实方块与流体非零 `±Δ` 拓扑） | [02 §4.1](./02-vanilla-redstone-parity-audit.md)、[06 0D](./06-roadmap-and-iteration-plan.md) | ✅ | ✅ `TickHandoffProbe` 证实 `42→-1` 重编号 | ⏳ 待 0D (`F₁`) | ⏳ 待 0D |
