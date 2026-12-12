@@ -1,8 +1,9 @@
 {
+  "run_id": "phase0a-r1-20261212T1314Z",
   "run1_write_offline_nbt_anvil": {
     "status": "PASS",
-    "server_dir": "/home/antigravity/hotcoco-phase0a-sandbox/runs/phase0a-run/dir-run1",
-    "server_dir_inode": 15131,
+    "server_dir": "<sandbox-r1>/dir-run1",
+    "server_dir_inode": 16311,
     "player_uuid": "7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8",
     "player_dat_path": "world/players/data/7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8.dat",
     "player_data_version": 4903,
@@ -22,6 +23,8 @@
     "overworld_mca_path": "world/dimensions/minecraft/overworld/region/r.0.0.mca",
     "anvil_compression_id": 2,
     "chunk_data_version": 4903,
+    "chunk_xpos": 0,
+    "chunk_zpos": 0,
     "marker_block": {
       "pos": [
         10,
@@ -37,6 +40,7 @@
         10
       ],
       "block": "minecraft:chest",
+      "block_entity_id": "minecraft:chest",
       "items": [
         {
           "slot": 0,
@@ -48,8 +52,8 @@
   },
   "run1_restart_offline_nbt_anvil": {
     "status": "PASS",
-    "server_dir": "/home/antigravity/hotcoco-phase0a-sandbox/runs/phase0a-run/dir-run1",
-    "server_dir_inode": 15131,
+    "server_dir": "<sandbox-r1>/dir-run1",
+    "server_dir_inode": 16311,
     "player_uuid": "7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8",
     "player_dat_path": "world/players/data/7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8.dat",
     "player_data_version": 4903,
@@ -69,6 +73,8 @@
     "overworld_mca_path": "world/dimensions/minecraft/overworld/region/r.0.0.mca",
     "anvil_compression_id": 2,
     "chunk_data_version": 4903,
+    "chunk_xpos": 0,
+    "chunk_zpos": 0,
     "marker_block": {
       "pos": [
         10,
@@ -84,6 +90,7 @@
         10
       ],
       "block": "minecraft:chest",
+      "block_entity_id": "minecraft:chest",
       "items": [
         {
           "slot": 0,
@@ -95,8 +102,8 @@
   },
   "restore_preboot_offline_nbt_anvil": {
     "status": "PASS",
-    "server_dir": "/home/antigravity/hotcoco-phase0a-sandbox/runs/phase0a-run/dir-restore",
-    "server_dir_inode": 15443,
+    "server_dir": "<sandbox-r1>/dir-restore",
+    "server_dir_inode": 16623,
     "player_uuid": "7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8",
     "player_dat_path": "world/players/data/7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8.dat",
     "player_data_version": 4903,
@@ -116,6 +123,8 @@
     "overworld_mca_path": "world/dimensions/minecraft/overworld/region/r.0.0.mca",
     "anvil_compression_id": 2,
     "chunk_data_version": 4903,
+    "chunk_xpos": 0,
+    "chunk_zpos": 0,
     "marker_block": {
       "pos": [
         10,
@@ -131,6 +140,7 @@
         10
       ],
       "block": "minecraft:chest",
+      "block_entity_id": "minecraft:chest",
       "items": [
         {
           "slot": 0,
@@ -142,8 +152,8 @@
   },
   "restore_postboot_offline_nbt_anvil": {
     "status": "PASS",
-    "server_dir": "/home/antigravity/hotcoco-phase0a-sandbox/runs/phase0a-run/dir-restore",
-    "server_dir_inode": 15443,
+    "server_dir": "<sandbox-r1>/dir-restore",
+    "server_dir_inode": 16623,
     "player_uuid": "7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8",
     "player_dat_path": "world/players/data/7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8.dat",
     "player_data_version": 4903,
@@ -163,6 +173,8 @@
     "overworld_mca_path": "world/dimensions/minecraft/overworld/region/r.0.0.mca",
     "anvil_compression_id": 2,
     "chunk_data_version": 4903,
+    "chunk_xpos": 0,
+    "chunk_zpos": 0,
     "marker_block": {
       "pos": [
         10,
@@ -178,6 +190,7 @@
         10
       ],
       "block": "minecraft:chest",
+      "block_entity_id": "minecraft:chest",
       "items": [
         {
           "slot": 0,
@@ -194,7 +207,7 @@
       "[client] Login finished; sending Login Acknowledged (0x03)",
       "[client] Finish Configuration received; acking (0x03)",
       "[client] Entered PLAY state!",
-      "[client] Position confirmed (tp_id=1); wrote /home/antigravity/hotcoco-phase0a-sandbox/runs/phase0a-run/dir-run1/client.ready",
+      "[client] Position confirmed (tp_id=1); wrote <sandbox-r1>/dir-run1/client.ready",
       "[client] Live container(0) state=1 slots=46 hotbar0(slot36): empty",
       "[client] Live container(0) state=3 slots=46 hotbar0(slot36): empty",
       "[client] Stop flag detected; disconnecting cleanly"
@@ -205,7 +218,7 @@
       "[client] Login finished; sending Login Acknowledged (0x03)",
       "[client] Finish Configuration received; acking (0x03)",
       "[client] Entered PLAY state!",
-      "[client] Position confirmed (tp_id=1); wrote /home/antigravity/hotcoco-phase0a-sandbox/runs/phase0a-run/dir-run1/client.ready",
+      "[client] Position confirmed (tp_id=1); wrote <sandbox-r1>/dir-run1/client.ready",
       "[client] Live container(0) state=1 slots=46 hotbar0(slot36): count=7 item_registry_id=1014",
       "[client] Live container(0) state=3 slots=46 hotbar0(slot36): count=7 item_registry_id=1014",
       "[client] Stop flag detected; disconnecting cleanly"
@@ -216,11 +229,72 @@
       "[client] Login finished; sending Login Acknowledged (0x03)",
       "[client] Finish Configuration received; acking (0x03)",
       "[client] Entered PLAY state!",
-      "[client] Position confirmed (tp_id=1); wrote /home/antigravity/hotcoco-phase0a-sandbox/runs/phase0a-run/dir-restore/client.ready",
+      "[client] Position confirmed (tp_id=1); wrote <sandbox-r1>/dir-restore/client.ready",
       "[client] Live container(0) state=1 slots=46 hotbar0(slot36): count=7 item_registry_id=1014",
       "[client] Live container(0) state=3 slots=46 hotbar0(slot36): count=7 item_registry_id=1014",
       "[client] Stop flag detected; disconnecting cleanly"
     ]
   },
-  "checkpoint_backup_sha256": "1d093656a2fe9efea7ca04c6ca6dc7de39674f1de1cea0330d7470a789e7335b  phase0a-checkpoint.tar.gz"
+  "restore_authenticity_proof": {
+    "checkpoint_backup_sha256": "a7f25e6a0a3b7041ef8b60c9da9ab1bc63cbac9432ae29cfd2b9e306ecc43b86  phase0a-checkpoint.tar.gz",
+    "sha256sum_check_output": [
+      "phase0a-checkpoint.tar.gz: OK"
+    ],
+    "checkpoint_archive_entry_count": 93,
+    "checkpoint_archive_key_entries": [
+      "bukkit.yml",
+      "config/paper-global.yml",
+      "config/paper-world-defaults.yml",
+      "eula.txt",
+      "server.properties",
+      "spigot.yml",
+      "world/dimensions/minecraft/overworld/region/r.0.0.mca",
+      "world/level.dat",
+      "world/players/data/7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8.dat"
+    ],
+    "jvm_quarantine_denial_probe": {
+      "status": "PASS",
+      "original_exists": false,
+      "original_read_exception": "java.nio.file.NoSuchFileException",
+      "quarantined_read_exception": "java.nio.file.AccessDeniedException"
+    },
+    "pre_extract_empty_and_original_removed": {
+      "restore_dir_inode": 16623,
+      "original_run1_inode": 16311,
+      "pre_extract_entry_count": 0,
+      "original_exists": false,
+      "quarantine_exists": false
+    },
+    "keyfiles_sha256_pre_backup": {
+      "eula.txt": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+      "server.properties": "c8fcc001074fc13d3fa5e5180304e17c277e31b4ba829ae815f9400adebd87b7",
+      "bukkit.yml": "a72396bbd1b69636b63f990995ed1ce31df7183af275868b4d638071fd4c866a",
+      "spigot.yml": "566a18226a9e9395667eaf8fe3283f935a424d2c3f905e171ac4bbea8fef7d16",
+      "config/paper-global.yml": "c2b175004ac2e2a349e42e86179dc77ab3db5201e9666fce43f9d7ffb5c7e900",
+      "config/paper-world-defaults.yml": "9650b7c15ba6021342e5b06d6f234711da876542676c48994f9cccd79623e1de",
+      "world/players/data/7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8.dat": "dae99759a8b9c18b68d37db014ed60691b922ae8c791504fe3fb6bc6f89c5627",
+      "world/dimensions/minecraft/overworld/region/r.0.0.mca": "ad94a1ad7eb72766f9fcf10241fb465774bd36e359d83c18d354fe010037c1d7"
+    },
+    "keyfiles_sha256_post_restore_preboot": {
+      "eula.txt": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+      "server.properties": "c8fcc001074fc13d3fa5e5180304e17c277e31b4ba829ae815f9400adebd87b7",
+      "bukkit.yml": "a72396bbd1b69636b63f990995ed1ce31df7183af275868b4d638071fd4c866a",
+      "spigot.yml": "566a18226a9e9395667eaf8fe3283f935a424d2c3f905e171ac4bbea8fef7d16",
+      "config/paper-global.yml": "c2b175004ac2e2a349e42e86179dc77ab3db5201e9666fce43f9d7ffb5c7e900",
+      "config/paper-world-defaults.yml": "9650b7c15ba6021342e5b06d6f234711da876542676c48994f9cccd79623e1de",
+      "world/players/data/7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8.dat": "dae99759a8b9c18b68d37db014ed60691b922ae8c791504fe3fb6bc6f89c5627",
+      "world/dimensions/minecraft/overworld/region/r.0.0.mca": "ad94a1ad7eb72766f9fcf10241fb465774bd36e359d83c18d354fe010037c1d7"
+    },
+    "keyfiles_pre_backup_equals_post_restore_preboot": true,
+    "keyfiles_sha256_post_restore_postboot": {
+      "eula.txt": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+      "server.properties": "46f4523cbae3ecdd872da528b48d9ca0999bd488f9c81efc0e3a335dcd351b49",
+      "bukkit.yml": "a72396bbd1b69636b63f990995ed1ce31df7183af275868b4d638071fd4c866a",
+      "spigot.yml": "566a18226a9e9395667eaf8fe3283f935a424d2c3f905e171ac4bbea8fef7d16",
+      "config/paper-global.yml": "c2b175004ac2e2a349e42e86179dc77ab3db5201e9666fce43f9d7ffb5c7e900",
+      "config/paper-world-defaults.yml": "9650b7c15ba6021342e5b06d6f234711da876542676c48994f9cccd79623e1de",
+      "world/players/data/7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8.dat": "52395f41897e3bd4d1d2adf31345af7aa8285245e05045f81f8a0c5a2852b0e8",
+      "world/dimensions/minecraft/overworld/region/r.0.0.mca": "96f0cd96445dd7e9449a54e1bce914a8bb2f2b9fb5b333a760b2dc0f28d76ae5"
+    }
+  }
 }

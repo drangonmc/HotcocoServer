@@ -4,7 +4,19 @@
 Purpose: Phase 0A isolated verification ONLY. Connects strictly to 127.0.0.1,
 completes Handshake -> Login (offline) -> Configuration -> Play, responds to
 KeepAlive/Ping/Teleport, signals readiness via a marker file, stays connected
-until told to disconnect via a stop-flag file (or timeout), and exits cleanly.
+until told to disconnect via a stop-flag file, and verifies live container state
+when requested.
+
+Exit codes (fail-closed):
+  0 - Clean stop requested via --stop-file, PLAY + Position confirmed, and all
+      requested live inventory assertions passed.
+  2 - Server disconnected during Login.
+  3 - Server disconnected during Configuration.
+  4 - Server sent Play Disconnect packet.
+  5 - Failed to reach PLAY + Position confirmation.
+  6 - Unexpected EOF / socket drop before --stop-file was signaled.
+  7 - Timed out waiting for --stop-file.
+  8 - Live container(0) hotbar0(slot36) assertion failed.
 """
 
 import argparse
@@ -129,6 +141,8 @@ def main() -> int:
     ap.add_argument("--ready-file", required=True)
     ap.add_argument("--stop-file", required=True)
     ap.add_argument("--max-hold-sec", type=float, default=45.0)
+    ap.add_argument("--expect-hotbar0-count", type=int, default=-1)
+    ap.add_argument("--expect-hotbar0-item-id", type=int, default=-1)
     args = ap.parse_args()
 
     player_uuid = offline_uuid(args.username)
@@ -199,10 +213,13 @@ def main() -> int:
         conn.sock.settimeout(0.5)
         entered_play = False
         position_acked = False
+        clean_stop = False
+        observed_hotbar0: tuple[int, int | None] | None = None
         deadline = time.monotonic() + args.max_hold_sec
 
         while time.monotonic() < deadline:
             if entered_play and os.path.exists(args.stop_file):
+                clean_stop = True
                 print("[client] Stop flag detected; disconnecting cleanly", flush=True)
                 break
             try:
@@ -210,8 +227,16 @@ def main() -> int:
             except socket.timeout:
                 continue
             except EOFError:
-                print("[client] Server closed connection", flush=True)
-                break
+                if entered_play and os.path.exists(args.stop_file):
+                    clean_stop = True
+                    print("[client] Stop flag detected at EOF; disconnecting cleanly", flush=True)
+                    break
+                print(
+                    "[client] ERROR: Server unexpectedly closed connection before stop flag!",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                return 6
 
             if pid == 0x31:  # CLIENTBOUND_LOGIN (Play)
                 entered_play = True
@@ -233,28 +258,58 @@ def main() -> int:
                     win_id, off = decode_varint_bytes(payload, 0)
                     state_id, off = decode_varint_bytes(payload, off)
                     slot_count, off = decode_varint_bytes(payload, off)
-                    if win_id == 0 and slot_count >= 37 and payload[off : off + 36] == b"\x00" * 36:
-                        s36_count, off2 = decode_varint_bytes(payload, off + 36)
-                        if s36_count > 0:
-                            s36_item_id, _ = decode_varint_bytes(payload, off2)
+                    if win_id == 0 and slot_count >= 37:
+                        if payload[off : off + 36] != b"\x00" * 36:
+                            observed_hotbar0 = None
                             print(
-                                f"[client] Live container(0) state={state_id} slots={slot_count} hotbar0(slot36): count={s36_count} item_registry_id={s36_item_id}",
+                                f"[client] Live container(0) state={state_id} slots={slot_count}: non-empty slot(s) detected in slots 0..35",
                                 flush=True,
                             )
                         else:
-                            print(
-                                f"[client] Live container(0) state={state_id} slots={slot_count} hotbar0(slot36): empty",
-                                flush=True,
-                            )
+                            s36_count, off2 = decode_varint_bytes(payload, off + 36)
+                            if s36_count > 0:
+                                s36_item_id, _ = decode_varint_bytes(payload, off2)
+                                observed_hotbar0 = (s36_count, s36_item_id)
+                                print(
+                                    f"[client] Live container(0) state={state_id} slots={slot_count} hotbar0(slot36): count={s36_count} item_registry_id={s36_item_id}",
+                                    flush=True,
+                                )
+                            else:
+                                observed_hotbar0 = (0, None)
+                                print(
+                                    f"[client] Live container(0) state={state_id} slots={slot_count} hotbar0(slot36): empty",
+                                    flush=True,
+                                )
                 except Exception as exc:
-                    print(f"[client] Container(0x12) parse skipped: {exc}", flush=True)
+                    print(f"[client] Container(0x12) parse error: {exc}", file=sys.stderr, flush=True)
             elif pid == 0x20:  # CLIENTBOUND_DISCONNECT
-                print(f"[client] Play disconnect: {payload!r}", flush=True)
+                print(f"[client] Play disconnect: {payload!r}", file=sys.stderr, flush=True)
                 return 4
 
         if not (entered_play and position_acked):
-            print("[client] Failed to reach PLAY + position confirmation", file=sys.stderr, flush=True)
+            print("[client] ERROR: Failed to reach PLAY + position confirmation", file=sys.stderr, flush=True)
             return 5
+        if not clean_stop:
+            print("[client] ERROR: Timed out before stop flag was signaled", file=sys.stderr, flush=True)
+            return 7
+        if args.expect_hotbar0_count >= 0:
+            if observed_hotbar0 is None:
+                print(
+                    f"[client] ERROR: Expected hotbar0 count={args.expect_hotbar0_count} item_id={args.expect_hotbar0_item_id}, but no valid container(0) state was observed",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                return 8
+            obs_count, obs_item_id = observed_hotbar0
+            if obs_count != args.expect_hotbar0_count or (
+                args.expect_hotbar0_item_id >= 0 and obs_item_id != args.expect_hotbar0_item_id
+            ):
+                print(
+                    f"[client] ERROR: Live hotbar0 mismatch: expected (count={args.expect_hotbar0_count}, item_id={args.expect_hotbar0_item_id}), got (count={obs_count}, item_id={obs_item_id})",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                return 8
         return 0
     finally:
         conn.close()
