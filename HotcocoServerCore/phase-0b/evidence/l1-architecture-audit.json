@@ -1,0 +1,16 @@
+{
+  "auditor": "L1ArchitectureAudit (JDK 25 java.lang.classfile bytecode scanner)",
+  "all_rules_passed": true,
+  "rules": [
+    {"rule_id": "R1_layer1_zero_nms_bukkit", "passed": true, "classes_scanned": 19, "violations": []},
+    {"rule_id": "R2_layer1_zero_blocking_wait", "passed": true, "classes_scanned": 19, "violations": []},
+    {"rule_id": "R3_observer_strictly_read_only", "passed": true, "classes_scanned": 2, "violations": []},
+    {"rule_id": "R4_executor_observer_decoupled", "passed": true, "classes_scanned": 1, "violations": []}
+  ],
+  "craftplayer_ownership_baseline_gap": {
+    "status": "BASELINE_GAP_RECORDED_NOT_FIXED_IN_0B",
+    "public_methods_observed": 368,
+    "ensureTickThread_calls_observed": 0,
+    "note": "Per docs/05 §2.1, Phase 0B only verifies L1 rules and records the raw upstream CraftPlayer ownership gap; fixes are deferred to Iteration 4."
+  }
+}

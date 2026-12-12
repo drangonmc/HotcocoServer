@@ -1,0 +1,36 @@
+{
+  "evidence_classification": "REPLAY_SELF_CHECK_ONLY",
+  "capability_ledger": {
+    "phase0b_natural_run_l3": "REAL_COLLECTION_AND_SELF_CHECK",
+    "domain_a_controlled_tick_by_tick": "REPLAY_SELF_CHECK_ONLY (controlled stepping deferred per Round 2)",
+    "domain_b_causal_conservation": "REPLAY_SELF_CHECK_ONLY (multi-region handoff live tests deferred to 0D)",
+    "domain_c_statistical_equivalence": "REPLAY_SELF_CHECK_ONLY (multi-seed stochastic tests deferred)"
+  },
+  "total_self_checks": 22,
+  "passed_self_checks": 22,
+  "all_passed": true,
+  "checks": [
+    {"id": "01_natural_run_valid_positive", "domain": "PHASE0B_NATURAL", "expected": "PASS", "actual": "PASS", "passed": true, "reason": "Positive control passed: output observed at +2 logical ticks across 16 valid continuous ticks"},
+    {"id": "02_natural_run_valid_negative_16_ticks", "domain": "PHASE0B_NATURAL", "expected": "FAIL_BROKEN_CIRCUIT_REJECTED", "actual": "FAIL_BROKEN_CIRCUIT_REJECTED", "passed": true, "reason": "Negative control properly rejected broken circuit: input confirmed at T0=100, full 16 valid logical ticks observed with zero output"},
+    {"id": "03_natural_run_missing_report", "domain": "PHASE0B_NATURAL", "expected": "INFRASTRUCTURE_FAILURE", "actual": "INFRASTRUCTURE_FAILURE", "passed": true, "reason": "Missing observation report (null)"},
+    {"id": "04_natural_run_duplicate_run_case_id", "domain": "PHASE0B_NATURAL", "expected": "INFRASTRUCTURE_FAILURE", "actual": "INFRASTRUCTURE_FAILURE", "passed": true, "reason": "Duplicate runId+caseId detected: run-pos::repeater_signal"},
+    {"id": "05_natural_run_unready_chunk_infra_fail", "domain": "PHASE0B_NATURAL", "expected": "INFRASTRUCTURE_FAILURE", "actual": "INFRASTRUCTURE_FAILURE", "passed": true, "reason": "Deterministic readiness handshake was NOT confirmed (chunk/region not tick-ready)"},
+    {"id": "06_natural_run_interrupted_15_ticks_infra_fail", "domain": "PHASE0B_NATURAL", "expected": "INFRASTRUCTURE_FAILURE", "actual": "INFRASTRUCTURE_FAILURE", "passed": true, "reason": "Incomplete observation window: observed 15 valid logical ticks < required 16"},
+    {"id": "07_natural_run_unproven_input_infra_fail", "domain": "PHASE0B_NATURAL", "expected": "INFRASTRUCTURE_FAILURE", "actual": "INFRASTRUCTURE_FAILURE", "passed": true, "reason": "Input START trigger or downstream input wire activation was NOT proven"},
+    {"id": "08_natural_run_topology_discontinuity_infra_fail", "domain": "PHASE0B_NATURAL", "expected": "INFRASTRUCTURE_FAILURE", "actual": "INFRASTRUCTURE_FAILURE", "passed": true, "reason": "Region topology discontinuity detected during observation window"},
+    {"id": "09_natural_run_stale_generation_event_infra_fail", "domain": "PHASE0B_NATURAL", "expected": "INFRASTRUCTURE_FAILURE", "actual": "INFRASTRUCTURE_FAILURE", "passed": true, "reason": "Stale or cross-generation event detected: eventGen=1 != reportGen=2"},
+    {"id": "10_domainA_exact_match", "domain": "DOMAIN_A", "expected": "PASS", "actual": "PASS", "passed": true, "reason": "Domain A exact tick-by-tick match across 3 ordered entries"},
+    {"id": "11_domainA_missing_report", "domain": "DOMAIN_A", "expected": "INFRASTRUCTURE_FAILURE", "actual": "INFRASTRUCTURE_FAILURE", "passed": true, "reason": "Missing report: reference=true, candidate=false"},
+    {"id": "12_domainA_duplicate_event_id", "domain": "DOMAIN_A", "expected": "INFRASTRUCTURE_FAILURE", "actual": "INFRASTRUCTURE_FAILURE", "passed": true, "reason": "Duplicate eventId in candidate: e1"},
+    {"id": "13_domainA_stale_ack_generation", "domain": "DOMAIN_A", "expected": "INFRASTRUCTURE_FAILURE", "actual": "INFRASTRUCTURE_FAILURE", "passed": true, "reason": "Stale ack / cross-generation entry in candidate: entryGen=1 != expectedGen=2"},
+    {"id": "14_domainA_plus_one_tick_shift", "domain": "DOMAIN_A", "expected": "FAIL_MISMATCH", "actual": "FAIL_MISMATCH", "passed": true, "reason": "Domain A first-diff at index 1: tick shift ref=2 vs cand=3 (18,100,16)"},
+    {"id": "15_domainA_priority_inversion", "domain": "DOMAIN_A", "expected": "FAIL_MISMATCH", "actual": "FAIL_MISMATCH", "passed": true, "reason": "Domain A first-diff at index 1 (tick 2): order/priority inversion or target mismatch ref=18,100,16/minecraft:repeater vs cand=19,100,16/minecraft:redstone_wire"},
+    {"id": "16_domainB_valid_causal_conservation", "domain": "DOMAIN_B", "expected": "PASS", "actual": "PASS", "passed": true, "reason": "Domain B passed: 2 unique commits, 1 causal edges conserved"},
+    {"id": "17_domainB_duplicate_handoff", "domain": "DOMAIN_B", "expected": "FAIL_MISMATCH", "actual": "FAIL_MISMATCH", "passed": true, "reason": "Domain B duplicate handoff/commit detected for stableId=handoff-in"},
+    {"id": "18_domainB_causal_inversion", "domain": "DOMAIN_B", "expected": "FAIL_MISMATCH", "actual": "FAIL_MISMATCH", "passed": true, "reason": "Domain B causal inversion: handoff-out@10#2 -> handoff-in@10#1"},
+    {"id": "19_domainC_in_bounds_pass", "domain": "DOMAIN_C", "expected": "PASS", "actual": "PASS", "passed": true, "reason": "Domain C equivalent: 95% CI [-0.0091, 0.0131] within [-0.2500, +0.2500] (n=10)"},
+    {"id": "20_domainC_out_of_bounds_fail", "domain": "DOMAIN_C", "expected": "FAIL_MISMATCH", "actual": "FAIL_MISMATCH", "passed": true, "reason": "Domain C out-of-bounds: 95% CI [2.0000, 2.0000] outside [-0.2500, +0.2500] (n=10)"},
+    {"id": "21_domainC_underpowered_inconclusive", "domain": "DOMAIN_C", "expected": "INCONCLUSIVE", "actual": "INCONCLUSIVE", "passed": true, "reason": "Domain C underpowered sample size: n=3 < minRequiredSamples=10"},
+    {"id": "22_domainC_hard_range_violation_fail", "domain": "DOMAIN_C", "expected": "FAIL_MISMATCH", "actual": "FAIL_MISMATCH", "passed": true, "reason": "Domain C hard range/conservation violation at index 0: -1.0 outside [0.0, 100.0]"}
+  ]
+}

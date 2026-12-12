@@ -1,0 +1,58 @@
+{
+  "phase": "Phase 0B",
+  "generated_utc": "2026-12-12T15:47:30Z",
+  "run_id": "phase0b-run-20261212T1544Z",
+  "host_environment": {
+    "os": "Linux devbox 6.18.65 x86_64 (Ubuntu 24.04)",
+    "vcpus": 2,
+    "memory": "7.8 GiB RAM + 8.0 GiB Swap",
+    "uid": 1001,
+    "gid": 1001,
+    "cap_eff": "0000000000000000",
+    "jdk_version": "25.0.5.1+2-1-24.04.1-Ubuntu"
+  },
+  "vanilla_26_2_reference_engine": {
+    "outer_server_jar_sha256": "cdacdfb25898de5e4b4b0e5ddcc2722f77067e46605709c2d886c000ebb63ec5",
+    "inner_server_26_2_jar_sha256": "183c0499c5f855570ee487dd38e141a53f0121f83a0b07a3bac2d8b6698823e8",
+    "datapack_files_sha256": {
+      "pack.mcmeta": "a026c4fbed34f2bc458459e8bf41e50e747875b8cc41528e7a4d5c2d323d5403",
+      "data/hotcoco/test_instance/repeater_broken.json": "02a103537f4ffa94f1ac4b61db8e89b97d43d2b6461cf7bd476bc9692eabb4c1",
+      "data/hotcoco/test_instance/repeater_signal.json": "6dd39c5ff734ad1dfac7b27d7e0eec4015b6a1a8fb88203630fcc7d438cb7e3b",
+      "data/hotcoco/structure/repeater_broken.nbt": "cd208ec312514584131e86c299ec0215589d9c7a9eaf94eb49c200d42c1ec6c9",
+      "data/hotcoco/structure/repeater_signal.nbt": "b1ad6e67136d6fcd9806b90cad66ad5521bea76954ac24d05b707f10915ba745"
+    }
+  },
+  "candidate_t_composition": {
+    "host_core_identical_to_phase0a_baseline_U": true,
+    "upstream_folia_commit": "acf6733ddebcb4b1cd07360d11370c530b8125a2",
+    "upstream_folia_git_status_untracked_all": "",
+    "baseline_U_outer_paperclip_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+    "baseline_U_inner_folia_26_2_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+    "built_phase0b_test_artifacts_sha256": {
+      "hotcoco-l1-rules.jar": "98f3766bfca4ba2b67f8b3262e9f4e0f32887fa4d84028b66e884fadfa1accb2",
+      "hotcoco-oracle.jar": "a7fdd8c8d0e9b93685a8d2d36ad1d0b3fc407c1cfcd2a31ad8b0b615d2ab3e74",
+      "hotcoco-phase0b-executor.jar": "b88b2b3f312a2694965ed74ceca4c261caad35938529db932ee5820638791f75",
+      "hotcoco-phase0b-observer.jar": "41f880c69acb5478fba38d11dc4efb740083c94760545e6e838e2336230e816f",
+      "hotcoco-spi.jar": "a3064320de5e73d8f5481faa0bb5c069273ffddaefad2e3d06d6c2aa87553931"
+    },
+    "physical_separation_note": "hotcoco-phase0b-observer.jar (read-only) and hotcoco-phase0b-executor.jar (fixture/trigger) are test-only plugins built outside Git and loaded ONLY in isolated Phase 0B sandboxes; zero modifications made to baseline U."
+  },
+  "active_vs_deferred_gates": {
+    "active_in_phase_0b": [
+      "L1 bytecode architecture rules (JDK 25 java.lang.classfile)",
+      "L2 Folia U/T real JUnit XML inventory + patch 0003 annotation + live 18-command disabled audit",
+      "L3 Dual-End Natural-Run controls (Official Vanilla 26.2 vs Candidate T positive, 16-tick negative, unready-chunk infra failure)",
+      "L4 Layer 1 Oracle replay self-checks (22/22 across Phase 0B natural-run and Domains A/B/C)",
+      "Phase 0B verifier self-controls (28/28 + rc=127 tool-fault injection check)"
+    ],
+    "explicitly_deferred_and_not_claimed": [
+      "Controlled stepping patch (deferred per Astra Round 2; natural-run NEVER mislabeled as controlled stepping)",
+      "Scheduler modifications / global barrier / STATE_TRANSIENT edits",
+      "Phase 0C L5 concurrency models & L6 local performance benchmarks",
+      "Phase 0D offsetTicks() priority fix F1 (still unpatched in U/T)",
+      "CraftPlayer ownership fixes (Iteration 4; raw gap recorded only)",
+      "Standalone same-commit Paper 5d4f9bd0 separate JUnit run (marked UNEXECUTED)",
+      "Public production deployment / external DB / business plugins"
+    ]
+  }
+}
