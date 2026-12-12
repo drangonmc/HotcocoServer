@@ -1,0 +1,29 @@
+def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+def configureRepos = { RepositoryHandler handler ->
+    handler.all { ArtifactRepository repo ->
+        if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
+            repo.url = mirrorUrl
+        }
+    }
+    if (handler.findByName("gcsMavenCentralMirror") == null) {
+        def mirror = handler.maven {
+            name = "gcsMavenCentralMirror"
+            url = mirrorUrl
+        }
+        handler.remove(mirror)
+        handler.addFirst(mirror)
+    }
+}
+
+gradle.settingsEvaluated { settings ->
+    configureRepos(settings.pluginManagement.repositories)
+    configureRepos(settings.dependencyResolutionManagement.repositories)
+}
+
+allprojects {
+    buildscript {
+        configureRepos(repositories)
+    }
+    configureRepos(repositories)
+}

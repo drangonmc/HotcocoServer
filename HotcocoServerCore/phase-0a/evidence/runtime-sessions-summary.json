@@ -1,0 +1,129 @@
+{
+  "run_id": "phase0a-r1-20261212T1314Z",
+  "prior_run_preserved_untouched": "runs/phase0a-run (PR #2 commit e7e9295 archival evidence kept intact)",
+  "expected_outer_jar_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+  "expected_inner_jar_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+  "sessions": [
+    {
+      "session": "run1-write",
+      "server_dir_basename": "dir-run1",
+      "server_dir_inode": 16311,
+      "outer_jar_basename": "folia-paperclip-26.2.local-SNAPSHOT.jar",
+      "outer_jar_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+      "inner_jar_relpath": "versions/26.2/folia-26.2.jar",
+      "inner_jar_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+      "java_version_lines": [
+        "openjdk version \"25.0.5.1\" 2026-11-17",
+        "OpenJDK Runtime Environment (build 25.0.5.1+2-1-24.04.1-Ubuntu)",
+        "OpenJDK 64-Bit Server VM (build 25.0.5.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)"
+      ],
+      "uid": 1001,
+      "gid": 1001,
+      "cap_eff": "0000000000000000",
+      "error_log_count": 0,
+      "fatal_log_count": 0,
+      "sanitized_key_log_lines": {
+        "bootstrap_java": "[13:13:47 INFO]: [bootstrap] Running Java 25 (OpenJDK 64-Bit Server VM 25.0.5.1+2-1-24.04.1-Ubuntu; Ubuntu null) on Linux 6.18.65 (amd64)",
+        "bootstrap_folia": "[13:13:47 INFO]: [bootstrap] Loading Folia 26.2-DEV-HEAD@acf6733 (1970-01-01T00:00:00Z) for Minecraft 26.2",
+        "plugins_initialized": "[13:13:48 INFO]: [PluginInitializerManager] Initialized 0 plugins",
+        "server_version": "[13:14:00 INFO]: This server is running Folia version 26.2-DEV-HEAD@acf6733 (1970-01-01T00:00:00Z) (Implementing API version 26.2.local-SNAPSHOT)",
+        "scheduler_init": "[13:14:02 INFO]: [io.papermc.paper.threadedregions.TickRegions] Initialised EDF Folia scheduler with initial 1 target thread(s)",
+        "listen_address": "[13:14:02 INFO]: Starting Minecraft server on 127.0.0.1:<ephemeral-port>",
+        "done_line": "[13:14:07 INFO]: Done (20.476s)! For help, type \"help\"",
+        "player_login": "[13:14:11 INFO]: HotcocoTest0A[/127.0.0.1:<ephemeral-port>] logged in with entity id 1 at ([minecraft:overworld]0.5, -60.0, -10.5)",
+        "command_outputs": [
+          "[13:14:11 INFO]: Teleported HotcocoTest0A to 10.500000, 101.000000, 10.500000",
+          "[13:14:13 INFO]: Changed the block at 10, 100, 10",
+          "[13:14:13 INFO]: Changed the block at 11, 100, 10",
+          "[13:14:13 INFO]: Gave 7 [Golden Apple] to HotcocoTest0A"
+        ],
+        "shutdown_lines": [
+          "[13:14:18 INFO]: Stopping the server",
+          "[13:14:19 INFO]: [RegionShutdownThread] Saved all worlds",
+          "[13:14:19 INFO]: [RegionShutdownThread] Saved all player data",
+          "[13:14:19 INFO]: All RegionFile I/O tasks to complete"
+        ]
+      }
+    },
+    {
+      "session": "run1-restart-readback",
+      "server_dir_basename": "dir-run1",
+      "server_dir_inode": 16311,
+      "outer_jar_basename": "folia-paperclip-26.2.local-SNAPSHOT.jar",
+      "outer_jar_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+      "inner_jar_relpath": "versions/26.2/folia-26.2.jar",
+      "inner_jar_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+      "java_version_lines": [
+        "openjdk version \"25.0.5.1\" 2026-11-17",
+        "OpenJDK Runtime Environment (build 25.0.5.1+2-1-24.04.1-Ubuntu)",
+        "OpenJDK 64-Bit Server VM (build 25.0.5.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)"
+      ],
+      "uid": 1001,
+      "gid": 1001,
+      "cap_eff": "0000000000000000",
+      "error_log_count": 0,
+      "fatal_log_count": 0,
+      "sanitized_key_log_lines": {
+        "bootstrap_java": "[13:14:23 INFO]: [bootstrap] Running Java 25 (OpenJDK 64-Bit Server VM 25.0.5.1+2-1-24.04.1-Ubuntu; Ubuntu null) on Linux 6.18.65 (amd64)",
+        "bootstrap_folia": "[13:14:23 INFO]: [bootstrap] Loading Folia 26.2-DEV-HEAD@acf6733 (1970-01-01T00:00:00Z) for Minecraft 26.2",
+        "plugins_initialized": "[13:14:23 INFO]: [PluginInitializerManager] Initialized 0 plugins",
+        "server_version": "[13:14:35 INFO]: This server is running Folia version 26.2-DEV-HEAD@acf6733 (1970-01-01T00:00:00Z) (Implementing API version 26.2.local-SNAPSHOT)",
+        "scheduler_init": "[13:14:37 INFO]: [io.papermc.paper.threadedregions.TickRegions] Initialised EDF Folia scheduler with initial 1 target thread(s)",
+        "listen_address": "[13:14:37 INFO]: Starting Minecraft server on 127.0.0.1:<ephemeral-port>",
+        "done_line": "[13:14:38 INFO]: Done (16.503s)! For help, type \"help\"",
+        "player_login": "[13:14:41 INFO]: HotcocoTest0A[/127.0.0.1:<ephemeral-port>] logged in with entity id 1 at ([minecraft:overworld]10.5, 101.0, 10.5)",
+        "command_outputs": [
+          "[13:14:41 INFO]: Found 1 matching item(s) on player HotcocoTest0A",
+          "[13:14:41 INFO]: Could not set the block",
+          "[13:14:41 INFO]: Could not set the block"
+        ],
+        "shutdown_lines": [
+          "[13:14:45 INFO]: Stopping the server",
+          "[13:14:46 INFO]: [RegionShutdownThread] Saved all worlds",
+          "[13:14:46 INFO]: [RegionShutdownThread] Saved all player data",
+          "[13:14:46 INFO]: All RegionFile I/O tasks to complete"
+        ]
+      }
+    },
+    {
+      "session": "restore-boot-readback",
+      "server_dir_basename": "dir-restore",
+      "server_dir_inode": 16623,
+      "outer_jar_basename": "folia-paperclip-26.2.local-SNAPSHOT.jar",
+      "outer_jar_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+      "inner_jar_relpath": "versions/26.2/folia-26.2.jar",
+      "inner_jar_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+      "java_version_lines": [
+        "openjdk version \"25.0.5.1\" 2026-11-17",
+        "OpenJDK Runtime Environment (build 25.0.5.1+2-1-24.04.1-Ubuntu)",
+        "OpenJDK 64-Bit Server VM (build 25.0.5.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)"
+      ],
+      "uid": 1001,
+      "gid": 1001,
+      "cap_eff": "0000000000000000",
+      "error_log_count": 0,
+      "fatal_log_count": 0,
+      "sanitized_key_log_lines": {
+        "bootstrap_java": "[13:15:01 INFO]: [bootstrap] Running Java 25 (OpenJDK 64-Bit Server VM 25.0.5.1+2-1-24.04.1-Ubuntu; Ubuntu null) on Linux 6.18.65 (amd64)",
+        "bootstrap_folia": "[13:15:01 INFO]: [bootstrap] Loading Folia 26.2-DEV-HEAD@acf6733 (1970-01-01T00:00:00Z) for Minecraft 26.2",
+        "plugins_initialized": "[13:15:02 INFO]: [PluginInitializerManager] Initialized 0 plugins",
+        "server_version": "[13:15:14 INFO]: This server is running Folia version 26.2-DEV-HEAD@acf6733 (1970-01-01T00:00:00Z) (Implementing API version 26.2.local-SNAPSHOT)",
+        "scheduler_init": "[13:15:15 INFO]: [io.papermc.paper.threadedregions.TickRegions] Initialised EDF Folia scheduler with initial 1 target thread(s)",
+        "listen_address": "[13:15:16 INFO]: Starting Minecraft server on 127.0.0.1:<ephemeral-port>",
+        "done_line": "[13:15:17 INFO]: Done (17.446s)! For help, type \"help\"",
+        "player_login": "[13:15:20 INFO]: HotcocoTest0A[/127.0.0.1:<ephemeral-port>] logged in with entity id 1 at ([minecraft:overworld]10.5, 101.0, 10.5)",
+        "command_outputs": [
+          "[13:15:20 INFO]: Found 1 matching item(s) on player HotcocoTest0A",
+          "[13:15:20 INFO]: Could not set the block",
+          "[13:15:20 INFO]: Could not set the block"
+        ],
+        "shutdown_lines": [
+          "[13:15:24 INFO]: Stopping the server",
+          "[13:15:25 INFO]: [RegionShutdownThread] Saved all worlds",
+          "[13:15:25 INFO]: [RegionShutdownThread] Saved all player data",
+          "[13:15:25 INFO]: All RegionFile I/O tasks to complete"
+        ]
+      }
+    }
+  ]
+}
