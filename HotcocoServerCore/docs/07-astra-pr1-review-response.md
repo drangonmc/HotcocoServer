@@ -8,7 +8,7 @@
 
 | 编号 | 评审发现摘要 | 文档落地位置 | 设计已改 | 原始复现 | 候选验证 | 联测通过 |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| **P0-1** | `LevelChunkTicks.offsetTicks()` 合并丢失 `TickPriority`（+7/-7 偏移 6/7 档退化，预算 1 错序） | [02 §4.1](./02-vanilla-redstone-parity-audit.md)、[06 0D](./06-roadmap-and-iteration-plan.md) | ✅ | ✅ 双探针复现（build 7 `14b7fee`，`OffsetProbe` & `TickHandoffProbe` 退出 `2`） | ⏳ 待 0D (`F₁`) | ⏳ 待 0D 真实世界拆合 |
+| **P0-1** | `LevelChunkTicks.offsetTicks()` 合并丢失 `TickPriority`（+7/-7 偏移 6/7 档退化，预算 1 错序） | [02 §4.1](./02-vanilla-redstone-parity-audit.md)、[06 0D](./06-roadmap-and-iteration-plan.md) | ✅ | ✅ 双探针复现（build 7 `14b7fee`：`OffsetProbe` 观察退出 `0`，`TickHandoffProbe` 回归失败退出 `2`） | ⏳ 待 0D (`F₁`) | ⏳ 待 0D 真实世界拆合 |
 | **P0-2** | 原版 `--verify` 缺 `--tests` 退 `-1`；Folia `GameTestServer.tickServer()` 抛异常且未注册 `/test`/`/tick` | [01 §2.2](./01-mc26.2-and-folia-baseline.md)、[05 §2.2–2.3](./05-security-observability-and-qa.md)、[06 0B](./06-roadmap-and-iteration-plan.md) | ✅ | ✅ 源码确认 + 原版 400/400 正例 & 16gt 负例复现 | ⏳ 待 0B (`T`) | ⏳ 待 0B 双端实测 |
 | **P0-3** | 全局屏障不能自动保同刻子刻因果、禁删 `STATE_TRANSIENT`、须重设 `redstoneTime=1` 起点 | [00 ADR-002](./00-executive-summary-and-decisions.md)、[02 §5](./02-vanilla-redstone-parity-audit.md)、[04 §2.1](./04-multithreading-and-cpu-optimization.md) | ✅ | ✅ 源码确认 | ⏳ 待 Iter 3 原型 | ⏳ 待 100/200/300 人压测 |
 | **P0-4** | Tier B 自动异步改写破同步语义；Tier C 逐插件锁 AB-BA 死锁、同步事件送刻尾屏障死锁、`tryLock` 阻塞、计时源有误 | [00 ADR-004](./00-executive-summary-and-decisions.md)、[03 全文](./03-plugin-api-compatibility-matrix.md) | ✅ | ✅ 源码 + `QueueContractProbe` 反例模型 | ⏳ 待 0C 模型 & Iter 4 | ⏳ 待 Iter 4 |

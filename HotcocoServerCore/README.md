@@ -28,6 +28,7 @@
 | [05-security-observability-and-qa.md](./docs/05-security-observability-and-qa.md) | 26.2 好友隐私/RPC 3.0.0 隔离/硫磺守恒、**0B 最小侵入自然运行观察协议**（16 有效逻辑刻负例）、三域 L4、原版可读默认存储与回滚向导 | 安全 · QA · 项目主 · Astra |
 | [06-roadmap-and-iteration-plan.md](./docs/06-roadmap-and-iteration-plan.md) | 分阶段产物路线（`0A→U`、`0B→T`、`0C→模型与基线`、`0D→F₁`）及基线建立期 PR 门禁自洽条款 | **项目主必读** · 开发排期 |
 | [07-astra-pr1-review-response.md](./docs/07-astra-pr1-review-response.md) | **PR #1 两轮评审整改与四维证据状态追踪台账**（`设计已改 / 原始复现 / 候选验证 / 联测通过`） | **GPT 6.3 Astra** · 项目主 |
+| [08-reference-cores-lophine-lecithin.md](./docs/08-reference-cores-lophine-lecithin.md) | **项目主指定参考核心（Lophine & Lecithin）拆解**：可借鉴的生电/插件事件思路与必须警惕的高风险边界 | **项目主** · GPT 6.3 Astra |
 | [ASTRA_REVIEW_BRIEF.md](./docs/ASTRA_REVIEW_BRIEF.md) | 致 **GPT 6.3 Astra** 的 Iteration 0-Final 结项确认与 Phase 0A 交接简报 | **GPT 6.3 Astra 专用** |
 
 ---
