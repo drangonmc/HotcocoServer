@@ -1,154 +1,231 @@
 {
-  "total_controls": 21,
-  "passed_controls": 21,
+  "total_controls": 28,
+  "passed_controls": 28,
   "all_controls_passed": true,
   "cases": [
     {
       "case": "01_positive_valid_world_and_player",
-      "expected": "PASS",
-      "actual": "PASS",
+      "expected_rc": 0,
+      "actual_rc": 0,
+      "expected_diagnostic_substr": "\"status\": \"PASS\"",
       "control_ok": true,
       "diagnostic": "}"
     },
     {
       "case": "02_neg_log_contains_ERROR",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "found ERROR/FATAL entries",
       "control_ok": true,
       "diagnostic": "2:[12:00:01 ERROR]: Boom"
     },
     {
       "case": "03_neg_log_file_missing",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "required file is missing",
       "control_ok": true,
-      "diagnostic": "FAIL: required file is missing or empty: /tmp/hotcoco-phase0a-controls-9yr946_f/does_not_exist.log"
+      "diagnostic": "FAIL: required file is missing: /tmp/hotcoco-phase0a-controls-fyccv46u/does_not_exist.log"
     },
     {
       "case": "04_neg_bash_live_item_registry_id_123",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected regex pattern not found",
       "control_ok": true,
-      "diagnostic": "FAIL: expected literal string not found in /tmp/hotcoco-phase0a-controls-9yr946_f/bad_item_id.client.log: hotbar0(slot36): count=7 item_registry_id=1014"
+      "diagnostic": "FAIL: expected regex pattern not found in /tmp/hotcoco-phase0a-controls-fyccv46u/bad_item_id.client.log: hotbar0\\(slot36\\): count=7 item_registry_id=1014[[:space:]]*$"
     },
     {
       "case": "05_neg_client_unexpected_eof_after_ready",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=6)",
+      "expected_rc": 6,
+      "actual_rc": 6,
+      "expected_diagnostic_substr": "unexpectedly closed connection",
       "control_ok": true,
       "diagnostic": "[client] ERROR: Server unexpectedly closed connection before stop flag!"
     },
     {
       "case": "06_neg_client_live_item_registry_id_123",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=8)",
+      "expected_rc": 8,
+      "actual_rc": 8,
+      "expected_diagnostic_substr": "Live hotbar0 mismatch",
       "control_ok": true,
       "diagnostic": "[client] ERROR: Live hotbar0 mismatch: expected (count=7, item_id=1014), got (count=7, item_id=123)"
     },
     {
       "case": "07_neg_player_dataversion_4902",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected player DataVersion 4903",
       "control_ok": true,
       "diagnostic": "FAIL: expected player DataVersion 4903, got 4902"
     },
     {
       "case": "08_neg_chunk_dataversion_4902",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected chunk DataVersion 4903",
       "control_ok": true,
       "diagnostic": "FAIL: expected chunk DataVersion 4903, got 4902"
     },
     {
       "case": "09_neg_golden_apple_moved_to_slot_5",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected exact player inventory",
       "control_ok": true,
       "diagnostic": "FAIL: expected exact player inventory [{'slot': 0, 'id': 'minecraft:golden_apple', 'count': 7}], got [{'slot': 5, 'id': 'minecraft:golden_apple', 'count': 7}]"
     },
     {
       "case": "10_neg_extra_golden_apple_stack_in_inventory",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected exact player inventory",
       "control_ok": true,
       "diagnostic": "FAIL: expected exact player inventory [{'slot': 0, 'id': 'minecraft:golden_apple', 'count': 7}], got [{'slot': 0, 'id': 'minecraft:golden_apple', 'count': 7}, {'slot': 1, 'id': 'minecraft:golden_apple', 'count': 3}]"
     },
     {
       "case": "11_neg_chest_emerald_moved_to_slot_2",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected exact chest items",
       "control_ok": true,
       "diagnostic": "FAIL: expected exact chest items [{'slot': 0, 'id': 'minecraft:emerald', 'count': 13}], got [{'slot': 2, 'id': 'minecraft:emerald', 'count': 13}]"
     },
     {
       "case": "12_neg_extra_chest_item_stack",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected exact chest items",
       "control_ok": true,
       "diagnostic": "FAIL: expected exact chest items [{'slot': 0, 'id': 'minecraft:emerald', 'count': 13}], got [{'slot': 0, 'id': 'minecraft:emerald', 'count': 13}, {'slot': 1, 'id': 'minecraft:diamond', 'count': 1}]"
     },
     {
       "case": "13_neg_chest_block_entity_id_barrel",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected chest BlockEntity id",
       "control_ok": true,
       "diagnostic": "FAIL: expected chest BlockEntity id minecraft:chest, got minecraft:barrel"
     },
     {
       "case": "14_neg_chunk_xpos_changed_to_1",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected chunk (xPos,zPos)=(0,0)",
       "control_ok": true,
       "diagnostic": "FAIL: expected chunk (xPos,zPos)=(0,0), got (1,0)"
     },
     {
       "case": "15_neg_golden_apple_wrong_count_6",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected exact player inventory",
       "control_ok": true,
       "diagnostic": "FAIL: expected exact player inventory [{'slot': 0, 'id': 'minecraft:golden_apple', 'count': 7}], got [{'slot': 0, 'id': 'minecraft:golden_apple', 'count': 6}]"
     },
     {
       "case": "16_neg_emerald_wrong_count_12",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected exact chest items",
       "control_ok": true,
       "diagnostic": "FAIL: expected exact chest items [{'slot': 0, 'id': 'minecraft:emerald', 'count': 13}], got [{'slot': 0, 'id': 'minecraft:emerald', 'count': 12}]"
     },
     {
       "case": "17_neg_diamond_block_missing",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected minecraft:diamond_block",
       "control_ok": true,
       "diagnostic": "FAIL: expected minecraft:diamond_block at marker, got minecraft:stone"
     },
     {
       "case": "18_neg_player_pos_offset",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected finite player Pos",
       "control_ok": true,
-      "diagnostic": "FAIL: expected player Pos near [10.5, 101.0, 10.5], got [12.5, 101.0, 10.5]"
+      "diagnostic": "FAIL: expected finite player Pos near [10.5, 101.0, 10.5], got [12.5, 101.0, 10.5]"
     },
     {
       "case": "19_neg_anvil_custom_compression_id_127",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "Non-standard or unsupported Anvil compression ID: 127",
       "control_ok": true,
       "diagnostic": "RuntimeError: Non-standard or unsupported Anvil compression ID: 127"
     },
     {
       "case": "20_neg_jar_sha256_mismatch",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "SHA-256 mismatch",
       "control_ok": true,
       "diagnostic": "  actual:   07c377a970756e800dc56f2e0ca3163bf56b6ec4428e9487b1754bb77ce55f76"
     },
     {
       "case": "21_neg_refuse_overwrite_nonempty_sandbox",
-      "expected": "FAIL_REJECTED",
-      "actual": "REJECTED(rc=1)",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "already exists and is non-empty",
       "control_ok": true,
       "diagnostic": "Please pass a fresh unique directory so prior evidence is preserved."
+    },
+    {
+      "case": "22_pos_bash_verify_session_logs_valid",
+      "expected_rc": 0,
+      "actual_rc": 0,
+      "expected_diagnostic_substr": "",
+      "control_ok": true,
+      "diagnostic": ""
+    },
+    {
+      "case": "23_neg_log_file_unreadable_rc2",
+      "expected_rc": 2,
+      "actual_rc": 2,
+      "expected_diagnostic_substr": "required file is not readable",
+      "control_ok": true,
+      "diagnostic": "FAIL: required file is not readable: /tmp/hotcoco-phase0a-controls-fyccv46u/unreadable.log"
+    },
+    {
+      "case": "24_neg_bash_live_item_registry_id_10140_prefix",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected regex pattern not found",
+      "control_ok": true,
+      "diagnostic": "FAIL: expected regex pattern not found in /tmp/hotcoco-phase0a-controls-fyccv46u/prefix_10140.client.log: hotbar0\\(slot36\\): count=7 item_registry_id=1014[[:space:]]*$"
+    },
+    {
+      "case": "25_neg_client_valid_then_malformed_container",
+      "expected_rc": 8,
+      "actual_rc": 8,
+      "expected_diagnostic_substr": "container(0) parsing failed",
+      "control_ok": true,
+      "diagnostic": "[client] ERROR: Expected hotbar0 count=7 item_id=1014, but container(0) parsing failed or no valid state was observed (parse_error=True)"
+    },
+    {
+      "case": "26_neg_player_pos_nan",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected finite player Pos",
+      "control_ok": true,
+      "diagnostic": "FAIL: expected finite player Pos near [10.5, 101.0, 10.5], got [nan, 101.0, 10.5]"
+    },
+    {
+      "case": "27_neg_player_pos_inf",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected finite player Pos",
+      "control_ok": true,
+      "diagnostic": "FAIL: expected finite player Pos near [10.5, 101.0, 10.5], got [inf, 101.0, 10.5]"
+    },
+    {
+      "case": "28_neg_log_contains_FATAL",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "found ERROR/FATAL entries",
+      "control_ok": true,
+      "diagnostic": "2:[12:00:01 FATAL]: Unrecoverable crash"
     }
   ]
 }

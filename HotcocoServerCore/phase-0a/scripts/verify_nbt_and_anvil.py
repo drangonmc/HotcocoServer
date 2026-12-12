@@ -18,6 +18,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import math
 import os
 import struct
 import sys
@@ -204,11 +205,14 @@ def main() -> int:
         )
     if (
         len(player_pos) != 3
-        or abs(player_pos[0] - 10.5) > 0.01
-        or abs(player_pos[1] - 101.0) > 0.01
-        or abs(player_pos[2] - 10.5) > 0.01
+        or any(not isinstance(v, (int, float)) or not math.isfinite(v) for v in player_pos)
+        or not (abs(player_pos[0] - 10.5) <= 0.01)
+        or not (abs(player_pos[1] - 101.0) <= 0.01)
+        or not (abs(player_pos[2] - 10.5) <= 0.01)
     ):
-        raise SystemExit(f"FAIL: expected player Pos near [10.5, 101.0, 10.5], got {player_pos}")
+        raise SystemExit(
+            f"FAIL: expected finite player Pos near [10.5, 101.0, 10.5], got {player_pos}"
+        )
     if player_dim != "minecraft:overworld":
         raise SystemExit(f"FAIL: expected player Dimension minecraft:overworld, got {player_dim}")
 

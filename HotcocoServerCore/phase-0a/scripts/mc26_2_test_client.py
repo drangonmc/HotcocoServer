@@ -215,6 +215,7 @@ def main() -> int:
         position_acked = False
         clean_stop = False
         observed_hotbar0: tuple[int, int | None] | None = None
+        container_parse_error = False
         deadline = time.monotonic() + args.max_hold_sec
 
         while time.monotonic() < deadline:
@@ -258,7 +259,11 @@ def main() -> int:
                     win_id, off = decode_varint_bytes(payload, 0)
                     state_id, off = decode_varint_bytes(payload, off)
                     slot_count, off = decode_varint_bytes(payload, off)
-                    if win_id == 0 and slot_count >= 37:
+                    if win_id == 0:
+                        if slot_count < 37 or len(payload) < off + 37:
+                            raise ValueError(
+                                f"Truncated or short container(0) payload (slots={slot_count}, remaining={len(payload) - off})"
+                            )
                         if payload[off : off + 36] != b"\x00" * 36:
                             observed_hotbar0 = None
                             print(
@@ -281,7 +286,9 @@ def main() -> int:
                                     flush=True,
                                 )
                 except Exception as exc:
-                    print(f"[client] Container(0x12) parse error: {exc}", file=sys.stderr, flush=True)
+                    observed_hotbar0 = None
+                    container_parse_error = True
+                    print(f"[client] ERROR: Container(0x12) parse error: {exc}", file=sys.stderr, flush=True)
             elif pid == 0x20:  # CLIENTBOUND_DISCONNECT
                 print(f"[client] Play disconnect: {payload!r}", file=sys.stderr, flush=True)
                 return 4
@@ -293,9 +300,9 @@ def main() -> int:
             print("[client] ERROR: Timed out before stop flag was signaled", file=sys.stderr, flush=True)
             return 7
         if args.expect_hotbar0_count >= 0:
-            if observed_hotbar0 is None:
+            if container_parse_error or observed_hotbar0 is None:
                 print(
-                    f"[client] ERROR: Expected hotbar0 count={args.expect_hotbar0_count} item_id={args.expect_hotbar0_item_id}, but no valid container(0) state was observed",
+                    f"[client] ERROR: Expected hotbar0 count={args.expect_hotbar0_count} item_id={args.expect_hotbar0_item_id}, but container(0) parsing failed or no valid state was observed (parse_error={container_parse_error})",
                     file=sys.stderr,
                     flush=True,
                 )

@@ -14,8 +14,16 @@ DEFAULT_GOLDEN_APPLE_REG_ID="1014"
 
 assert_file_nonempty() {
   local file="$1"
-  if [ ! -f "$file" ] || [ ! -s "$file" ]; then
-    echo "FAIL: required file is missing or empty: $file" >&2
+  if [ ! -f "$file" ]; then
+    echo "FAIL: required file is missing: $file" >&2
+    return 1
+  fi
+  if [ ! -r "$file" ]; then
+    echo "FAIL: required file is not readable: $file" >&2
+    return 2
+  fi
+  if [ ! -s "$file" ]; then
+    echo "FAIL: required file is empty: $file" >&2
     return 1
   fi
 }
@@ -23,8 +31,14 @@ assert_file_nonempty() {
 assert_grep_fixed() {
   local needle="$1"
   local file="$2"
-  assert_file_nonempty "$file"
-  if ! grep -Fq -- "$needle" "$file"; then
+  assert_file_nonempty "$file" || return $?
+  local rc=0
+  grep -Fq -- "$needle" "$file" || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    if [ "$rc" -gt 1 ]; then
+      echo "FAIL: grep tool/read error (rc=$rc) scanning $file" >&2
+      return "$rc"
+    fi
     echo "FAIL: expected literal string not found in $file: $needle" >&2
     return 1
   fi
@@ -33,8 +47,14 @@ assert_grep_fixed() {
 assert_grep_ere() {
   local pattern="$1"
   local file="$2"
-  assert_file_nonempty "$file"
-  if ! grep -Eq -- "$pattern" "$file"; then
+  assert_file_nonempty "$file" || return $?
+  local rc=0
+  grep -Eq -- "$pattern" "$file" || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    if [ "$rc" -gt 1 ]; then
+      echo "FAIL: grep tool/read error (rc=$rc) scanning $file" >&2
+      return "$rc"
+    fi
     echo "FAIL: expected regex pattern not found in $file: $pattern" >&2
     return 1
   fi
@@ -42,10 +62,19 @@ assert_grep_ere() {
 
 assert_no_error_logs() {
   local file="$1"
-  assert_file_nonempty "$file"
-  local err_count fatal_count
-  err_count="$(grep -c 'ERROR]:' "$file" || true)"
-  fatal_count="$(grep -c 'FATAL]:' "$file" || true)"
+  assert_file_nonempty "$file" || return $?
+  local err_count=0 fatal_count=0 rc=0
+  err_count="$(grep -c 'ERROR]:' "$file")" || rc=$?
+  if [ "$rc" -gt 1 ]; then
+    echo "FAIL: grep tool/read error (rc=$rc) scanning ERROR entries in $file" >&2
+    return "$rc"
+  fi
+  rc=0
+  fatal_count="$(grep -c 'FATAL]:' "$file")" || rc=$?
+  if [ "$rc" -gt 1 ]; then
+    echo "FAIL: grep tool/read error (rc=$rc) scanning FATAL entries in $file" >&2
+    return "$rc"
+  fi
   if [ "$err_count" -ne 0 ] || [ "$fatal_count" -ne 0 ]; then
     echo "FAIL: found ERROR/FATAL entries in $file (ERROR=$err_count, FATAL=$fatal_count)" >&2
     grep -nE '(ERROR|FATAL)\]:' "$file" >&2 || true
@@ -57,7 +86,7 @@ verify_file_sha256() {
   local path="$1"
   local expected="$2"
   local label="$3"
-  assert_file_nonempty "$path"
+  assert_file_nonempty "$path" || return $?
   local actual
   actual="$(sha256sum "$path" | awk '{print $1}')"
   if [ "$actual" != "$expected" ]; then
@@ -75,16 +104,25 @@ assert_verify_session_logs() {
   local test_user="$3"
   local expected_item_reg_id="${4:-$DEFAULT_GOLDEN_APPLE_REG_ID}"
 
-  assert_no_error_logs "$console_log"
-  assert_file_nonempty "$client_log"
-  assert_grep_fixed "Loading Folia 26.2-DEV-HEAD@acf6733" "$console_log"
-  assert_grep_fixed "Initialized 0 plugins" "$console_log"
-  assert_grep_ere "logged in with entity id [0-9]+ at \(\[minecraft:overworld\]10\.5, 101\.0, 10\.5\)" "$console_log"
-  assert_grep_fixed "hotbar0(slot36): count=7 item_registry_id=${expected_item_reg_id}" "$client_log"
+  if [[ ! "$expected_item_reg_id" =~ ^[0-9]+$ ]]; then
+    echo "FAIL: expected_item_reg_id must be numeric, got: $expected_item_reg_id" >&2
+    return 1
+  fi
+
+  assert_no_error_logs "$console_log" || return $?
+  assert_file_nonempty "$client_log" || return $?
+  assert_grep_fixed "Loading Folia 26.2-DEV-HEAD@acf6733" "$console_log" || return $?
+  assert_grep_fixed "Initialized 0 plugins" "$console_log" || return $?
+  assert_grep_ere "logged in with entity id [0-9]+ at \(\[minecraft:overworld\]10\.5, 101\.0, 10\.5\)" "$console_log" || return $?
+  assert_grep_ere "hotbar0\(slot36\): count=7 item_registry_id=${expected_item_reg_id}[[:space:]]*$" "$client_log" || return $?
   # Note: Folia's ClearInventoryCommands schedules asynchronously per player and reports scheduled player count (1)
-  assert_grep_fixed "Found 1 matching item(s) on player ${test_user}" "$console_log"
-  local keep_count
-  keep_count="$(grep -Fc "Could not set the block" "$console_log" || true)"
+  assert_grep_fixed "Found 1 matching item(s) on player ${test_user}" "$console_log" || return $?
+  local keep_count=0 rc=0
+  keep_count="$(grep -Fc "Could not set the block" "$console_log")" || rc=$?
+  if [ "$rc" -gt 1 ]; then
+    echo "FAIL: grep tool/read error (rc=$rc) counting 'Could not set the block' in $console_log" >&2
+    return "$rc"
+  fi
   if [ "$keep_count" -lt 2 ]; then
     echo "FAIL: expected >=2 'Could not set the block' lines in $console_log, got $keep_count" >&2
     return 1

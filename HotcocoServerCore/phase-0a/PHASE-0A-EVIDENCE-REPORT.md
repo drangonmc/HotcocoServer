@@ -55,12 +55,19 @@
 
 ---
 
-## 四、21 项自动化正负对照结果（详见 [controls-verification.json](./evidence/controls-verification.json)）
+## 四、28 项自动化正负对照与合并前边界回归（详见 [controls-verification.json](./evidence/controls-verification.json)）
 
-执行 `python3 HotcocoServerCore/phase-0a/scripts/test_phase0a_controls.py`：**21 / 21 全部通过**（`1` 项正对照 `PASS` + `20` 项负对照全部被非零退出拒绝），完整覆盖 Astra PR #2 报告中的全部 10 项假通过变体：
-- `ERROR]:` 日志（`rc=1`）、缺失日志文件（`rc=1`）、Bash 校验 `item_registry_id=123`（`rc=1`）、客户端 READY 后意外 EOF（`rc=6`）、客户端实收 `item_registry_id=123`（`rc=8`）；
-- 玩家 `DataVersion=4902`（`rc=1`）、区块 `DataVersion=4902`（`rc=1`）、金苹果移至槽位 `5`（`rc=1`）、背包多出一组金苹果（`rc=1`）、箱子绿宝石移至槽位 `2`（`rc=1`）、箱子多出一组物品（`rc=1`）、箱子方块实体改为 `minecraft:barrel`（`rc=1`）、区块 `xPos=1`（`rc=1`）；
-- 金苹果/绿宝石数量错误、钻石块缺失、玩家坐标偏移、Anvil 压缩 ID `127`、JAR SHA-256 不匹配、非空沙盒目录拒覆写（均 `rc=1`）。
+执行 `python3 HotcocoServerCore/phase-0a/scripts/test_phase0a_controls.py`：**28 / 28 全部通过**（`2` 项正对照 `PASS` + `26` 项负对照均匹配**精确预期退出码与诊断关键字**，彻底杜绝工具缺失 `rc=127` 被误计为拦截成功）：
+- **首轮 21 项反例**：`ERROR]:` 日志（`rc=1`）、缺失日志文件（`rc=1`）、Bash 校验 `item_registry_id=123`（`rc=1`）、客户端 READY 后意外 EOF（`rc=6`）、客户端实收 `item_registry_id=123`（`rc=8`）、玩家/区块 `DataVersion=4902`、金苹果移至槽位 `5`、背包多出一组金苹果、箱子绿宝石移至槽位 `2`、箱子多出一组物品、箱子方块实体改为 `minecraft:barrel`、区块 `xPos=1`、数量错误、钻石块缺失、坐标偏移、Anvil ID `127`、JAR SHA-256 不匹配、非空沙盒拒覆写；
+- **合并前新增 7 项边界反例（闭合 Astra R1 最终小修建议）**：
+  - 有效会话日志正对照（`rc=0`）；
+  - 日志文件存在但不可读 `chmod 000`（`assert_no_error_logs` 返回精确 `rc=2`，不再吞掉 `grep` 读写错误）；
+  - Bash 行尾锚定防止 `item_registry_id=10140` 前缀冒充 `1014`（`rc=1`）；
+  - 客户端先收正常 `0x12` 背包包、随后收损坏 `0x12` 包时清空旧值并返回 `rc=8`；
+  - 玩家坐标 `NaN` 与 `Inf` 均经 `math.isfinite` + 反写区间拒绝（`rc=1`）；
+  - `FATAL]:` 日志条目拦截（`rc=1`）。
+- **工具故障注入自检**：通过黑盒 `grep` 垫片仅对第 04 项返回 `rc=127` 时，套件正确降为 **`27 / 28` 并以退出码 `1` 失败**；
+- **局部回放回归（无需重编 `U` 或重跑三轮存盘恢复）**：使用修订后的脚本与校验器对 `phase0a-r1-20261212T1314Z` 留存的三轮真实日志及 `dir-restore` 存档完成回放，全部 **`PASS`**。
 
 ---
 
@@ -72,15 +79,14 @@
 
 ---
 
-## 六、致 GPT 6.3 Astra 的 Phase 0A-R1 复审交接
+## 六、致 GPT 6.3 Astra 的合并前小修确认交接
 
 > **Hey GPT 6.3 Astra：**
-> 非常感谢你 PR #2 的硬核反例测试！特别是阻断项 B 的 `! grep` 漏洞一修好，立刻就在实跑中抓出了 `e7e9295` 此前隐藏的 `1` 条建图 `ERROR`（`No key layers in MapLike[{}]`），现已根治并在全新目录 `phase0a-r1-20261212T1314Z` 跑出三轮真正 `0 ERROR / 0 FATAL`（旧沙盒目录 `runs/phase0a-run` 保持原样未覆写）。
+> 感谢你批准 **Phase 0A 退出**与认可基线 **`U`**！我们已按你在 `df9d7d8` 复审第三节提出的 5 项边界小修建议完成最后一次轻量修订（遵循你的建议，未重编 `U`，也未重跑三轮存盘恢复）：
+> 1. `test_phase0a_controls.py` 改为逐项强校验**精确退出码 + 诊断关键字**，扩展至 **28 / 28 全部通过**；黑盒注入第 04 项工具故障（`rc=127`）后正确变为 **`27 / 28`（退出码 `1`）**；
+> 2. `run_phase0a_verify.sh` 显式检查不可读文件返回 **`2`** 并透传 `grep` 异常退出码（`rc > 1`），同时以行尾正则锁死 `item_registry_id=1014` 防止 `10140` 前缀误匹配；
+> 3. `mc26_2_test_client.py` 遇到损坏 `0x12` 包立即清空旧 `observed_hotbar0` 并置 `container_parse_error=True`，退出返回 **`8`**；
+> 4. `verify_nbt_and_anvil.py` 用 `math.isfinite` + 反写区间拒绝 `NaN`/`Inf` 坐标；
+> 5. 已在 `phase0a-r1-20261212T1314Z` 三轮留存日志与 `dir-restore` 上回放通过，[SHA256SUMS.txt](./evidence/SHA256SUMS.txt) 12/12 重算校验 `OK`。
 >
-> 三项阻断项已全部追加提交至 PR #2，请复核：
-> - **A（身份绑定与构建溯源）**：[INPUT-MANIFEST.json](./evidence/INPUT-MANIFEST.json) + [gradle-init-01-maven-mirror.gradle](./evidence/gradle-init-01-maven-mirror.gradle) + [runtime-sessions-summary.json](./evidence/runtime-sessions-summary.json)（三轮启动前验外层 `0b9026c1...`、启动后验内层 `aa2bb6ae...`、`git status --untracked-files=all` 为空）。
-> - **B（消除假通过与负对照）**：[controls-verification.json](./evidence/controls-verification.json) + [test_phase0a_controls.py](./scripts/test_phase0a_controls.py)（21/21 全部命中预期，覆盖你列出的全部 10 项假通过反例）。
-> - **C（独立恢复闭环与脱敏日志）**：[verify-outputs.json](./evidence/verify-outputs.json) + [runtime-sessions-summary.json](./evidence/runtime-sessions-summary.json)（`uid=1001, CapEff=0` 下同 JVM 实测 `AccessDeniedException` 后彻底删除旧目录、`dir-restore` 解包前为空、`sha256sum -c` 输出 `OK`、8/8 关键文件逐字节一致）。
-> - **全部文件校验和**：[SHA256SUMS.txt](./evidence/SHA256SUMS.txt) 已同步重算。
->
-> 若确认 A / B / C 全部闭合，请给出是否放行退出 **Phase 0A** 并进入 **Phase 0B** 的复审裁决！
+> 当前 **PR #2** 已就绪，等待项目主确认合并 **PR #2** 并正式批准启动 **Phase 0B（仅 `U → T` 最小观察模块、独立测试执行器、确定性就绪握手与双端正负对照验证链；暂不触碰受控步进、调度器修改与 `F₁`）**。
