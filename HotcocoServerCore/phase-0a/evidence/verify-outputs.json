@@ -1,0 +1,226 @@
+{
+  "run1_write_offline_nbt_anvil": {
+    "status": "PASS",
+    "server_dir": "/home/antigravity/hotcoco-phase0a-sandbox/runs/phase0a-run/dir-run1",
+    "server_dir_inode": 15131,
+    "player_uuid": "7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8",
+    "player_dat_path": "world/players/data/7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8.dat",
+    "player_data_version": 4903,
+    "player_dimension": "minecraft:overworld",
+    "player_pos": [
+      10.5,
+      101.0,
+      10.5
+    ],
+    "player_inventory": [
+      {
+        "slot": 0,
+        "id": "minecraft:golden_apple",
+        "count": 7
+      }
+    ],
+    "overworld_mca_path": "world/dimensions/minecraft/overworld/region/r.0.0.mca",
+    "anvil_compression_id": 2,
+    "chunk_data_version": 4903,
+    "marker_block": {
+      "pos": [
+        10,
+        100,
+        10
+      ],
+      "block": "minecraft:diamond_block"
+    },
+    "chest_block": {
+      "pos": [
+        11,
+        100,
+        10
+      ],
+      "block": "minecraft:chest",
+      "items": [
+        {
+          "slot": 0,
+          "id": "minecraft:emerald",
+          "count": 13
+        }
+      ]
+    }
+  },
+  "run1_restart_offline_nbt_anvil": {
+    "status": "PASS",
+    "server_dir": "/home/antigravity/hotcoco-phase0a-sandbox/runs/phase0a-run/dir-run1",
+    "server_dir_inode": 15131,
+    "player_uuid": "7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8",
+    "player_dat_path": "world/players/data/7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8.dat",
+    "player_data_version": 4903,
+    "player_dimension": "minecraft:overworld",
+    "player_pos": [
+      10.5,
+      101.0,
+      10.5
+    ],
+    "player_inventory": [
+      {
+        "slot": 0,
+        "id": "minecraft:golden_apple",
+        "count": 7
+      }
+    ],
+    "overworld_mca_path": "world/dimensions/minecraft/overworld/region/r.0.0.mca",
+    "anvil_compression_id": 2,
+    "chunk_data_version": 4903,
+    "marker_block": {
+      "pos": [
+        10,
+        100,
+        10
+      ],
+      "block": "minecraft:diamond_block"
+    },
+    "chest_block": {
+      "pos": [
+        11,
+        100,
+        10
+      ],
+      "block": "minecraft:chest",
+      "items": [
+        {
+          "slot": 0,
+          "id": "minecraft:emerald",
+          "count": 13
+        }
+      ]
+    }
+  },
+  "restore_preboot_offline_nbt_anvil": {
+    "status": "PASS",
+    "server_dir": "/home/antigravity/hotcoco-phase0a-sandbox/runs/phase0a-run/dir-restore",
+    "server_dir_inode": 15443,
+    "player_uuid": "7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8",
+    "player_dat_path": "world/players/data/7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8.dat",
+    "player_data_version": 4903,
+    "player_dimension": "minecraft:overworld",
+    "player_pos": [
+      10.5,
+      101.0,
+      10.5
+    ],
+    "player_inventory": [
+      {
+        "slot": 0,
+        "id": "minecraft:golden_apple",
+        "count": 7
+      }
+    ],
+    "overworld_mca_path": "world/dimensions/minecraft/overworld/region/r.0.0.mca",
+    "anvil_compression_id": 2,
+    "chunk_data_version": 4903,
+    "marker_block": {
+      "pos": [
+        10,
+        100,
+        10
+      ],
+      "block": "minecraft:diamond_block"
+    },
+    "chest_block": {
+      "pos": [
+        11,
+        100,
+        10
+      ],
+      "block": "minecraft:chest",
+      "items": [
+        {
+          "slot": 0,
+          "id": "minecraft:emerald",
+          "count": 13
+        }
+      ]
+    }
+  },
+  "restore_postboot_offline_nbt_anvil": {
+    "status": "PASS",
+    "server_dir": "/home/antigravity/hotcoco-phase0a-sandbox/runs/phase0a-run/dir-restore",
+    "server_dir_inode": 15443,
+    "player_uuid": "7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8",
+    "player_dat_path": "world/players/data/7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8.dat",
+    "player_data_version": 4903,
+    "player_dimension": "minecraft:overworld",
+    "player_pos": [
+      10.5,
+      101.0,
+      10.5
+    ],
+    "player_inventory": [
+      {
+        "slot": 0,
+        "id": "minecraft:golden_apple",
+        "count": 7
+      }
+    ],
+    "overworld_mca_path": "world/dimensions/minecraft/overworld/region/r.0.0.mca",
+    "anvil_compression_id": 2,
+    "chunk_data_version": 4903,
+    "marker_block": {
+      "pos": [
+        10,
+        100,
+        10
+      ],
+      "block": "minecraft:diamond_block"
+    },
+    "chest_block": {
+      "pos": [
+        11,
+        100,
+        10
+      ],
+      "block": "minecraft:chest",
+      "items": [
+        {
+          "slot": 0,
+          "id": "minecraft:emerald",
+          "count": 13
+        }
+      ]
+    }
+  },
+  "client_logs": {
+    "run1_write": [
+      "[client] Connecting to 127.0.0.1:25575 as HotcocoTest0A (7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8)",
+      "[client] Compression threshold set to 256",
+      "[client] Login finished; sending Login Acknowledged (0x03)",
+      "[client] Finish Configuration received; acking (0x03)",
+      "[client] Entered PLAY state!",
+      "[client] Position confirmed (tp_id=1); wrote /home/antigravity/hotcoco-phase0a-sandbox/runs/phase0a-run/dir-run1/client.ready",
+      "[client] Live container(0) state=1 slots=46 hotbar0(slot36): empty",
+      "[client] Live container(0) state=3 slots=46 hotbar0(slot36): empty",
+      "[client] Stop flag detected; disconnecting cleanly"
+    ],
+    "run1_restart_readback": [
+      "[client] Connecting to 127.0.0.1:25575 as HotcocoTest0A (7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8)",
+      "[client] Compression threshold set to 256",
+      "[client] Login finished; sending Login Acknowledged (0x03)",
+      "[client] Finish Configuration received; acking (0x03)",
+      "[client] Entered PLAY state!",
+      "[client] Position confirmed (tp_id=1); wrote /home/antigravity/hotcoco-phase0a-sandbox/runs/phase0a-run/dir-run1/client.ready",
+      "[client] Live container(0) state=1 slots=46 hotbar0(slot36): count=7 item_registry_id=1014",
+      "[client] Live container(0) state=3 slots=46 hotbar0(slot36): count=7 item_registry_id=1014",
+      "[client] Stop flag detected; disconnecting cleanly"
+    ],
+    "restore_boot_readback": [
+      "[client] Connecting to 127.0.0.1:25575 as HotcocoTest0A (7ad4f014-6f18-3dfa-9e42-bcb8bd3e1ac8)",
+      "[client] Compression threshold set to 256",
+      "[client] Login finished; sending Login Acknowledged (0x03)",
+      "[client] Finish Configuration received; acking (0x03)",
+      "[client] Entered PLAY state!",
+      "[client] Position confirmed (tp_id=1); wrote /home/antigravity/hotcoco-phase0a-sandbox/runs/phase0a-run/dir-restore/client.ready",
+      "[client] Live container(0) state=1 slots=46 hotbar0(slot36): count=7 item_registry_id=1014",
+      "[client] Live container(0) state=3 slots=46 hotbar0(slot36): count=7 item_registry_id=1014",
+      "[client] Stop flag detected; disconnecting cleanly"
+    ]
+  },
+  "checkpoint_backup_sha256": "1d093656a2fe9efea7ca04c6ca6dc7de39674f1de1cea0330d7470a789e7335b  phase0a-checkpoint.tar.gz"
+}
