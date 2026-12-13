@@ -1,0 +1,88 @@
+{
+  "phase": "Phase 0C-R1",
+  "generated_utc": "2026-12-13T08:03:00Z",
+  "run_id": "phase0c-r1-20261213T0755Z",
+  "preserved_l6_microbench_run_id": "phase0c-official-20261213T0712Z",
+  "local_baseline_run_id": "phase0c-20261213T0704Z",
+  "prior_sandboxes_preserved_untouched": [
+    "hotcoco-phase0a-sandbox",
+    "hotcoco-phase0b-sandbox/runs/phase0b-run-20261212T1544Z",
+    "hotcoco-phase0b-sandbox/runs/phase0b-r1-20261212T1639Z",
+    "hotcoco-phase0b-sandbox/runs/phase0b-r2-20261213T0432Z",
+    "hotcoco-phase0c-sandbox/runs/phase0c-20261213T0704Z",
+    "hotcoco-phase0c-sandbox/runs/phase0c-official-20261213T0712Z"
+  ],
+  "host_environment": {
+    "os": "Linux devbox 6.18.65 x86_64 (Ubuntu 24.04)",
+    "vcpus": 2,
+    "memory": "7.8 GiB RAM + 8.0 GiB Swap",
+    "jdk_version": "25.0.5.1+2-1-24.04.1-Ubuntu",
+    "jfr_cli_version": "25.0.5.1",
+    "folia_default_tick_threads_on_host": 1
+  },
+  "immutable_upstream_anchors": {
+    "upstream_folia_commit": "acf6733ddebcb4b1cd07360d11370c530b8125a2",
+    "upstream_folia_clean": true,
+    "upstream_folia_build7_external_ref": "14b7fee5c866fca9a40ede4a58998fb928140f65",
+    "upstream_paper_commit": "5d4f9bd0e4f6b1ef70d07feb411580cef7d1a746",
+    "upstream_paper_clean": true,
+    "baseline_U_outer_paperclip_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+    "baseline_U_inner_folia_26_2_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d"
+  },
+  "reused_phase0b_test_plugins_for_T_baseline": {
+    "hotcoco-phase0b-observer.jar": "7f1f79f596e2b5ec4df76684e03c3a3db5fd06b58479db0c2abc363abb742151",
+    "hotcoco-phase0b-executor.jar": "8984f424ab62e3ff7c432a70df12836037f72a7cb23ba71996e5c640be722dfb"
+  },
+  "frozen_github_metadata_snapshot": {
+    "file": "HotcocoServerCore/phase-0c/evidence/folia-upstream-metadata-snapshot.json",
+    "captured_utc": "2026-12-13T06:52:41Z",
+    "sha256": "58f01edcb485ccccfa356339a0ca957d2ca498cfdf385edb6093b1e977db3dab",
+    "issue_count": 22,
+    "commit_count": 4
+  },
+  "phase0c_built_verification_artifacts_outside_git": {
+    "hotcoco-l5-concurrency.jar": {
+      "sha256": "1c5a5ff24824ccc3ac3b7341ec1377604328754c0b461294be42602e0e5fda4b",
+      "class_count": 10,
+      "zero_nms_bukkit_bytecode": true,
+      "rebuilt_in_r1": true
+    },
+    "hotcoco-l6-bench.jar": {
+      "sha256": "b35830e140a6dbc35203044ed71442a8041cf343d3a59bc95cc35f1eb0c94095",
+      "class_count": 35,
+      "zero_nms_bukkit_bytecode": true,
+      "rebuilt_in_r1": false,
+      "preservation_note": "Unmodified from Phase 0C PR #4 195b151; JMH 1.37 5-group, AllocationProbe25, and pre-0D offsetTicks artifacts preserved verbatim."
+    }
+  },
+  "external_jmh_toolchain_outside_git": {
+    "source_mirror": "https://maven-central.storage-download.googleapis.com/maven2/",
+    "jmh_version": "1.37",
+    "artifact_sha256": {
+      "jmh-core-1.37.jar": "dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3",
+      "jmh-generator-annprocess-1.37.jar": "6a5604b5b804e0daca1145df1077609321687734a8b49387e49f10557c186c77",
+      "jopt-simple-5.0.4.jar": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+      "commons-math3-3.6.1.jar": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308"
+    }
+  },
+  "phase_0c_scope_and_non_claims": {
+    "active_in_phase_0c_r1": [
+      "L5 9-scenario paired concurrency suite hardened in R1: atomic L5_02 TOCTOU serialization + orthogonal transient/wrong-owner/R1->R2->R1 ABA checks, L5_07 per-region net balances (+10/-10) & per-token terminal states, L5_08 real ShutdownAdmissionController + fenced disk store (9/9 PASS + 9/9 --sabotage + 3/3 Astra source mutations caught)",
+      "L6 OpenJDK JMH 1.37 5-group hot-path benchmark (-prof gc, 3 forks x 5 iters, exact 64-bit checksum equality, G5 boxing negative control, C2 -XX:+PrintInlining proof) — preserved unchanged from verified PR #4",
+      "L6 local OpenJDK 25.0.5.1 Compact Object Headers AllocationProbe25 (BlockPos 24B->24B, Vec3 40B->32B) — preserved unchanged from verified PR #4",
+      "Pre-0D OffsetTicksUnpatchedBaselineProbe on unmodified Baseline U confirming exit code 2 (12 priority changes, 2 budget=1 inversions) — preserved unchanged from verified PR #4",
+      "L6 alternating 8-session local U vs T short-window observation baseline re-parsed from the 8 preserved .jfr/.log sessions with jdk.ThreadPark coverage (StampedLock #291 tracking), per-poll 15s overlapping /tps trend disclosure, and OpenJDK 25u JFR ObjectAllocationSample sampled-weight caveat (0 live servers re-run)",
+      "Programmatic 23-item 26.3 backport & open-issues applicability audit ledger against clean acf6733 & 5d4f9bd0 bound to repo-frozen folia-upstream-metadata-snapshot.json with corrected #531 (drainOnePacket L5949/L5965) and #441 (CraftEntity.teleportAsync Vec3.ZERO L2295) anchors",
+      "Fail-closed verify_phase0c_artifacts.py (closing all 21 Astra contradiction classes) + 73-case strict cross-platform test_phase0c_controls.py requiring exact rc==1 + JSON stderr + diagnostic substring (verified with both grep=127 and verifier=127 black-box fault injections)"
+    ],
+    "explicitly_deferred_and_not_claimed": [
+      "No new server release artifact generated (U and T host cores unchanged)",
+      "Phase 0D Candidate F1 (LevelChunkTicks.offsetTicks() priority fix) NOT applied in Phase 0C-R1",
+      "Zero 26.3 backports (#497, #536, #495, #540) or open-issue patches applied in Phase 0C-R1",
+      "Bounded L5 model suite does NOT mathematically prove zero-deadlock for arbitrary third-party JVM plugins",
+      "2-vCPU / 1-tick-thread short-window local U vs T observation does NOT establish true steady-state overhead, actual allocation growth, or substitute for 100/200/300-player multi-region capacity / 44-thread PoiManager contention",
+      "Single-object COH allocation probe does NOT extrapolate to whole-server heap/GC/TPS percentages",
+      "Server remains NOT cleared for public production release (5 public_release_blocker items retained)"
+    ]
+  }
+}

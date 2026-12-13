@@ -1,0 +1,2417 @@
+{
+  "schema_version": "hotcoco.phase0c.l6_local_baseline.v1",
+  "run_id": "phase0c-20261213T0704Z",
+  "host_environment": {
+    "vcpu_count": 2,
+    "ram_gib": 7.8,
+    "jdk_version": "openjdk version \"25.0.5.1\" 2026-11-17",
+    "jvm_flags": "-Xms1024m -Xmx1024m -XX:+UseG1GC",
+    "folia_default_tick_threads_on_host": 1
+  },
+  "capacity_disclaimer": "Measured on a 2-vCPU / 7.8 GiB single-sandbox Linux VM where Folia's default TickRegions.getTickThreads() selects 1 tick thread. Reports short-window U vs T observation deltas (with both test plugins loaded and hotcoco.phase0b.config unset) and single-sandbox hotspots ONLY; MUST NOT be used as a substitute for 100/200/300-player multi-region capacity or 44-thread PoiManager/StampedLock contention claims.",
+  "measurement_methodology_notes": {
+    "short_window_tps_overlap": "Folia /tps computes a 15-second rolling window (0001-Region-Threading-Base.patch L6394-6403) polled every 6 seconds (t=6s, 12s, 18s after 6s settle), causing overlapping windows and downward post-setup decay; T sessions load both test plugins with hotcoco.phase0b.config unset.",
+    "jfr_allocation_sample_weight_caveat": "OpenJDK 25u jdk.ObjectAllocationSample weight uses per-thread cumulative allocation delta (jfrObjectAllocationSample.cpp), so pre-recording allocations can enter the first sample weight. Recorded deltas reflect JFR sampled allocation weight only, NOT exact steady-state allocation growth.",
+    "monitor_vs_stampedlock_park_caveat": "jdk.JavaMonitorEnter only captures synchronized monitors (e.g. PoiManager #530), whereas StampedLock (ThreadedRegionizer #291) parks via Unsafe.park (jdk.ThreadPark). Both events are parsed, and 0 JavaMonitorEnter events NEVER proves StampedLock contention is zero; furthermore, a 1-tick-thread 2-vCPU host cannot reproduce multi-thread contention."
+  },
+  "alternating_execution_order": [
+    "U_idle_1",
+    "T_idle_1",
+    "T_idle_2",
+    "U_idle_2",
+    "U_load_1",
+    "T_load_1",
+    "T_load_2",
+    "U_load_2"
+  ],
+  "session_count": 8,
+  "u_outer_sha256_unique": [
+    "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7"
+  ],
+  "u_inner_sha256_unique": [
+    "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d"
+  ],
+  "comparisons": {
+    "idle": {
+      "u_summary": {
+        "session_ids": [
+          "U_idle_1",
+          "U_idle_2"
+        ],
+        "session_count": 2,
+        "boot_seconds_mean": 22.263,
+        "steady_state_mspt_mean": null,
+        "steady_state_mspt_max": null,
+        "steady_state_lowest_tps_mean": 20.0,
+        "steady_state_util_pct_mean": 0.617,
+        "max_regions_observed": 0,
+        "rss_mib_peak_mean": 1350.605,
+        "threads_peak_max": 48,
+        "jfr_exec_samples_mean": 17.0,
+        "jfr_region_samples_mean": 10.0,
+        "jfr_hotcoco_frame_samples_total": 0,
+        "jfr_alloc_sampled_mib_mean": 74.927,
+        "jfr_monitor_enter_events_total": 0,
+        "jfr_thread_park_events_total": 1502,
+        "jfr_gc_sum_of_pauses_ms_mean": 0.0,
+        "jfr_gc_longest_pause_ms_max": 0.0,
+        "error_lines_total": 0,
+        "fatal_lines_total": 0,
+        "unloaded_position_warnings_total": 0
+      },
+      "t_summary": {
+        "session_ids": [
+          "T_idle_1",
+          "T_idle_2"
+        ],
+        "session_count": 2,
+        "boot_seconds_mean": 23.835,
+        "steady_state_mspt_mean": null,
+        "steady_state_mspt_max": null,
+        "steady_state_lowest_tps_mean": 20.0,
+        "steady_state_util_pct_mean": 0.683,
+        "max_regions_observed": 0,
+        "rss_mib_peak_mean": 1351.55,
+        "threads_peak_max": 48,
+        "jfr_exec_samples_mean": 15.5,
+        "jfr_region_samples_mean": 13.0,
+        "jfr_hotcoco_frame_samples_total": 0,
+        "jfr_alloc_sampled_mib_mean": 74.407,
+        "jfr_monitor_enter_events_total": 0,
+        "jfr_thread_park_events_total": 1509,
+        "jfr_gc_sum_of_pauses_ms_mean": 0.0,
+        "jfr_gc_longest_pause_ms_max": 0.0,
+        "error_lines_total": 0,
+        "fatal_lines_total": 0,
+        "unloaded_position_warnings_total": 0
+      },
+      "t_minus_u_boot_seconds": 1.572,
+      "t_minus_u_util_pct_mean": 0.066,
+      "t_minus_u_mspt_mean": null,
+      "t_minus_u_lowest_tps_mean": 0.0,
+      "t_minus_u_rss_peak_mib": 0.945,
+      "t_minus_u_alloc_sampled_weight_mib": -0.52,
+      "t_minus_u_gc_pause_ms": 0.0,
+      "t_hotcoco_verify_frame_samples_total": 0,
+      "u_hotcoco_verify_frame_samples_total": 0
+    },
+    "load": {
+      "u_summary": {
+        "session_ids": [
+          "U_load_1",
+          "U_load_2"
+        ],
+        "session_count": 2,
+        "boot_seconds_mean": 22.716,
+        "steady_state_mspt_mean": 5.185,
+        "steady_state_mspt_max": 8.8,
+        "steady_state_lowest_tps_mean": 19.396,
+        "steady_state_util_pct_mean": 12.2,
+        "max_regions_observed": 1,
+        "rss_mib_peak_mean": 1378.245,
+        "threads_peak_max": 48,
+        "jfr_exec_samples_mean": 146.5,
+        "jfr_region_samples_mean": 143.0,
+        "jfr_hotcoco_frame_samples_total": 0,
+        "jfr_alloc_sampled_mib_mean": 502.705,
+        "jfr_monitor_enter_events_total": 0,
+        "jfr_thread_park_events_total": 1497,
+        "jfr_gc_sum_of_pauses_ms_mean": 0.0,
+        "jfr_gc_longest_pause_ms_max": 0.0,
+        "error_lines_total": 0,
+        "fatal_lines_total": 0,
+        "unloaded_position_warnings_total": 0
+      },
+      "t_summary": {
+        "session_ids": [
+          "T_load_1",
+          "T_load_2"
+        ],
+        "session_count": 2,
+        "boot_seconds_mean": 23.12,
+        "steady_state_mspt_mean": 5.438,
+        "steady_state_mspt_max": 8.84,
+        "steady_state_lowest_tps_mean": 19.411,
+        "steady_state_util_pct_mean": 12.633,
+        "max_regions_observed": 1,
+        "rss_mib_peak_mean": 1344.825,
+        "threads_peak_max": 48,
+        "jfr_exec_samples_mean": 158.5,
+        "jfr_region_samples_mean": 155.5,
+        "jfr_hotcoco_frame_samples_total": 2,
+        "jfr_alloc_sampled_mib_mean": 507.957,
+        "jfr_monitor_enter_events_total": 2,
+        "jfr_thread_park_events_total": 2254,
+        "jfr_gc_sum_of_pauses_ms_mean": 0.0,
+        "jfr_gc_longest_pause_ms_max": 0.0,
+        "error_lines_total": 0,
+        "fatal_lines_total": 0,
+        "unloaded_position_warnings_total": 0
+      },
+      "t_minus_u_boot_seconds": 0.404,
+      "t_minus_u_util_pct_mean": 0.433,
+      "t_minus_u_mspt_mean": 0.253,
+      "t_minus_u_lowest_tps_mean": 0.015,
+      "t_minus_u_rss_peak_mib": -33.42,
+      "t_minus_u_alloc_sampled_weight_mib": 5.252,
+      "t_minus_u_gc_pause_ms": 0.0,
+      "t_hotcoco_verify_frame_samples_total": 2,
+      "u_hotcoco_verify_frame_samples_total": 0,
+      "short_window_per_poll_mspt_trend": {
+        "poll_offsets_seconds": [
+          6,
+          12,
+          18
+        ],
+        "u_per_poll_mean_ms": [
+          8.485,
+          4.355,
+          2.715
+        ],
+        "t_per_poll_mean_ms": [
+          8.84,
+          4.55,
+          2.925
+        ],
+        "t_minus_u_per_poll_ms": [
+          0.355,
+          0.195,
+          0.21
+        ],
+        "overlapping_15s_tps_window_note": "Folia /tps reports a 15-second rolling window polled at 6s/12s/18s after a 6s settle; the downward MSPT curve reflects post-setup decay across overlapping windows with both test plugins loaded (hotcoco.phase0b.config unset). Treat as short-window observation delta rather than converged steady-state or active fixture overhead."
+      }
+    }
+  },
+  "tracked_upstream_monitor_hotspots_total": {
+    "PoiManager_villageDistanceTracker_530": {
+      "events": 0,
+      "total_ms": 0.0
+    },
+    "ThreadedRegionizer_291": {
+      "events": 0,
+      "total_ms": 0.0
+    },
+    "RegionFileStorage": {
+      "events": 0,
+      "total_ms": 0.0
+    }
+  },
+  "tracked_upstream_park_hotspots_total": {
+    "ThreadedRegionizer_StampedLock_291": {
+      "events": 0,
+      "total_ms": 0.0
+    }
+  },
+  "sessions": [
+    {
+      "session_id": "U_idle_1",
+      "variant": "U",
+      "workload": "idle",
+      "order_index": 1,
+      "u_outer_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+      "u_inner_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+      "observer_jar_sha256": null,
+      "executor_jar_sha256": null,
+      "console": {
+        "boot_seconds": 23.296,
+        "scheduler_threads": 1,
+        "folia_acf6733_banner_seen": true,
+        "plugins_initialized": 0,
+        "observer_enabled": false,
+        "executor_enabled": false,
+        "error_lines": 0,
+        "fatal_lines": 0,
+        "unloaded_position_warnings": 0,
+        "tps_report_count": 3,
+        "tps_reports": [
+          {
+            "regions_sampled": [],
+            "total_regions": 0,
+            "utilisation_pct": 0.6,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          },
+          {
+            "regions_sampled": [],
+            "total_regions": 0,
+            "utilisation_pct": 0.6,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          },
+          {
+            "regions_sampled": [],
+            "total_regions": 0,
+            "utilisation_pct": 0.5,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          }
+        ],
+        "steady_state_mspt_samples": [],
+        "steady_state_mspt_mean": null,
+        "steady_state_mspt_max": null,
+        "steady_state_lowest_tps_mean": 20.0,
+        "steady_state_lowest_tps_min": 20.0,
+        "steady_state_util_pct_mean": 0.567,
+        "max_regions_observed": 0
+      },
+      "process_memory_and_threads": {
+        "sample_count": 18,
+        "rss_mib_min": 1349.35,
+        "rss_mib_mean": 1349.77,
+        "rss_mib_peak": 1349.97,
+        "threads_min": 44,
+        "threads_mean": 47.33,
+        "threads_peak": 48
+      },
+      "jfr_steady_state": {
+        "execution_samples_total": 20,
+        "region_scheduler_thread_samples": 10,
+        "hotcoco_verify_frame_samples": 0,
+        "hotcoco_verify_frame_pct": 0.0,
+        "top_cpu_methods": [
+          {
+            "method": "jdk.internal.classfile.impl.DirectCodeBuilder.aload",
+            "samples": 2,
+            "pct": 10.0
+          },
+          {
+            "method": "net.minecraft.world.level.gamerules.GameRule.getIdentifierWithFallback",
+            "samples": 2,
+            "pct": 10.0
+          },
+          {
+            "method": "java.lang.Thread.beforeSleep",
+            "samples": 2,
+            "pct": 10.0
+          },
+          {
+            "method": "io.papermc.paper.configuration.GlobalConfiguration.get",
+            "samples": 2,
+            "pct": 10.0
+          },
+          {
+            "method": "net.minecraft.world.level.saveddata.WeatherData.setThundering",
+            "samples": 2,
+            "pct": 10.0
+          },
+          {
+            "method": "io.netty.util.internal.shaded.org.jctools.queues.atomic.MpscUnboundedAtomicArrayQueue.poll",
+            "samples": 2,
+            "pct": 10.0
+          },
+          {
+            "method": "java.util.concurrent.ThreadPoolExecutor.processWorkerExit",
+            "samples": 2,
+            "pct": 10.0
+          },
+          {
+            "method": "java.util.concurrent.CopyOnWriteArrayList.toArray",
+            "samples": 2,
+            "pct": 10.0
+          },
+          {
+            "method": "java.util.ArrayList.iterator",
+            "samples": 2,
+            "pct": 10.0
+          },
+          {
+            "method": "jdk.jfr.internal.SettingsManager.makeInternalSettings",
+            "samples": 2,
+            "pct": 10.0
+          }
+        ],
+        "top_region_thread_methods": [
+          {
+            "method": "net.minecraft.world.level.gamerules.GameRule.getIdentifierWithFallback",
+            "samples": 2,
+            "pct_of_region_samples": 20.0
+          },
+          {
+            "method": "io.papermc.paper.configuration.GlobalConfiguration.get",
+            "samples": 2,
+            "pct_of_region_samples": 20.0
+          },
+          {
+            "method": "net.minecraft.world.level.saveddata.WeatherData.setThundering",
+            "samples": 2,
+            "pct_of_region_samples": 20.0
+          },
+          {
+            "method": "java.util.concurrent.CopyOnWriteArrayList.toArray",
+            "samples": 2,
+            "pct_of_region_samples": 20.0
+          },
+          {
+            "method": "java.util.ArrayList.iterator",
+            "samples": 2,
+            "pct_of_region_samples": 20.0
+          }
+        ],
+        "allocation_samples_total": 21,
+        "allocation_sampled_mib_total": 75.017,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
+        "top_allocated_classes": [
+          {
+            "class": "java.lang.Integer",
+            "sampled_bytes": 53659888,
+            "sampled_mib": 51.174,
+            "pct": 68.22
+          },
+          {
+            "class": "jdk.internal.classfile.impl.AbstractInstruction$UnboundStackInstruction",
+            "sampled_bytes": 18840272,
+            "sampled_mib": 17.967,
+            "pct": 23.95
+          },
+          {
+            "class": "[B",
+            "sampled_bytes": 3231952,
+            "sampled_mib": 3.082,
+            "pct": 4.11
+          },
+          {
+            "class": "java.util.LinkedHashMap",
+            "sampled_bytes": 1570464,
+            "sampled_mib": 1.498,
+            "pct": 2.0
+          },
+          {
+            "class": "java.lang.invoke.BoundMethodHandle$Species_LL",
+            "sampled_bytes": 568672,
+            "sampled_mib": 0.542,
+            "pct": 0.72
+          },
+          {
+            "class": "java.lang.Long",
+            "sampled_bytes": 393936,
+            "sampled_mib": 0.376,
+            "pct": 0.5
+          },
+          {
+            "class": "jdk.internal.classfile.impl.AbstractPoolEntry$NameAndTypeEntryImpl",
+            "sampled_bytes": 320240,
+            "sampled_mib": 0.305,
+            "pct": 0.41
+          },
+          {
+            "class": "java.util.HashMap$Node",
+            "sampled_bytes": 75152,
+            "sampled_mib": 0.072,
+            "pct": 0.1
+          }
+        ],
+        "monitor_enter_events_total": 0,
+        "monitor_enter_total_ms": 0.0,
+        "top_contended_monitors": [],
+        "tracked_upstream_monitor_hotspots": {
+          "PoiManager_villageDistanceTracker_530": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "ThreadedRegionizer_291": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 753,
+        "thread_park_total_ms": 61416.309,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 749,
+            "total_ms": 37166.423
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24249.886
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "gc_events_count": 0,
+        "gc_sum_of_pauses_ms": 0.0,
+        "gc_longest_pause_ms": 0.0,
+        "gc_phase_pause_count": 0,
+        "gc_phase_pause_sum_ms": 0
+      }
+    },
+    {
+      "session_id": "T_idle_1",
+      "variant": "T",
+      "workload": "idle",
+      "order_index": 2,
+      "u_outer_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+      "u_inner_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+      "observer_jar_sha256": "7f1f79f596e2b5ec4df76684e03c3a3db5fd06b58479db0c2abc363abb742151",
+      "executor_jar_sha256": "8984f424ab62e3ff7c432a70df12836037f72a7cb23ba71996e5c640be722dfb",
+      "console": {
+        "boot_seconds": 23.36,
+        "scheduler_threads": 1,
+        "folia_acf6733_banner_seen": true,
+        "plugins_initialized": 2,
+        "observer_enabled": true,
+        "executor_enabled": true,
+        "error_lines": 0,
+        "fatal_lines": 0,
+        "unloaded_position_warnings": 0,
+        "tps_report_count": 3,
+        "tps_reports": [
+          {
+            "regions_sampled": [],
+            "total_regions": 0,
+            "utilisation_pct": 0.7,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          },
+          {
+            "regions_sampled": [],
+            "total_regions": 0,
+            "utilisation_pct": 0.7,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          },
+          {
+            "regions_sampled": [],
+            "total_regions": 0,
+            "utilisation_pct": 0.6,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          }
+        ],
+        "steady_state_mspt_samples": [],
+        "steady_state_mspt_mean": null,
+        "steady_state_mspt_max": null,
+        "steady_state_lowest_tps_mean": 20.0,
+        "steady_state_lowest_tps_min": 20.0,
+        "steady_state_util_pct_mean": 0.667,
+        "max_regions_observed": 0
+      },
+      "process_memory_and_threads": {
+        "sample_count": 18,
+        "rss_mib_min": 1351.04,
+        "rss_mib_mean": 1351.91,
+        "rss_mib_peak": 1352.3,
+        "threads_min": 44,
+        "threads_mean": 47.56,
+        "threads_peak": 48
+      },
+      "jfr_steady_state": {
+        "execution_samples_total": 14,
+        "region_scheduler_thread_samples": 12,
+        "hotcoco_verify_frame_samples": 0,
+        "hotcoco_verify_frame_pct": 0.0,
+        "top_cpu_methods": [
+          {
+            "method": "net.minecraft.server.level.ServerLevel.clockManager",
+            "samples": 2,
+            "pct": 14.29
+          },
+          {
+            "method": "io.papermc.paper.threadedregions.RegionizedServer$GlobalTickTickHandle.runOnePacketTask",
+            "samples": 2,
+            "pct": 14.29
+          },
+          {
+            "method": "io.papermc.paper.threadedregions.RegionizedServer.tickClocks",
+            "samples": 2,
+            "pct": 14.29
+          },
+          {
+            "method": "java.lang.Class.cast",
+            "samples": 2,
+            "pct": 14.29
+          },
+          {
+            "method": "net.minecraft.world.attribute.WeatherAttributes.lambda$addLayer$0",
+            "samples": 2,
+            "pct": 14.29
+          },
+          {
+            "method": "net.minecraft.world.attribute.EnvironmentAttributeSystem.invalidateTickCache",
+            "samples": 2,
+            "pct": 14.29
+          },
+          {
+            "method": "jdk.jfr.internal.Control.apply",
+            "samples": 2,
+            "pct": 14.29
+          }
+        ],
+        "top_region_thread_methods": [
+          {
+            "method": "net.minecraft.server.level.ServerLevel.clockManager",
+            "samples": 2,
+            "pct_of_region_samples": 16.67
+          },
+          {
+            "method": "io.papermc.paper.threadedregions.RegionizedServer$GlobalTickTickHandle.runOnePacketTask",
+            "samples": 2,
+            "pct_of_region_samples": 16.67
+          },
+          {
+            "method": "io.papermc.paper.threadedregions.RegionizedServer.tickClocks",
+            "samples": 2,
+            "pct_of_region_samples": 16.67
+          },
+          {
+            "method": "java.lang.Class.cast",
+            "samples": 2,
+            "pct_of_region_samples": 16.67
+          },
+          {
+            "method": "net.minecraft.world.attribute.WeatherAttributes.lambda$addLayer$0",
+            "samples": 2,
+            "pct_of_region_samples": 16.67
+          },
+          {
+            "method": "net.minecraft.world.attribute.EnvironmentAttributeSystem.invalidateTickCache",
+            "samples": 2,
+            "pct_of_region_samples": 16.67
+          }
+        ],
+        "allocation_samples_total": 15,
+        "allocation_sampled_mib_total": 74.3,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
+        "top_allocated_classes": [
+          {
+            "class": "[B",
+            "sampled_bytes": 73964736,
+            "sampled_mib": 70.538,
+            "pct": 94.94
+          },
+          {
+            "class": "[C",
+            "sampled_bytes": 1569584,
+            "sampled_mib": 1.497,
+            "pct": 2.01
+          },
+          {
+            "class": "java.util.HashMap$KeyIterator",
+            "sampled_bytes": 1047408,
+            "sampled_mib": 0.999,
+            "pct": 1.34
+          },
+          {
+            "class": "[I",
+            "sampled_bytes": 521392,
+            "sampled_mib": 0.497,
+            "pct": 0.67
+          },
+          {
+            "class": "java.lang.Long",
+            "sampled_bytes": 405424,
+            "sampled_mib": 0.387,
+            "pct": 0.52
+          },
+          {
+            "class": "java.lang.String",
+            "sampled_bytes": 400368,
+            "sampled_mib": 0.382,
+            "pct": 0.51
+          }
+        ],
+        "monitor_enter_events_total": 0,
+        "monitor_enter_total_ms": 0.0,
+        "top_contended_monitors": [],
+        "tracked_upstream_monitor_hotspots": {
+          "PoiManager_villageDistanceTracker_530": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "ThreadedRegionizer_291": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 753,
+        "thread_park_total_ms": 61474.783,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 749,
+            "total_ms": 37235.82
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24238.963
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "gc_events_count": 0,
+        "gc_sum_of_pauses_ms": 0.0,
+        "gc_longest_pause_ms": 0.0,
+        "gc_phase_pause_count": 0,
+        "gc_phase_pause_sum_ms": 0
+      }
+    },
+    {
+      "session_id": "T_idle_2",
+      "variant": "T",
+      "workload": "idle",
+      "order_index": 3,
+      "u_outer_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+      "u_inner_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+      "observer_jar_sha256": "7f1f79f596e2b5ec4df76684e03c3a3db5fd06b58479db0c2abc363abb742151",
+      "executor_jar_sha256": "8984f424ab62e3ff7c432a70df12836037f72a7cb23ba71996e5c640be722dfb",
+      "console": {
+        "boot_seconds": 24.31,
+        "scheduler_threads": 1,
+        "folia_acf6733_banner_seen": true,
+        "plugins_initialized": 2,
+        "observer_enabled": true,
+        "executor_enabled": true,
+        "error_lines": 0,
+        "fatal_lines": 0,
+        "unloaded_position_warnings": 0,
+        "tps_report_count": 3,
+        "tps_reports": [
+          {
+            "regions_sampled": [],
+            "total_regions": 0,
+            "utilisation_pct": 0.7,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          },
+          {
+            "regions_sampled": [],
+            "total_regions": 0,
+            "utilisation_pct": 0.7,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          },
+          {
+            "regions_sampled": [],
+            "total_regions": 0,
+            "utilisation_pct": 0.7,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          }
+        ],
+        "steady_state_mspt_samples": [],
+        "steady_state_mspt_mean": null,
+        "steady_state_mspt_max": null,
+        "steady_state_lowest_tps_mean": 20.0,
+        "steady_state_lowest_tps_min": 20.0,
+        "steady_state_util_pct_mean": 0.7,
+        "max_regions_observed": 0
+      },
+      "process_memory_and_threads": {
+        "sample_count": 18,
+        "rss_mib_min": 1350.22,
+        "rss_mib_mean": 1350.59,
+        "rss_mib_peak": 1350.8,
+        "threads_min": 44,
+        "threads_mean": 47.33,
+        "threads_peak": 48
+      },
+      "jfr_steady_state": {
+        "execution_samples_total": 17,
+        "region_scheduler_thread_samples": 14,
+        "hotcoco_verify_frame_samples": 0,
+        "hotcoco_verify_frame_pct": 0.0,
+        "top_cpu_methods": [
+          {
+            "method": "net.minecraft.world.clock.ServerClockManager$$Lambda.0x000000006039c4a0.accept",
+            "samples": 2,
+            "pct": 11.76
+          },
+          {
+            "method": "net.minecraft.util.KeyframeTrackSampler.sample",
+            "samples": 2,
+            "pct": 11.76
+          },
+          {
+            "method": "io.papermc.paper.threadedregions.RegionizedServer.tickWorldBorder",
+            "samples": 2,
+            "pct": 11.76
+          },
+          {
+            "method": "jdk.internal.event.ThrowableTracer.traceThrowable",
+            "samples": 2,
+            "pct": 11.76
+          },
+          {
+            "method": "net.minecraft.util.KeyframeTrackSampler.loopTicks",
+            "samples": 2,
+            "pct": 11.76
+          },
+          {
+            "method": "jdk.jfr.internal.consumer.EventLog.shouldLog",
+            "samples": 2,
+            "pct": 11.76
+          },
+          {
+            "method": "net.minecraft.world.level.Level.updateSkyBrightness",
+            "samples": 2,
+            "pct": 11.76
+          },
+          {
+            "method": "java.util.concurrent.CopyOnWriteArrayList$COWIterator.next",
+            "samples": 2,
+            "pct": 11.76
+          },
+          {
+            "method": "java.lang.Throwable.<init>",
+            "samples": 1,
+            "pct": 5.88
+          }
+        ],
+        "top_region_thread_methods": [
+          {
+            "method": "net.minecraft.world.clock.ServerClockManager$$Lambda.0x000000006039c4a0.accept",
+            "samples": 2,
+            "pct_of_region_samples": 14.29
+          },
+          {
+            "method": "net.minecraft.util.KeyframeTrackSampler.sample",
+            "samples": 2,
+            "pct_of_region_samples": 14.29
+          },
+          {
+            "method": "io.papermc.paper.threadedregions.RegionizedServer.tickWorldBorder",
+            "samples": 2,
+            "pct_of_region_samples": 14.29
+          },
+          {
+            "method": "jdk.internal.event.ThrowableTracer.traceThrowable",
+            "samples": 2,
+            "pct_of_region_samples": 14.29
+          },
+          {
+            "method": "net.minecraft.util.KeyframeTrackSampler.loopTicks",
+            "samples": 2,
+            "pct_of_region_samples": 14.29
+          },
+          {
+            "method": "net.minecraft.world.level.Level.updateSkyBrightness",
+            "samples": 2,
+            "pct_of_region_samples": 14.29
+          },
+          {
+            "method": "java.util.concurrent.CopyOnWriteArrayList$COWIterator.next",
+            "samples": 2,
+            "pct_of_region_samples": 14.29
+          }
+        ],
+        "allocation_samples_total": 21,
+        "allocation_sampled_mib_total": 74.514,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
+        "top_allocated_classes": [
+          {
+            "class": "io.papermc.paper.threadedregions.FoliaWatchdogThread$RunningTick",
+            "sampled_bytes": 53491088,
+            "sampled_mib": 51.013,
+            "pct": 68.46
+          },
+          {
+            "class": "jdk.internal.classfile.impl.BlockCodeBuilderImpl",
+            "sampled_bytes": 18839952,
+            "sampled_mib": 17.967,
+            "pct": 24.11
+          },
+          {
+            "class": "sun.nio.fs.UnixChannelFactory$Flags",
+            "sampled_bytes": 1571728,
+            "sampled_mib": 1.499,
+            "pct": 2.01
+          },
+          {
+            "class": "[B",
+            "sampled_bytes": 1388560,
+            "sampled_mib": 1.324,
+            "pct": 1.78
+          },
+          {
+            "class": "[Ljdk.jfr.internal.util.TimespanUnit;",
+            "sampled_bytes": 1096080,
+            "sampled_mib": 1.045,
+            "pct": 1.4
+          },
+          {
+            "class": "[Ljava.lang.classfile.constantpool.PoolEntry;",
+            "sampled_bytes": 470832,
+            "sampled_mib": 0.449,
+            "pct": 0.6
+          },
+          {
+            "class": "java.util.ArrayList$Itr",
+            "sampled_bytes": 436976,
+            "sampled_mib": 0.417,
+            "pct": 0.56
+          },
+          {
+            "class": "java.lang.StackFrameInfo",
+            "sampled_bytes": 433344,
+            "sampled_mib": 0.413,
+            "pct": 0.55
+          },
+          {
+            "class": "java.lang.Long",
+            "sampled_bytes": 405456,
+            "sampled_mib": 0.387,
+            "pct": 0.52
+          }
+        ],
+        "monitor_enter_events_total": 0,
+        "monitor_enter_total_ms": 0.0,
+        "top_contended_monitors": [],
+        "tracked_upstream_monitor_hotspots": {
+          "PoiManager_villageDistanceTracker_530": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "ThreadedRegionizer_291": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 756,
+        "thread_park_total_ms": 61704.684,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 752,
+            "total_ms": 37367.375
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24337.308
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "gc_events_count": 0,
+        "gc_sum_of_pauses_ms": 0.0,
+        "gc_longest_pause_ms": 0.0,
+        "gc_phase_pause_count": 0,
+        "gc_phase_pause_sum_ms": 0
+      }
+    },
+    {
+      "session_id": "U_idle_2",
+      "variant": "U",
+      "workload": "idle",
+      "order_index": 4,
+      "u_outer_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+      "u_inner_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+      "observer_jar_sha256": null,
+      "executor_jar_sha256": null,
+      "console": {
+        "boot_seconds": 21.23,
+        "scheduler_threads": 1,
+        "folia_acf6733_banner_seen": true,
+        "plugins_initialized": 0,
+        "observer_enabled": false,
+        "executor_enabled": false,
+        "error_lines": 0,
+        "fatal_lines": 0,
+        "unloaded_position_warnings": 0,
+        "tps_report_count": 3,
+        "tps_reports": [
+          {
+            "regions_sampled": [],
+            "total_regions": 0,
+            "utilisation_pct": 0.7,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          },
+          {
+            "regions_sampled": [],
+            "total_regions": 0,
+            "utilisation_pct": 0.7,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          },
+          {
+            "regions_sampled": [],
+            "total_regions": 0,
+            "utilisation_pct": 0.6,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          }
+        ],
+        "steady_state_mspt_samples": [],
+        "steady_state_mspt_mean": null,
+        "steady_state_mspt_max": null,
+        "steady_state_lowest_tps_mean": 20.0,
+        "steady_state_lowest_tps_min": 20.0,
+        "steady_state_util_pct_mean": 0.667,
+        "max_regions_observed": 0
+      },
+      "process_memory_and_threads": {
+        "sample_count": 18,
+        "rss_mib_min": 1350.63,
+        "rss_mib_mean": 1351.04,
+        "rss_mib_peak": 1351.24,
+        "threads_min": 44,
+        "threads_mean": 47.78,
+        "threads_peak": 48
+      },
+      "jfr_steady_state": {
+        "execution_samples_total": 14,
+        "region_scheduler_thread_samples": 10,
+        "hotcoco_verify_frame_samples": 0,
+        "hotcoco_verify_frame_pct": 0.0,
+        "top_cpu_methods": [
+          {
+            "method": "jdk.internal.classfile.impl.ClassReaderImpl.skipAttributeHolder",
+            "samples": 2,
+            "pct": 14.29
+          },
+          {
+            "method": "net.minecraft.world.attribute.EnvironmentAttributeSystem$ValueSampler.computeValueNotPositional",
+            "samples": 2,
+            "pct": 14.29
+          },
+          {
+            "method": "net.kyori.adventure.text.flattener.ComponentFlattenerImpl$BuilderImpl.lambda$mapper$0",
+            "samples": 2,
+            "pct": 14.29
+          },
+          {
+            "method": "io.papermc.paper.threadedregions.RegionizedServer.globalTick",
+            "samples": 2,
+            "pct": 14.29
+          },
+          {
+            "method": "net.minecraft.world.attribute.WeatherAttributes$WeatherAccess$1.thunderLevel",
+            "samples": 2,
+            "pct": 14.29
+          },
+          {
+            "method": "ca.spottedleaf.concurrentutil.set.LinkedSortedSet.addLast",
+            "samples": 2,
+            "pct": 14.29
+          },
+          {
+            "method": "java.util.HashMap.getNode",
+            "samples": 2,
+            "pct": 14.29
+          }
+        ],
+        "top_region_thread_methods": [
+          {
+            "method": "net.minecraft.world.attribute.EnvironmentAttributeSystem$ValueSampler.computeValueNotPositional",
+            "samples": 2,
+            "pct_of_region_samples": 20.0
+          },
+          {
+            "method": "net.kyori.adventure.text.flattener.ComponentFlattenerImpl$BuilderImpl.lambda$mapper$0",
+            "samples": 2,
+            "pct_of_region_samples": 20.0
+          },
+          {
+            "method": "io.papermc.paper.threadedregions.RegionizedServer.globalTick",
+            "samples": 2,
+            "pct_of_region_samples": 20.0
+          },
+          {
+            "method": "net.minecraft.world.attribute.WeatherAttributes$WeatherAccess$1.thunderLevel",
+            "samples": 2,
+            "pct_of_region_samples": 20.0
+          },
+          {
+            "method": "ca.spottedleaf.concurrentutil.set.LinkedSortedSet.addLast",
+            "samples": 2,
+            "pct_of_region_samples": 20.0
+          }
+        ],
+        "allocation_samples_total": 17,
+        "allocation_sampled_mib_total": 74.836,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
+        "top_allocated_classes": [
+          {
+            "class": "[I",
+            "sampled_bytes": 72083552,
+            "sampled_mib": 68.744,
+            "pct": 91.86
+          },
+          {
+            "class": "[B",
+            "sampled_bytes": 3378592,
+            "sampled_mib": 3.222,
+            "pct": 4.31
+          },
+          {
+            "class": "[Ljava.lang.Object;",
+            "sampled_bytes": 2094720,
+            "sampled_mib": 1.998,
+            "pct": 2.67
+          },
+          {
+            "class": "[Ljava.lang.classfile.constantpool.PoolEntry;",
+            "sampled_bytes": 520936,
+            "sampled_mib": 0.497,
+            "pct": 0.66
+          },
+          {
+            "class": "java.lang.Long",
+            "sampled_bytes": 393408,
+            "sampled_mib": 0.375,
+            "pct": 0.5
+          }
+        ],
+        "monitor_enter_events_total": 0,
+        "monitor_enter_total_ms": 0.0,
+        "top_contended_monitors": [],
+        "tracked_upstream_monitor_hotspots": {
+          "PoiManager_villageDistanceTracker_530": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "ThreadedRegionizer_291": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 749,
+        "thread_park_total_ms": 61156.199,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 745,
+            "total_ms": 36932.17
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24224.029
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "gc_events_count": 0,
+        "gc_sum_of_pauses_ms": 0.0,
+        "gc_longest_pause_ms": 0.0,
+        "gc_phase_pause_count": 0,
+        "gc_phase_pause_sum_ms": 0
+      }
+    },
+    {
+      "session_id": "U_load_1",
+      "variant": "U",
+      "workload": "load",
+      "order_index": 5,
+      "u_outer_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+      "u_inner_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+      "observer_jar_sha256": null,
+      "executor_jar_sha256": null,
+      "console": {
+        "boot_seconds": 22.225,
+        "scheduler_threads": 1,
+        "folia_acf6733_banner_seen": true,
+        "plugins_initialized": 0,
+        "observer_enabled": false,
+        "executor_enabled": false,
+        "error_lines": 0,
+        "fatal_lines": 0,
+        "unloaded_position_warnings": 0,
+        "tps_report_count": 3,
+        "tps_reports": [
+          {
+            "regions_sampled": [
+              {
+                "util_pct": 15.0,
+                "mspt": 8.17,
+                "tps": 18.31,
+                "chunks": 113,
+                "players": 0,
+                "entities": 8
+              }
+            ],
+            "total_regions": 1,
+            "utilisation_pct": 21.2,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 18.31,
+            "median_tps": 18.31,
+            "highest_tps": 18.31
+          },
+          {
+            "regions_sampled": [
+              {
+                "util_pct": 9.0,
+                "mspt": 4.5,
+                "tps": 19.93,
+                "chunks": 113,
+                "players": 0,
+                "entities": 8
+              }
+            ],
+            "total_regions": 1,
+            "utilisation_pct": 9.5,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 19.93,
+            "median_tps": 19.93,
+            "highest_tps": 19.93
+          },
+          {
+            "regions_sampled": [
+              {
+                "util_pct": 5.7,
+                "mspt": 2.86,
+                "tps": 20.0,
+                "chunks": 113,
+                "players": 0,
+                "entities": 8
+              }
+            ],
+            "total_regions": 1,
+            "utilisation_pct": 6.2,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          }
+        ],
+        "steady_state_mspt_samples": [
+          8.17,
+          4.5,
+          2.86
+        ],
+        "steady_state_mspt_mean": 5.177,
+        "steady_state_mspt_max": 8.17,
+        "steady_state_lowest_tps_mean": 19.413,
+        "steady_state_lowest_tps_min": 18.31,
+        "steady_state_util_pct_mean": 12.3,
+        "max_regions_observed": 1
+      },
+      "process_memory_and_threads": {
+        "sample_count": 18,
+        "rss_mib_min": 1378.95,
+        "rss_mib_mean": 1380.83,
+        "rss_mib_peak": 1381.52,
+        "threads_min": 44,
+        "threads_mean": 46.72,
+        "threads_peak": 48
+      },
+      "jfr_steady_state": {
+        "execution_samples_total": 166,
+        "region_scheduler_thread_samples": 162,
+        "hotcoco_verify_frame_samples": 0,
+        "hotcoco_verify_frame_pct": 0.0,
+        "top_cpu_methods": [
+          {
+            "method": "java.util.HashMap.getNode",
+            "samples": 6,
+            "pct": 3.61
+          },
+          {
+            "method": "net.minecraft.world.level.redstone.CollectingNeighborUpdater$MultiNeighborUpdate.runNext",
+            "samples": 4,
+            "pct": 2.41
+          },
+          {
+            "method": "ca.spottedleaf.moonrise.patches.poi_lookup.PoiAccess.findNearestPoiRecords",
+            "samples": 4,
+            "pct": 2.41
+          },
+          {
+            "method": "net.minecraft.world.entity.ai.Brain.getRunningBehaviors",
+            "samples": 4,
+            "pct": 2.41
+          },
+          {
+            "method": "com.google.common.collect.RegularImmutableMap.get",
+            "samples": 4,
+            "pct": 2.41
+          },
+          {
+            "method": "it.unimi.dsi.fastutil.longs.LongOpenHashSet.rehash",
+            "samples": 4,
+            "pct": 2.41
+          },
+          {
+            "method": "ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor",
+            "samples": 4,
+            "pct": 2.41
+          },
+          {
+            "method": "net.minecraft.world.level.redstone.RedstoneWireEvaluator.getIncomingWireSignal",
+            "samples": 4,
+            "pct": 2.41
+          },
+          {
+            "method": "ca.spottedleaf.concurrentutil.map.concurrent.longs.ConcurrentChainedLong2ReferenceHashTable.getNode",
+            "samples": 4,
+            "pct": 2.41
+          },
+          {
+            "method": "com.google.common.collect.TransformedIterator.hasNext",
+            "samples": 4,
+            "pct": 2.41
+          }
+        ],
+        "top_region_thread_methods": [
+          {
+            "method": "java.util.HashMap.getNode",
+            "samples": 6,
+            "pct_of_region_samples": 3.7
+          },
+          {
+            "method": "net.minecraft.world.level.redstone.CollectingNeighborUpdater$MultiNeighborUpdate.runNext",
+            "samples": 4,
+            "pct_of_region_samples": 2.47
+          },
+          {
+            "method": "ca.spottedleaf.moonrise.patches.poi_lookup.PoiAccess.findNearestPoiRecords",
+            "samples": 4,
+            "pct_of_region_samples": 2.47
+          },
+          {
+            "method": "net.minecraft.world.entity.ai.Brain.getRunningBehaviors",
+            "samples": 4,
+            "pct_of_region_samples": 2.47
+          },
+          {
+            "method": "com.google.common.collect.RegularImmutableMap.get",
+            "samples": 4,
+            "pct_of_region_samples": 2.47
+          },
+          {
+            "method": "it.unimi.dsi.fastutil.longs.LongOpenHashSet.rehash",
+            "samples": 4,
+            "pct_of_region_samples": 2.47
+          },
+          {
+            "method": "ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor",
+            "samples": 4,
+            "pct_of_region_samples": 2.47
+          },
+          {
+            "method": "net.minecraft.world.level.redstone.RedstoneWireEvaluator.getIncomingWireSignal",
+            "samples": 4,
+            "pct_of_region_samples": 2.47
+          },
+          {
+            "method": "ca.spottedleaf.concurrentutil.map.concurrent.longs.ConcurrentChainedLong2ReferenceHashTable.getNode",
+            "samples": 4,
+            "pct_of_region_samples": 2.47
+          },
+          {
+            "method": "com.google.common.collect.TransformedIterator.hasNext",
+            "samples": 4,
+            "pct_of_region_samples": 2.47
+          }
+        ],
+        "allocation_samples_total": 172,
+        "allocation_sampled_mib_total": 504.807,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
+        "top_allocated_classes": [
+          {
+            "class": "java.util.HashMap$Node",
+            "sampled_bytes": 363028240,
+            "sampled_mib": 346.211,
+            "pct": 68.58
+          },
+          {
+            "class": "net.minecraft.core.BlockPos",
+            "sampled_bytes": 43871280,
+            "sampled_mib": 41.839,
+            "pct": 8.29
+          },
+          {
+            "class": "[J",
+            "sampled_bytes": 21189984,
+            "sampled_mib": 20.208,
+            "pct": 4.0
+          },
+          {
+            "class": "[I",
+            "sampled_bytes": 19006288,
+            "sampled_mib": 18.126,
+            "pct": 3.59
+          },
+          {
+            "class": "org.bukkit.craftbukkit.block.CraftBlock",
+            "sampled_bytes": 12563712,
+            "sampled_mib": 11.982,
+            "pct": 2.37
+          },
+          {
+            "class": "java.util.LinkedHashMap$LinkedKeyIterator",
+            "sampled_bytes": 8890384,
+            "sampled_mib": 8.479,
+            "pct": 1.68
+          },
+          {
+            "class": "org.bukkit.craftbukkit.block.data.CraftBlockData",
+            "sampled_bytes": 4713312,
+            "sampled_mib": 4.495,
+            "pct": 0.89
+          },
+          {
+            "class": "net.minecraft.world.level.redstone.CollectingNeighborUpdater$MultiNeighborUpdate",
+            "sampled_bytes": 4189600,
+            "sampled_mib": 3.996,
+            "pct": 0.79
+          },
+          {
+            "class": "net.minecraft.world.entity.ai.behavior.declarative.MemoryAccessor",
+            "sampled_bytes": 4189568,
+            "sampled_mib": 3.995,
+            "pct": 0.79
+          },
+          {
+            "class": "net.minecraft.world.phys.AABB",
+            "sampled_bytes": 4091200,
+            "sampled_mib": 3.902,
+            "pct": 0.77
+          }
+        ],
+        "monitor_enter_events_total": 0,
+        "monitor_enter_total_ms": 0.0,
+        "top_contended_monitors": [],
+        "tracked_upstream_monitor_hotspots": {
+          "PoiManager_villageDistanceTracker_530": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "ThreadedRegionizer_291": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 747,
+        "thread_park_total_ms": 53757.478,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 743,
+            "total_ms": 29520.623
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24236.854
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "gc_events_count": 0,
+        "gc_sum_of_pauses_ms": 0.0,
+        "gc_longest_pause_ms": 0.0,
+        "gc_phase_pause_count": 0,
+        "gc_phase_pause_sum_ms": 0
+      }
+    },
+    {
+      "session_id": "T_load_1",
+      "variant": "T",
+      "workload": "load",
+      "order_index": 6,
+      "u_outer_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+      "u_inner_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+      "observer_jar_sha256": "7f1f79f596e2b5ec4df76684e03c3a3db5fd06b58479db0c2abc363abb742151",
+      "executor_jar_sha256": "8984f424ab62e3ff7c432a70df12836037f72a7cb23ba71996e5c640be722dfb",
+      "console": {
+        "boot_seconds": 22.172,
+        "scheduler_threads": 1,
+        "folia_acf6733_banner_seen": true,
+        "plugins_initialized": 2,
+        "observer_enabled": true,
+        "executor_enabled": true,
+        "error_lines": 0,
+        "fatal_lines": 0,
+        "unloaded_position_warnings": 0,
+        "tps_report_count": 3,
+        "tps_reports": [
+          {
+            "regions_sampled": [
+              {
+                "util_pct": 16.3,
+                "mspt": 8.84,
+                "tps": 18.34,
+                "chunks": 113,
+                "players": 0,
+                "entities": 8
+              }
+            ],
+            "total_regions": 1,
+            "utilisation_pct": 21.8,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 18.34,
+            "median_tps": 18.34,
+            "highest_tps": 18.34
+          },
+          {
+            "regions_sampled": [
+              {
+                "util_pct": 9.3,
+                "mspt": 4.66,
+                "tps": 19.93,
+                "chunks": 113,
+                "players": 0,
+                "entities": 8
+              }
+            ],
+            "total_regions": 1,
+            "utilisation_pct": 9.8,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 19.93,
+            "median_tps": 19.93,
+            "highest_tps": 19.93
+          },
+          {
+            "regions_sampled": [
+              {
+                "util_pct": 6.1,
+                "mspt": 3.06,
+                "tps": 20.0,
+                "chunks": 113,
+                "players": 0,
+                "entities": 8
+              }
+            ],
+            "total_regions": 1,
+            "utilisation_pct": 6.6,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          }
+        ],
+        "steady_state_mspt_samples": [
+          8.84,
+          4.66,
+          3.06
+        ],
+        "steady_state_mspt_mean": 5.52,
+        "steady_state_mspt_max": 8.84,
+        "steady_state_lowest_tps_mean": 19.423,
+        "steady_state_lowest_tps_min": 18.34,
+        "steady_state_util_pct_mean": 12.733,
+        "max_regions_observed": 1
+      },
+      "process_memory_and_threads": {
+        "sample_count": 18,
+        "rss_mib_min": 1311.44,
+        "rss_mib_mean": 1312.9,
+        "rss_mib_peak": 1313.54,
+        "threads_min": 44,
+        "threads_mean": 46.67,
+        "threads_peak": 48
+      },
+      "jfr_steady_state": {
+        "execution_samples_total": 152,
+        "region_scheduler_thread_samples": 148,
+        "hotcoco_verify_frame_samples": 0,
+        "hotcoco_verify_frame_pct": 0.0,
+        "top_cpu_methods": [
+          {
+            "method": "java.lang.invoke.DirectMethodHandle.allocateInstance",
+            "samples": 8,
+            "pct": 5.26
+          },
+          {
+            "method": "ca.spottedleaf.moonrise.patches.poi_lookup.PoiAccess.findNearestPoiRecords",
+            "samples": 8,
+            "pct": 5.26
+          },
+          {
+            "method": "net.minecraft.world.entity.ai.Brain.startEachNonRunningBehavior",
+            "samples": 6,
+            "pct": 3.95
+          },
+          {
+            "method": "java.util.stream.StreamOpFlag.fromCharacteristics",
+            "samples": 4,
+            "pct": 2.63
+          },
+          {
+            "method": "java.util.HashMap.getNode",
+            "samples": 4,
+            "pct": 2.63
+          },
+          {
+            "method": "it.unimi.dsi.fastutil.longs.LongOpenHashSet.add",
+            "samples": 4,
+            "pct": 2.63
+          },
+          {
+            "method": "jdk.jfr.internal.EventInstrumentation.transform",
+            "samples": 2,
+            "pct": 1.32
+          },
+          {
+            "method": "jdk.jfr.internal.EventInstrumentation.updateStaticCommit",
+            "samples": 2,
+            "pct": 1.32
+          },
+          {
+            "method": "java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial",
+            "samples": 2,
+            "pct": 1.32
+          },
+          {
+            "method": "net.minecraft.world.entity.Entity.applyMovementEmissionAndPlaySound",
+            "samples": 2,
+            "pct": 1.32
+          }
+        ],
+        "top_region_thread_methods": [
+          {
+            "method": "java.lang.invoke.DirectMethodHandle.allocateInstance",
+            "samples": 8,
+            "pct_of_region_samples": 5.41
+          },
+          {
+            "method": "ca.spottedleaf.moonrise.patches.poi_lookup.PoiAccess.findNearestPoiRecords",
+            "samples": 8,
+            "pct_of_region_samples": 5.41
+          },
+          {
+            "method": "net.minecraft.world.entity.ai.Brain.startEachNonRunningBehavior",
+            "samples": 6,
+            "pct_of_region_samples": 4.05
+          },
+          {
+            "method": "java.util.stream.StreamOpFlag.fromCharacteristics",
+            "samples": 4,
+            "pct_of_region_samples": 2.7
+          },
+          {
+            "method": "java.util.HashMap.getNode",
+            "samples": 4,
+            "pct_of_region_samples": 2.7
+          },
+          {
+            "method": "it.unimi.dsi.fastutil.longs.LongOpenHashSet.add",
+            "samples": 4,
+            "pct_of_region_samples": 2.7
+          },
+          {
+            "method": "java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial",
+            "samples": 2,
+            "pct_of_region_samples": 1.35
+          },
+          {
+            "method": "net.minecraft.world.entity.Entity.applyMovementEmissionAndPlaySound",
+            "samples": 2,
+            "pct_of_region_samples": 1.35
+          },
+          {
+            "method": "net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase.getSignal",
+            "samples": 2,
+            "pct_of_region_samples": 1.35
+          },
+          {
+            "method": "ca.spottedleaf.moonrise.common.list.IteratorSafeOrderedReferenceSet.getFragFactor",
+            "samples": 2,
+            "pct_of_region_samples": 1.35
+          }
+        ],
+        "allocation_samples_total": 330,
+        "allocation_sampled_mib_total": 511.455,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
+        "top_allocated_classes": [
+          {
+            "class": "[Ljava.lang.Object;",
+            "sampled_bytes": 359641744,
+            "sampled_mib": 342.981,
+            "pct": 67.06
+          },
+          {
+            "class": "net.minecraft.core.BlockPos",
+            "sampled_bytes": 37047944,
+            "sampled_mib": 35.332,
+            "pct": 6.91
+          },
+          {
+            "class": "[J",
+            "sampled_bytes": 27868256,
+            "sampled_mib": 26.577,
+            "pct": 5.2
+          },
+          {
+            "class": "java.util.HashMap$KeySet",
+            "sampled_bytes": 18192512,
+            "sampled_mib": 17.35,
+            "pct": 3.39
+          },
+          {
+            "class": "org.bukkit.event.block.BlockPhysicsEvent",
+            "sampled_bytes": 12402400,
+            "sampled_mib": 11.828,
+            "pct": 2.31
+          },
+          {
+            "class": "org.bukkit.craftbukkit.block.CraftBlock",
+            "sampled_bytes": 10028496,
+            "sampled_mib": 9.564,
+            "pct": 1.87
+          },
+          {
+            "class": "java.util.LinkedHashMap$LinkedKeyIterator",
+            "sampled_bytes": 6789632,
+            "sampled_mib": 6.475,
+            "pct": 1.27
+          },
+          {
+            "class": "net.minecraft.world.phys.AABB",
+            "sampled_bytes": 5114064,
+            "sampled_mib": 4.877,
+            "pct": 0.95
+          },
+          {
+            "class": "net.minecraft.world.level.redstone.CollectingNeighborUpdater$ShapeUpdate",
+            "sampled_bytes": 5015648,
+            "sampled_mib": 4.783,
+            "pct": 0.94
+          },
+          {
+            "class": "com.google.common.collect.StandardTable$Row",
+            "sampled_bytes": 3918480,
+            "sampled_mib": 3.737,
+            "pct": 0.73
+          }
+        ],
+        "monitor_enter_events_total": 2,
+        "monitor_enter_total_ms": 33.68,
+        "top_contended_monitors": [
+          {
+            "monitor_class": "jdk.jfr.internal.PlatformRecorder",
+            "events": 2,
+            "total_ms": 33.68
+          }
+        ],
+        "tracked_upstream_monitor_hotspots": {
+          "PoiManager_villageDistanceTracker_530": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "ThreadedRegionizer_291": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 754,
+        "thread_park_total_ms": 55526.045,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 750,
+            "total_ms": 31278.588
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24247.458
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "gc_events_count": 0,
+        "gc_sum_of_pauses_ms": 0.0,
+        "gc_longest_pause_ms": 0.0,
+        "gc_phase_pause_count": 0,
+        "gc_phase_pause_sum_ms": 0
+      }
+    },
+    {
+      "session_id": "T_load_2",
+      "variant": "T",
+      "workload": "load",
+      "order_index": 7,
+      "u_outer_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+      "u_inner_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+      "observer_jar_sha256": "7f1f79f596e2b5ec4df76684e03c3a3db5fd06b58479db0c2abc363abb742151",
+      "executor_jar_sha256": "8984f424ab62e3ff7c432a70df12836037f72a7cb23ba71996e5c640be722dfb",
+      "console": {
+        "boot_seconds": 24.069,
+        "scheduler_threads": 1,
+        "folia_acf6733_banner_seen": true,
+        "plugins_initialized": 2,
+        "observer_enabled": true,
+        "executor_enabled": true,
+        "error_lines": 0,
+        "fatal_lines": 0,
+        "unloaded_position_warnings": 0,
+        "tps_report_count": 3,
+        "tps_reports": [
+          {
+            "regions_sampled": [
+              {
+                "util_pct": 16.2,
+                "mspt": 8.84,
+                "tps": 18.27,
+                "chunks": 113,
+                "players": 0,
+                "entities": 8
+              }
+            ],
+            "total_regions": 1,
+            "utilisation_pct": 22.2,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 18.27,
+            "median_tps": 18.27,
+            "highest_tps": 18.27
+          },
+          {
+            "regions_sampled": [
+              {
+                "util_pct": 8.8,
+                "mspt": 4.44,
+                "tps": 19.93,
+                "chunks": 113,
+                "players": 0,
+                "entities": 8
+              }
+            ],
+            "total_regions": 1,
+            "utilisation_pct": 9.3,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 19.93,
+            "median_tps": 19.93,
+            "highest_tps": 19.93
+          },
+          {
+            "regions_sampled": [
+              {
+                "util_pct": 5.6,
+                "mspt": 2.79,
+                "tps": 20.0,
+                "chunks": 113,
+                "players": 0,
+                "entities": 8
+              }
+            ],
+            "total_regions": 1,
+            "utilisation_pct": 6.1,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          }
+        ],
+        "steady_state_mspt_samples": [
+          8.84,
+          4.44,
+          2.79
+        ],
+        "steady_state_mspt_mean": 5.357,
+        "steady_state_mspt_max": 8.84,
+        "steady_state_lowest_tps_mean": 19.4,
+        "steady_state_lowest_tps_min": 18.27,
+        "steady_state_util_pct_mean": 12.533,
+        "max_regions_observed": 1
+      },
+      "process_memory_and_threads": {
+        "sample_count": 18,
+        "rss_mib_min": 1374.14,
+        "rss_mib_mean": 1375.54,
+        "rss_mib_peak": 1376.11,
+        "threads_min": 44,
+        "threads_mean": 46.44,
+        "threads_peak": 48
+      },
+      "jfr_steady_state": {
+        "execution_samples_total": 165,
+        "region_scheduler_thread_samples": 163,
+        "hotcoco_verify_frame_samples": 2,
+        "hotcoco_verify_frame_pct": 1.212,
+        "top_cpu_methods": [
+          {
+            "method": "java.util.HashMap.getNode",
+            "samples": 8,
+            "pct": 4.85
+          },
+          {
+            "method": "java.util.LinkedHashMap$LinkedHashIterator.nextNode",
+            "samples": 4,
+            "pct": 2.42
+          },
+          {
+            "method": "net.minecraft.world.entity.ai.memory.MemorySlot.tick",
+            "samples": 4,
+            "pct": 2.42
+          },
+          {
+            "method": "net.minecraft.world.entity.ai.behavior.TradeWithVillager.tick",
+            "samples": 4,
+            "pct": 2.42
+          },
+          {
+            "method": "it.unimi.dsi.fastutil.longs.LongOpenHashSet.add",
+            "samples": 4,
+            "pct": 2.42
+          },
+          {
+            "method": "net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder$PureMemory$1.tryTrigger",
+            "samples": 4,
+            "pct": 2.42
+          },
+          {
+            "method": "io.papermc.paper.threadedregions.RegionizedTaskQueue$PrioritisedQueue.getScheduledTasks",
+            "samples": 4,
+            "pct": 2.42
+          },
+          {
+            "method": "net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase.randomTick",
+            "samples": 3,
+            "pct": 1.82
+          },
+          {
+            "method": "jdk.internal.classfile.impl.ClassReaderImpl.readEntry",
+            "samples": 2,
+            "pct": 1.21
+          },
+          {
+            "method": "net.minecraft.server.level.ServerLevel.isPositionTickingWithEntitiesLoaded",
+            "samples": 2,
+            "pct": 1.21
+          }
+        ],
+        "top_region_thread_methods": [
+          {
+            "method": "java.util.HashMap.getNode",
+            "samples": 8,
+            "pct_of_region_samples": 4.91
+          },
+          {
+            "method": "java.util.LinkedHashMap$LinkedHashIterator.nextNode",
+            "samples": 4,
+            "pct_of_region_samples": 2.45
+          },
+          {
+            "method": "net.minecraft.world.entity.ai.memory.MemorySlot.tick",
+            "samples": 4,
+            "pct_of_region_samples": 2.45
+          },
+          {
+            "method": "net.minecraft.world.entity.ai.behavior.TradeWithVillager.tick",
+            "samples": 4,
+            "pct_of_region_samples": 2.45
+          },
+          {
+            "method": "it.unimi.dsi.fastutil.longs.LongOpenHashSet.add",
+            "samples": 4,
+            "pct_of_region_samples": 2.45
+          },
+          {
+            "method": "net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder$PureMemory$1.tryTrigger",
+            "samples": 4,
+            "pct_of_region_samples": 2.45
+          },
+          {
+            "method": "io.papermc.paper.threadedregions.RegionizedTaskQueue$PrioritisedQueue.getScheduledTasks",
+            "samples": 4,
+            "pct_of_region_samples": 2.45
+          },
+          {
+            "method": "net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase.randomTick",
+            "samples": 3,
+            "pct_of_region_samples": 1.84
+          },
+          {
+            "method": "net.minecraft.server.level.ServerLevel.isPositionTickingWithEntitiesLoaded",
+            "samples": 2,
+            "pct_of_region_samples": 1.23
+          },
+          {
+            "method": "ca.spottedleaf.concurrentutil.map.concurrent.ints.ConcurrentChainedInt2ReferenceHashTable.isEmpty",
+            "samples": 2,
+            "pct_of_region_samples": 1.23
+          }
+        ],
+        "allocation_samples_total": 173,
+        "allocation_sampled_mib_total": 504.46,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
+        "top_allocated_classes": [
+          {
+            "class": "[J",
+            "sampled_bytes": 378889872,
+            "sampled_mib": 361.338,
+            "pct": 71.63
+          },
+          {
+            "class": "net.minecraft.core.BlockPos",
+            "sampled_bytes": 36659208,
+            "sampled_mib": 34.961,
+            "pct": 6.93
+          },
+          {
+            "class": "[Ljdk.jfr.internal.util.TimespanUnit;",
+            "sampled_bytes": 18115408,
+            "sampled_mib": 17.276,
+            "pct": 3.42
+          },
+          {
+            "class": "org.bukkit.event.block.BlockPhysicsEvent",
+            "sampled_bytes": 13545008,
+            "sampled_mib": 12.918,
+            "pct": 2.56
+          },
+          {
+            "class": "org.bukkit.craftbukkit.block.CraftBlock",
+            "sampled_bytes": 10898752,
+            "sampled_mib": 10.394,
+            "pct": 2.06
+          },
+          {
+            "class": "net.minecraft.world.phys.Vec3",
+            "sampled_bytes": 5231392,
+            "sampled_mib": 4.989,
+            "pct": 0.99
+          },
+          {
+            "class": "net.minecraft.world.level.redstone.CollectingNeighborUpdater$ShapeUpdate",
+            "sampled_bytes": 5138656,
+            "sampled_mib": 4.901,
+            "pct": 0.97
+          },
+          {
+            "class": "org.bukkit.craftbukkit.block.impl.CraftRedStoneWire",
+            "sampled_bytes": 4255248,
+            "sampled_mib": 4.058,
+            "pct": 0.8
+          },
+          {
+            "class": "com.google.common.collect.Iterators$6",
+            "sampled_bytes": 4189632,
+            "sampled_mib": 3.996,
+            "pct": 0.79
+          },
+          {
+            "class": "java.util.HashMap$Node",
+            "sampled_bytes": 4189632,
+            "sampled_mib": 3.996,
+            "pct": 0.79
+          }
+        ],
+        "monitor_enter_events_total": 0,
+        "monitor_enter_total_ms": 0.0,
+        "top_contended_monitors": [],
+        "tracked_upstream_monitor_hotspots": {
+          "PoiManager_villageDistanceTracker_530": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "ThreadedRegionizer_291": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 1500,
+        "thread_park_total_ms": 59210.17,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 1496,
+            "total_ms": 34948.527
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24261.643
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "gc_events_count": 0,
+        "gc_sum_of_pauses_ms": 0.0,
+        "gc_longest_pause_ms": 0.0,
+        "gc_phase_pause_count": 0,
+        "gc_phase_pause_sum_ms": 0
+      }
+    },
+    {
+      "session_id": "U_load_2",
+      "variant": "U",
+      "workload": "load",
+      "order_index": 8,
+      "u_outer_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+      "u_inner_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+      "observer_jar_sha256": null,
+      "executor_jar_sha256": null,
+      "console": {
+        "boot_seconds": 23.207,
+        "scheduler_threads": 1,
+        "folia_acf6733_banner_seen": true,
+        "plugins_initialized": 0,
+        "observer_enabled": false,
+        "executor_enabled": false,
+        "error_lines": 0,
+        "fatal_lines": 0,
+        "unloaded_position_warnings": 0,
+        "tps_report_count": 3,
+        "tps_reports": [
+          {
+            "regions_sampled": [
+              {
+                "util_pct": 16.1,
+                "mspt": 8.8,
+                "tps": 18.21,
+                "chunks": 113,
+                "players": 0,
+                "entities": 8
+              }
+            ],
+            "total_regions": 1,
+            "utilisation_pct": 21.8,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 18.21,
+            "median_tps": 18.21,
+            "highest_tps": 18.21
+          },
+          {
+            "regions_sampled": [
+              {
+                "util_pct": 8.4,
+                "mspt": 4.21,
+                "tps": 19.93,
+                "chunks": 113,
+                "players": 0,
+                "entities": 8
+              }
+            ],
+            "total_regions": 1,
+            "utilisation_pct": 8.9,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 19.93,
+            "median_tps": 19.93,
+            "highest_tps": 19.93
+          },
+          {
+            "regions_sampled": [
+              {
+                "util_pct": 5.1,
+                "mspt": 2.57,
+                "tps": 20.0,
+                "chunks": 113,
+                "players": 0,
+                "entities": 8
+              }
+            ],
+            "total_regions": 1,
+            "utilisation_pct": 5.6,
+            "utilisation_cap_pct": 100.0,
+            "lowest_tps": 20.0,
+            "median_tps": 20.0,
+            "highest_tps": 20.0
+          }
+        ],
+        "steady_state_mspt_samples": [
+          8.8,
+          4.21,
+          2.57
+        ],
+        "steady_state_mspt_mean": 5.193,
+        "steady_state_mspt_max": 8.8,
+        "steady_state_lowest_tps_mean": 19.38,
+        "steady_state_lowest_tps_min": 18.21,
+        "steady_state_util_pct_mean": 12.1,
+        "max_regions_observed": 1
+      },
+      "process_memory_and_threads": {
+        "sample_count": 18,
+        "rss_mib_min": 1372.74,
+        "rss_mib_mean": 1374.3,
+        "rss_mib_peak": 1374.97,
+        "threads_min": 44,
+        "threads_mean": 46.67,
+        "threads_peak": 48
+      },
+      "jfr_steady_state": {
+        "execution_samples_total": 127,
+        "region_scheduler_thread_samples": 124,
+        "hotcoco_verify_frame_samples": 0,
+        "hotcoco_verify_frame_pct": 0.0,
+        "top_cpu_methods": [
+          {
+            "method": "net.minecraft.world.entity.ai.Brain.getRunningBehaviors",
+            "samples": 8,
+            "pct": 6.3
+          },
+          {
+            "method": "java.util.stream.Sink$ChainedReference.cancellationRequested",
+            "samples": 6,
+            "pct": 4.72
+          },
+          {
+            "method": "net.minecraft.world.entity.ai.Brain.startEachNonRunningBehavior",
+            "samples": 6,
+            "pct": 4.72
+          },
+          {
+            "method": "ca.spottedleaf.concurrentutil.map.SWMRLong2ObjectHashTable.getEntryForOpaque",
+            "samples": 4,
+            "pct": 3.15
+          },
+          {
+            "method": "java.util.HashMap.getNode",
+            "samples": 4,
+            "pct": 3.15
+          },
+          {
+            "method": "net.minecraft.world.level.block.RedStoneWireBlock.updatePowerStrength",
+            "samples": 4,
+            "pct": 3.15
+          },
+          {
+            "method": "ca.spottedleaf.moonrise.patches.chunk_system.level.entity.ChunkEntitySlices.getEntities",
+            "samples": 4,
+            "pct": 3.15
+          },
+          {
+            "method": "net.minecraft.world.level.Level.getChunkAt",
+            "samples": 2,
+            "pct": 1.57
+          },
+          {
+            "method": "it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap.get",
+            "samples": 2,
+            "pct": 1.57
+          },
+          {
+            "method": "java.util.PriorityQueue.siftUpUsingComparator",
+            "samples": 2,
+            "pct": 1.57
+          }
+        ],
+        "top_region_thread_methods": [
+          {
+            "method": "net.minecraft.world.entity.ai.Brain.getRunningBehaviors",
+            "samples": 8,
+            "pct_of_region_samples": 6.45
+          },
+          {
+            "method": "java.util.stream.Sink$ChainedReference.cancellationRequested",
+            "samples": 6,
+            "pct_of_region_samples": 4.84
+          },
+          {
+            "method": "net.minecraft.world.entity.ai.Brain.startEachNonRunningBehavior",
+            "samples": 6,
+            "pct_of_region_samples": 4.84
+          },
+          {
+            "method": "ca.spottedleaf.concurrentutil.map.SWMRLong2ObjectHashTable.getEntryForOpaque",
+            "samples": 4,
+            "pct_of_region_samples": 3.23
+          },
+          {
+            "method": "java.util.HashMap.getNode",
+            "samples": 4,
+            "pct_of_region_samples": 3.23
+          },
+          {
+            "method": "net.minecraft.world.level.block.RedStoneWireBlock.updatePowerStrength",
+            "samples": 4,
+            "pct_of_region_samples": 3.23
+          },
+          {
+            "method": "ca.spottedleaf.moonrise.patches.chunk_system.level.entity.ChunkEntitySlices.getEntities",
+            "samples": 4,
+            "pct_of_region_samples": 3.23
+          },
+          {
+            "method": "net.minecraft.world.level.Level.getChunkAt",
+            "samples": 2,
+            "pct_of_region_samples": 1.61
+          },
+          {
+            "method": "it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap.get",
+            "samples": 2,
+            "pct_of_region_samples": 1.61
+          },
+          {
+            "method": "java.util.PriorityQueue.siftUpUsingComparator",
+            "samples": 2,
+            "pct_of_region_samples": 1.61
+          }
+        ],
+        "allocation_samples_total": 162,
+        "allocation_sampled_mib_total": 500.603,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
+        "top_allocated_classes": [
+          {
+            "class": "net.minecraft.core.BlockPos",
+            "sampled_bytes": 396304032,
+            "sampled_mib": 377.945,
+            "pct": 75.5
+          },
+          {
+            "class": "org.bukkit.event.block.BlockPhysicsEvent",
+            "sampled_bytes": 20868080,
+            "sampled_mib": 19.901,
+            "pct": 3.98
+          },
+          {
+            "class": "org.bukkit.craftbukkit.block.CraftBlock",
+            "sampled_bytes": 18849536,
+            "sampled_mib": 17.976,
+            "pct": 3.59
+          },
+          {
+            "class": "java.util.ArrayList$Itr",
+            "sampled_bytes": 18847568,
+            "sampled_mib": 17.974,
+            "pct": 3.59
+          },
+          {
+            "class": "[J",
+            "sampled_bytes": 12749104,
+            "sampled_mib": 12.158,
+            "pct": 2.43
+          },
+          {
+            "class": "org.bukkit.craftbukkit.block.data.CraftBlockData",
+            "sampled_bytes": 7331824,
+            "sampled_mib": 6.992,
+            "pct": 1.4
+          },
+          {
+            "class": "java.util.LinkedHashMap$LinkedKeyIterator",
+            "sampled_bytes": 6218896,
+            "sampled_mib": 5.931,
+            "pct": 1.18
+          },
+          {
+            "class": "org.bukkit.craftbukkit.block.impl.CraftGrass",
+            "sampled_bytes": 4189680,
+            "sampled_mib": 3.996,
+            "pct": 0.8
+          },
+          {
+            "class": "java.lang.String",
+            "sampled_bytes": 4189664,
+            "sampled_mib": 3.996,
+            "pct": 0.8
+          },
+          {
+            "class": "net.minecraft.world.phys.Vec3",
+            "sampled_bytes": 4189584,
+            "sampled_mib": 3.995,
+            "pct": 0.8
+          }
+        ],
+        "monitor_enter_events_total": 0,
+        "monitor_enter_total_ms": 0.0,
+        "top_contended_monitors": [],
+        "tracked_upstream_monitor_hotspots": {
+          "PoiManager_villageDistanceTracker_530": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "ThreadedRegionizer_291": {
+            "events": 0,
+            "total_ms": 0.0
+          },
+          "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 750,
+        "thread_park_total_ms": 59350.647,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 746,
+            "total_ms": 35094.631
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24256.017
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "gc_events_count": 0,
+        "gc_sum_of_pauses_ms": 0.0,
+        "gc_longest_pause_ms": 0.0,
+        "gc_phase_pause_count": 0,
+        "gc_phase_pause_sum_ms": 0
+      }
+    }
+  ]
+}

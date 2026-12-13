@@ -1,0 +1,231 @@
+{
+  "schema_version": "hotcoco.phase0c.folia_upstream_metadata_snapshot.v1",
+  "captured_utc": "2026-12-13T06:52:41Z",
+  "source_repository": "PaperMC/Folia",
+  "commits": {
+    "dbae184": {
+      "sha": "dbae184e6d178c86c7224e9c959e3d6c69db3b07",
+      "date": "2026-11-17T19:30:33Z",
+      "subject": "Use CHM for playersByName (#497)",
+      "changed_file_count": 3
+    },
+    "58176ea": {
+      "sha": "58176eadea4941e494ef54707416c295bc8f0c8a",
+      "date": "2026-11-17T23:02:57Z",
+      "subject": "Use CHM for invertedVisibilityEntities (#536)",
+      "changed_file_count": 3
+    },
+    "3c50e3d": {
+      "sha": "3c50e3dfb9b1926e5f41b6b4c0f96c017176c209",
+      "date": "2026-11-17T20:03:09Z",
+      "subject": "Fix Leashable delayed leash info potentially being out of region (#495)",
+      "changed_file_count": 1
+    },
+    "466e9cb": {
+      "sha": "466e9cb0915a474063b1b8e08d7ca85d1b505275",
+      "date": "2026-11-19T00:16:35Z",
+      "subject": "Rework map holder tracking and unload unused map data (#540)",
+      "changed_file_count": 21
+    }
+  },
+  "issues": {
+    "372": {
+      "number": 372,
+      "is_pr": false,
+      "state": "closed",
+      "state_reason": "completed",
+      "title": "Map data do not flush to disk on regular autosave",
+      "closed_at": "2026-05-27T08:20:01Z",
+      "html_url": "https://github.com/PaperMC/Folia/issues/372"
+    },
+    "393": {
+      "number": 393,
+      "is_pr": false,
+      "state": "closed",
+      "state_reason": "completed",
+      "title": "[1.21.8] Keepinv glitch",
+      "closed_at": "2025-12-25T03:19:35Z",
+      "html_url": "https://github.com/PaperMC/Folia/issues/393"
+    },
+    "497": {
+      "number": 497,
+      "is_pr": true,
+      "state": "closed",
+      "state_reason": null,
+      "title": "Use CHM for playersByName",
+      "closed_at": "2026-11-17T19:30:34Z",
+      "html_url": "https://github.com/PaperMC/Folia/pull/497"
+    },
+    "536": {
+      "number": 536,
+      "is_pr": true,
+      "state": "closed",
+      "state_reason": null,
+      "title": "Use CHM for invertedVisibilityEntities",
+      "closed_at": "2026-11-17T23:02:58Z",
+      "html_url": "https://github.com/PaperMC/Folia/pull/536"
+    },
+    "495": {
+      "number": 495,
+      "is_pr": true,
+      "state": "closed",
+      "state_reason": null,
+      "title": "Fix Leashable delayed leash info potentially being out of region",
+      "closed_at": "2026-11-17T20:03:10Z",
+      "html_url": "https://github.com/PaperMC/Folia/pull/495"
+    },
+    "540": {
+      "number": 540,
+      "is_pr": true,
+      "state": "closed",
+      "state_reason": null,
+      "title": "Rework map holder tracking and unload unused map data",
+      "closed_at": "2026-11-19T00:16:35Z",
+      "html_url": "https://github.com/PaperMC/Folia/pull/540"
+    },
+    "454": {
+      "number": 454,
+      "is_pr": false,
+      "state": "open",
+      "state_reason": null,
+      "title": "Exploit: Crash Server On-Demand - Configuration State Netty Thread Lock",
+      "closed_at": null,
+      "html_url": "https://github.com/PaperMC/Folia/issues/454"
+    },
+    "520": {
+      "number": 520,
+      "is_pr": false,
+      "state": "open",
+      "state_reason": null,
+      "title": "[Exploit] Spamming ServerboundFinishConfigurationPacket causes chunk lag & TPS drops",
+      "closed_at": null,
+      "html_url": "https://github.com/PaperMC/Folia/issues/520"
+    },
+    "470": {
+      "number": 470,
+      "is_pr": false,
+      "state": "open",
+      "state_reason": null,
+      "title": "Note blocks do not respond to redstone and pitch never changes on player interaction",
+      "closed_at": null,
+      "html_url": "https://github.com/PaperMC/Folia/issues/470"
+    },
+    "531": {
+      "number": 531,
+      "is_pr": false,
+      "state": "open",
+      "state_reason": null,
+      "title": "Players' packets are handled in region list order, not arrival order",
+      "closed_at": null,
+      "html_url": "https://github.com/PaperMC/Folia/issues/531"
+    },
+    "554": {
+      "number": 554,
+      "is_pr": false,
+      "state": "open",
+      "state_reason": null,
+      "title": "Server crash: \"World mismatch\" in LivingEntity#hurtServer when a plugin calls teleportAsync to another world from inside EntityDamageEvent (fatal via ender pearl landing)",
+      "closed_at": null,
+      "html_url": "https://github.com/PaperMC/Folia/issues/554"
+    },
+    "546": {
+      "number": 546,
+      "is_pr": false,
+      "state": "open",
+      "state_reason": null,
+      "title": "PlayerChangedWorldEvent is not called",
+      "closed_at": null,
+      "html_url": "https://github.com/PaperMC/Folia/issues/546"
+    },
+    "490": {
+      "number": 490,
+      "is_pr": false,
+      "state": "open",
+      "state_reason": null,
+      "title": "PlayerTeleportEvent does not fire for most teleports",
+      "closed_at": null,
+      "html_url": "https://github.com/PaperMC/Folia/issues/490"
+    },
+    "545": {
+      "number": 545,
+      "is_pr": false,
+      "state": "open",
+      "state_reason": null,
+      "title": "Environment attributes read from another world's region use the global region's samplers",
+      "closed_at": null,
+      "html_url": "https://github.com/PaperMC/Folia/issues/545"
+    },
+    "453": {
+      "number": 453,
+      "is_pr": false,
+      "state": "open",
+      "state_reason": null,
+      "title": "End portal teleports player riding a vehicle to world spawn instead of respawn point (Bukkit portal events bypassed in async portal path)",
+      "closed_at": null,
+      "html_url": "https://github.com/PaperMC/Folia/issues/453"
+    },
+    "441": {
+      "number": 441,
+      "is_pr": false,
+      "state": "open",
+      "state_reason": null,
+      "title": "Teleporting an entity does not preserve motion",
+      "closed_at": null,
+      "html_url": "https://github.com/PaperMC/Folia/issues/441"
+    },
+    "353": {
+      "number": 353,
+      "is_pr": false,
+      "state": "open",
+      "state_reason": null,
+      "title": "Region ticker disables before plugins, disallowing plugin cleanups in the world",
+      "closed_at": null,
+      "html_url": "https://github.com/PaperMC/Folia/issues/353"
+    },
+    "474": {
+      "number": 474,
+      "is_pr": false,
+      "state": "closed",
+      "state_reason": "completed",
+      "title": "Code Defect Report",
+      "closed_at": "2026-07-19T11:02:58Z",
+      "html_url": "https://github.com/PaperMC/Folia/issues/474"
+    },
+    "469": {
+      "number": 469,
+      "is_pr": false,
+      "state": "open",
+      "state_reason": null,
+      "title": "Option to couple Nether-Overworld portal-linked regions to the same thread",
+      "closed_at": null,
+      "html_url": "https://github.com/PaperMC/Folia/issues/469"
+    },
+    "530": {
+      "number": 530,
+      "is_pr": false,
+      "state": "closed",
+      "state_reason": "completed",
+      "title": "Region threads block on the per-world PoiManager village distance monitor",
+      "closed_at": "2026-11-06T08:14:00Z",
+      "html_url": "https://github.com/PaperMC/Folia/issues/530"
+    },
+    "291": {
+      "number": 291,
+      "is_pr": false,
+      "state": "open",
+      "state_reason": "reopened",
+      "title": "Lock Contention issue",
+      "closed_at": null,
+      "html_url": "https://github.com/PaperMC/Folia/issues/291"
+    },
+    "327": {
+      "number": 327,
+      "is_pr": false,
+      "state": "closed",
+      "state_reason": "completed",
+      "title": "Issue with removing player | Ticking player entity",
+      "closed_at": "2026-11-19T01:32:38Z",
+      "html_url": "https://github.com/PaperMC/Folia/issues/327"
+    }
+  }
+}

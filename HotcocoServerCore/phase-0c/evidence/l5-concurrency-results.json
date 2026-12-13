@@ -1,0 +1,222 @@
+{
+  "schema_version": "hotcoco.phase0c.l5.v1",
+  "timestamp_utc": "2026-12-13T07:54:11.862095002Z",
+  "jdk_version": "25.0.5.1",
+  "jdk_runtime_version": "25.0.5.1+2-1-24.04.1-Ubuntu",
+  "available_processors": 2,
+  "sabotage_target": null,
+  "total_scenarios": 9,
+  "passed_scenarios": 9,
+  "failed_scenarios": 0,
+  "elapsed_ms": 657,
+  "verdict": "PASS",
+  "finite_model_disclaimer": "Bounded finite-model verification of 9 explicit ADR-004 / Folia concurrency contracts (paired broken counterexamples + safe contracts). Does NOT mathematically prove zero-deadlock or race-freedom for arbitrary third-party JVM plugins.",
+  "scenarios": [
+    {
+      "id": "L5_01_OWNERSHIP_AND_SINGLE_REGION_BINDING",
+      "sabotage_injected": false,
+      "passed": true,
+      "broken_negative_control": {
+        "caught": true,
+        "unchecked_cross_region_write_observed": true,
+        "single_region_rebind_rejected": true
+      },
+      "safe_positive_contract": {
+        "passed": true,
+        "cross_region_direct_mutation_blocked": true,
+        "ops_dispatched": 200,
+        "r1_final_state": 200,
+        "r2_final_state": 100,
+        "conservation_exact": true
+      },
+      "elapsed_ms": 68
+    },
+    {
+      "id": "L5_02_TOPOLOGY_HANDOFF_AND_STALE_GENERATION_FENCING",
+      "sabotage_injected": false,
+      "passed": true,
+      "broken_negative_control": {
+        "caught": true,
+        "stale_or_transient_writes_observed": 2,
+        "corrupted_committed_value": 30,
+        "toctou_cross_gen_commit_reproduced": true,
+        "toctou_corrupted_value": 7
+      },
+      "safe_positive_contract": {
+        "passed": true,
+        "aba_handoff_cycles": 25,
+        "fresh_commits": 50,
+        "transient_rejections": 25,
+        "wrong_owner_only_rejections": 25,
+        "aba_same_owner_stale_generation_rejections": 25,
+        "concurrent_race_cross_gen_commits": 0,
+        "stale_writes": 0,
+        "final_value": 50
+      },
+      "elapsed_ms": 10
+    },
+    {
+      "id": "L5_03_SAME_QUEUE_SINGLE_CONSUMER_SELF_WAIT",
+      "sabotage_injected": false,
+      "passed": true,
+      "broken_negative_control": {
+        "caught": true,
+        "self_wait_timeout_reproduced": true,
+        "b_blocked_behind_a_until_timeout": true
+      },
+      "safe_positive_contract": {
+        "passed": true,
+        "trials": 100,
+        "same_domain_self_wait_rejected_immediately": 100,
+        "async_continuations_completed": 100
+      },
+      "elapsed_ms": 180
+    },
+    {
+      "id": "L5_04_QUEUE_FULL_ABORT_VS_CALLER_RUNS_FIFO_INVERSION",
+      "sabotage_injected": false,
+      "passed": true,
+      "broken_negative_control": {
+        "caught": true,
+        "observed_order": [
+          "third@main",
+          "first@lane",
+          "second@lane"
+        ],
+        "fifo_inversion_and_region_thread_leak_reproduced": true
+      },
+      "safe_positive_contract": {
+        "passed": true,
+        "trials": 50,
+        "strict_fifo_trials": 50,
+        "explicit_abort_rejections_caught": 50,
+        "region_thread_execution_leaks": 0,
+        "unhandled_exception_leaks": 0
+      },
+      "elapsed_ms": 61
+    },
+    {
+      "id": "L5_05_COMPLETABLE_FUTURE_INLINE_REENTRANCY",
+      "sabotage_injected": false,
+      "passed": true,
+      "broken_negative_control": {
+        "caught": true,
+        "paths": {
+          "complete": {
+            "inline_on_caller_thread": true,
+            "commit_lock_held_during_callback": true,
+            "ran_before_trigger_returned": true
+          },
+          "completeExceptionally": {
+            "inline_on_caller_thread": true,
+            "commit_lock_held_during_callback": true,
+            "ran_before_trigger_returned": true
+          },
+          "cancel": {
+            "inline_on_caller_thread": true,
+            "commit_lock_held_during_callback": true,
+            "ran_before_trigger_returned": true
+          }
+        }
+      },
+      "safe_positive_contract": {
+        "passed": true,
+        "trials_per_path": 50,
+        "total_callbacks_completed": 150,
+        "lock_held_violations": 0,
+        "inline_during_commit_violations": 0
+      },
+      "elapsed_ms": 18
+    },
+    {
+      "id": "L5_06_PDC_OFF_LOCK_CONVERSION_VS_IN_LOCK_ABBA",
+      "sabotage_injected": false,
+      "passed": true,
+      "broken_negative_control": {
+        "caught": true,
+        "jvm_deadlock_detected": true,
+        "deadlocked_thread_count": 2,
+        "cleanly_interrupted_and_joined": true
+      },
+      "safe_positive_contract": {
+        "passed": true,
+        "iterations_per_thread": 500,
+        "completed_ops": 1000,
+        "lock_held_during_converter_callbacks": 0,
+        "deadlock_occurred": false
+      },
+      "elapsed_ms": 68
+    },
+    {
+      "id": "L5_07_TWO_REGION_REVERSE_CALLBACK_ABBA_VS_PLAN_DISPATCH",
+      "sabotage_injected": false,
+      "passed": true,
+      "broken_negative_control": {
+        "caught": true,
+        "jvm_deadlock_detected": true,
+        "deadlocked_thread_count": 2,
+        "cleanly_interrupted_and_joined": true
+      },
+      "safe_positive_contract": {
+        "passed": true,
+        "bidirectional_plans": 200,
+        "committed_tokens": 190,
+        "compensated_cancels": 10,
+        "invalid_token_states": 0,
+        "r1_final_net": 10,
+        "r2_final_net": -10,
+        "expected_r1_net": 10,
+        "expected_r2_net": -10,
+        "net_conservation_sum": 0,
+        "claims_cross_region_atomicity": false
+      },
+      "elapsed_ms": 39
+    },
+    {
+      "id": "L5_08_SHUTDOWN_DRAIN_DEPENDENT_EXECUTOR_AND_DIRTY_TIMEOUT",
+      "sabotage_injected": false,
+      "passed": true,
+      "broken_negative_control": {
+        "caught": true,
+        "premature_executor_stop_lost_cleanup_writes": 1,
+        "drain_timed_out_but_masked_as_clean": true
+      },
+      "safe_positive_contract": {
+        "passed": true,
+        "clean_drain_flushed_writes": 1,
+        "post_seal_admissions_rejected": 1,
+        "post_seal_executed": 0,
+        "plugin_generation_revoked": true,
+        "timeout_status": "DIRTY_SHUTDOWN_ISOLATED",
+        "dirty_disk_store_after_timeout": 0,
+        "post_timeout_fenced_writes_blocked": 1
+      },
+      "elapsed_ms": 155
+    },
+    {
+      "id": "L5_09_LOGICAL_TICK_G_ASYNC_SCHEDULER_BRIDGE",
+      "sabotage_injected": false,
+      "passed": true,
+      "broken_negative_control": {
+        "caught": true,
+        "naive_negative_delay_clamped_to_1": true,
+        "naive_period_zero_rejected_instead_of_1": true,
+        "wall_clock_fired_during_global_pause": true,
+        "stale_generation_callback_leaked_after_disable": true
+      },
+      "safe_positive_contract": {
+        "passed": true,
+        "paper_boundary_normalization_ok": true,
+        "zero_delay_cutoff_and_one_shot_ok": true,
+        "global_heartbeat_pause_stopped_G": true,
+        "world_clock_pause_preserved_G_and_10tps_logical_ticks": true,
+        "cancel_after_due_before_start_ok": true,
+        "cancel_while_running_ok": true,
+        "slow_repeat_overlap_tracked_ok": true,
+        "plugin_disable_generation_fence_ok": true,
+        "stale_callbacks_dropped": 1
+      },
+      "elapsed_ms": 54
+    }
+  ]
+}

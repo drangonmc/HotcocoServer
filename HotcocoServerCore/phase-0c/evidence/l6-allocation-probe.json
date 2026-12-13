@@ -1,0 +1,54 @@
+{
+  "schema_version": "hotcoco.phase0c.l6_allocation_probe.v1",
+  "generated_utc": "2026-12-13T07:14:05Z",
+  "l6_bench_jar_sha256": "b35830e140a6dbc35203044ed71442a8041cf343d3a59bc95cc35f1eb0c94095",
+  "single_object_scope_disclaimer": "Measures single-object allocation bytes on local OpenJDK 25 ONLY (BlockPos 24B->24B, Vec3 40B->32B under JEP 519). MUST NOT be extrapolated directly to whole-server heap, GC pause, or TPS percentages.",
+  "coh_disabled": {
+    "jdk_version": "25.0.5.1",
+    "jvm_args": [
+      "-XX:+UseZGC",
+      "-Xmx256m",
+      "-XX:-UseCompactObjectHeaders"
+    ],
+    "compact_object_headers_enabled": false,
+    "warmup_rounds": 5,
+    "measured_rounds": 3,
+    "objects_per_round": 100000,
+    "block_pos_bytes_per_obj": [
+      24.0,
+      24.0,
+      24.0
+    ],
+    "block_pos_mean_bytes": 24.0,
+    "vec3_bytes_per_obj": [
+      40.0,
+      40.0,
+      40.0
+    ],
+    "vec3_mean_bytes": 40.0
+  },
+  "coh_enabled": {
+    "jdk_version": "25.0.5.1",
+    "jvm_args": [
+      "-XX:+UseZGC",
+      "-Xmx256m",
+      "-XX:+UseCompactObjectHeaders"
+    ],
+    "compact_object_headers_enabled": true,
+    "warmup_rounds": 5,
+    "measured_rounds": 3,
+    "objects_per_round": 100000,
+    "block_pos_bytes_per_obj": [
+      24.0,
+      24.0,
+      24.0
+    ],
+    "block_pos_mean_bytes": 24.0,
+    "vec3_bytes_per_obj": [
+      32.0,
+      32.0,
+      32.0
+    ],
+    "vec3_mean_bytes": 32.0
+  }
+}
