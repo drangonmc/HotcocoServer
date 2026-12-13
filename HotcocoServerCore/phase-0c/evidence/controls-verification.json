@@ -1,0 +1,262 @@
+{
+  "schema_version": "hotcoco.phase0c.controls.v1",
+  "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+  "python_version": "3.12.16",
+  "l5_live_sabotage_enabled": true,
+  "total_controls": 50,
+  "passed_controls": 50,
+  "failed_controls": 0,
+  "verdict": "PASS",
+  "controls": [
+    {
+      "id": "01_pos_verify_all_real_evidence",
+      "passed": true,
+      "detail": "rc=0 "
+    },
+    {
+      "id": "02_neg_live_l5_sabotage_l5_01",
+      "passed": true,
+      "detail": "rc=1 verdict=FAIL target_passed=False"
+    },
+    {
+      "id": "03_neg_live_l5_sabotage_l5_02",
+      "passed": true,
+      "detail": "rc=1 verdict=FAIL target_passed=False"
+    },
+    {
+      "id": "04_neg_live_l5_sabotage_l5_03",
+      "passed": true,
+      "detail": "rc=1 verdict=FAIL target_passed=False"
+    },
+    {
+      "id": "05_neg_live_l5_sabotage_l5_04",
+      "passed": true,
+      "detail": "rc=1 verdict=FAIL target_passed=False"
+    },
+    {
+      "id": "06_neg_live_l5_sabotage_l5_05",
+      "passed": true,
+      "detail": "rc=1 verdict=FAIL target_passed=False"
+    },
+    {
+      "id": "07_neg_live_l5_sabotage_l5_06",
+      "passed": true,
+      "detail": "rc=1 verdict=FAIL target_passed=False"
+    },
+    {
+      "id": "08_neg_live_l5_sabotage_l5_07",
+      "passed": true,
+      "detail": "rc=1 verdict=FAIL target_passed=False"
+    },
+    {
+      "id": "09_neg_live_l5_sabotage_l5_08",
+      "passed": true,
+      "detail": "rc=1 verdict=FAIL target_passed=False"
+    },
+    {
+      "id": "10_neg_live_l5_sabotage_l5_09",
+      "passed": true,
+      "detail": "rc=1 verdict=FAIL target_passed=False"
+    },
+    {
+      "id": "11_neg_l5_summary_pass_with_broken_false",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"L5_03_SAME_QUEUE_SINGLE_CONSUMER_SELF_WAIT: broken_negative_control.caught must be tr"
+    },
+    {
+      "id": "12_neg_l5_bool_as_int_coercion",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"L5_01 safe metrics invalid\"\n}"
+    },
+    {
+      "id": "13_neg_l5_missing_cancel_reentrancy_path",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"L5_05 broken path cancel invalid\"\n}"
+    },
+    {
+      "id": "14_neg_l5_claims_cross_region_atomicity",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"L5_07 safe metrics invalid\"\n}"
+    },
+    {
+      "id": "15_neg_l5_dirty_timeout_masked_clean",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"L5_08 safe metrics invalid\"\n}"
+    },
+    {
+      "id": "16_neg_l5_disclaimer_weakened",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"L5 finite_model_disclaimer missing or weakened\"\n}"
+    },
+    {
+      "id": "17_neg_l5_missing_scenario",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"L5 scenarios count mismatch\"\n}"
+    },
+    {
+      "id": "18_neg_l5_sabotage_target_non_null",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"L5 sabotage_target must be null, got 'L5_01_OWNERSHIP_AND_SINGLE_REGION_BINDING'\"\n}"
+    },
+    {
+      "id": "19_neg_jmh_checksum_mismatch",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"JMH checksums are not equal across 5 groups: [-2910256911866312127, -2910256911866312"
+    },
+    {
+      "id": "20_neg_jmh_checksum_bool_coercion",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"JMH checksum for g1RawHost must be strict int\"\n}"
+    },
+    {
+      "id": "21_neg_jmh_g5_zero_alloc",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"G5 negative control must allocate >= 1000 B/op, got 0.0\"\n}"
+    },
+    {
+      "id": "22_neg_jmh_raw_fork_mean_tampered",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"g2StaticDirect: reported score_ns_per_op 100.0 diverges from raw mean 6378.033\"\n}"
+    },
+    {
+      "id": "23_neg_jmh_nan_sample",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"g1RawHost: non-positive or non-finite sample 'NaN'\"\n}"
+    },
+    {
+      "id": "24_neg_jmh_insufficient_forks",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"g3MonomorphicSpi: forks must be >= 3\"\n}"
+    },
+    {
+      "id": "25_neg_jmh_missing_g3_inlining_proof",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"jit_inlining_proof.g3_monomorphic_inlined_hot must be true\"\n}"
+    },
+    {
+      "id": "26_neg_jmh_g1_unexpected_alloc",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"g1RawHost: unexpected hot-path allocation 512.0 B/op\"\n}"
+    },
+    {
+      "id": "27_neg_alloc_wrong_blockpos_16b",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"coh_enabled: BlockPos mean 16.0 != 24.0\"\n}"
+    },
+    {
+      "id": "28_neg_alloc_missing_disclaimer",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"Allocation probe disclaimer missing\"\n}"
+    },
+    {
+      "id": "29_neg_offset_ticks_exit_0_on_unpatched",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"offsetTicks observed_exit_code must be 2 on unpatched U\"\n}"
+    },
+    {
+      "id": "30_neg_offset_ticks_wrong_u_hash",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"offsetTicks u_inner_sha256 mismatch\"\n}"
+    },
+    {
+      "id": "31_neg_offset_ticks_summary_mismatch",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"offset +7 must show 6 changes and inversion on unpatched U\"\n}"
+    },
+    {
+      "id": "32_neg_local_error_line_injected",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"U_idle_1: non-zero ERROR/FATAL lines\"\n}"
+    },
+    {
+      "id": "33_neg_local_u_has_plugins",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"U_idle_1: U must have 0 plugins\"\n}"
+    },
+    {
+      "id": "34_neg_local_t_missing_observer",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"T_load_1: T must load 2 plugins\"\n}"
+    },
+    {
+      "id": "35_neg_local_order_swapped",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"Session ordering/identity mismatch: expected ('U_idle_1', 'U', 'idle', 1)\"\n}"
+    },
+    {
+      "id": "36_neg_local_load_zero_regions",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"U_load_1: load workload must observe >= 1 active Folia region\"\n}"
+    },
+    {
+      "id": "37_neg_local_unloaded_warning",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"T_load_1: unloaded_position_warnings != 0\"\n}"
+    },
+    {
+      "id": "38_neg_local_summary_delta_tampered",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"load T-U mspt delta mismatch\"\n}"
+    },
+    {
+      "id": "39_neg_local_disclaimer_removed",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"local baseline capacity_disclaimer missing or weakened\"\n}"
+    },
+    {
+      "id": "40_neg_audit_open_issue_claimed_in_26_2",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"FOLIA-454: upstream OPEN issue cannot be classified ALREADY_IN_26_2\"\n}"
+    },
+    {
+      "id": "41_neg_audit_dedup_372_reclassified",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"FOLIA-372 must be ALREADY_IN_26_2\"\n}"
+    },
+    {
+      "id": "42_neg_audit_dirty_folia_repo",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"upstream_folia repo verification invalid\"\n}"
+    },
+    {
+      "id": "43_neg_audit_missing_item",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"audit item count mismatch: expected 23\"\n}"
+    },
+    {
+      "id": "44_neg_audit_blocker_cleared",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"FOLIA-454 must retain public_release_blocker=true\"\n}"
+    },
+    {
+      "id": "45_neg_audit_counts_tampered",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"counts_by_classification mismatch: {'ALREADY_IN_26_2': 4, 'REPRODUCIBLE_IN_26_2': 14,"
+    },
+    {
+      "id": "46_neg_audit_invalid_zh_label",
+      "passed": true,
+      "detail": "rc=1 err={\n  \"verdict\": \"FAIL\",\n  \"error\": \"FOLIA-372: classification_zh mismatch\"\n}"
+    },
+    {
+      "id": "47_pos_bash_clean_log",
+      "passed": true,
+      "detail": "rc=0"
+    },
+    {
+      "id": "48_neg_bash_error_log",
+      "passed": true,
+      "detail": "rc=1"
+    },
+    {
+      "id": "49_neg_bash_unreadable_log",
+      "passed": true,
+      "detail": "rc=2"
+    },
+    {
+      "id": "50_neg_bash_grep_rc127_fault_injection",
+      "passed": true,
+      "detail": "rc=2"
+    }
+  ]
+}

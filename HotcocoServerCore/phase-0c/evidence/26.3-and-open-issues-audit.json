@@ -1,0 +1,849 @@
+{
+  "schema_version": "hotcoco.phase0c.26_3_audit_ledger.v1",
+  "generated_utc": "2026-12-13T07:14:07Z",
+  "phase_0c_policy": "AUDIT_ONLY_ZERO_UPSTREAM_PATCHES_APPLIED",
+  "inspected_repositories": {
+    "upstream_folia": {
+      "head": "acf6733ddebcb4b1cd07360d11370c530b8125a2",
+      "clean": true
+    },
+    "upstream_paper": {
+      "head": "5d4f9bd0e4f6b1ef70d07feb411580cef7d1a746",
+      "clean": true
+    }
+  },
+  "total_items": 23,
+  "counts_by_classification": {
+    "ALREADY_IN_26_2": 3,
+    "REPRODUCIBLE_IN_26_2": 14,
+    "NOT_REPRODUCED_IN_26_2": 1,
+    "INSUFFICIENT_EVIDENCE": 5
+  },
+  "public_release_blocker_ids": [
+    "FOLIA-497",
+    "FOLIA-536",
+    "FOLIA-454",
+    "FOLIA-520",
+    "FOLIA-554"
+  ],
+  "items": [
+    {
+      "id": "FOLIA-372",
+      "issue_or_pr": "#372",
+      "group": "ALREADY_IN_26_2_DEDUP",
+      "title": "Map data do not flush to disk on regular autosave",
+      "upstream_state": "closed",
+      "upstream_state_reason": "completed",
+      "upstream_closed_at": "2026-05-27T08:20:01Z",
+      "upstream_title": "Map data do not flush to disk on regular autosave",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/372",
+      "classification": "ALREADY_IN_26_2",
+      "classification_zh": "已含",
+      "evidence_level": "SOURCE_VERIFIED_PRESENT_IN_26_2",
+      "public_release_blocker": false,
+      "phase_0c_action": "DEDUPLICATED_DO_NOT_BACKPORT",
+      "target_phase": "REGRESSION_TEST_ONLY",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "this\\.autoSaveMaps\\(world\\);",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 1944,
+              "snippet_sha256": "4efc5eee42578098",
+              "excerpt": "+        this.autoSaveMaps(world);"
+            }
+          ]
+        },
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "private void autoSaveMaps\\(final ServerLevel world\\)",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 1985,
+              "snippet_sha256": "6696d5628c0b8b47",
+              "excerpt": "+    private void autoSaveMaps(final ServerLevel world) {"
+            }
+          ]
+        }
+      ],
+      "rationale": "autoSaveMaps(world) and its periodic invocation already exist in acf6733 (merged upstream via 44f4aabe). Do not backport again; keep in save/restart regression checks."
+    },
+    {
+      "id": "FOLIA-393",
+      "issue_or_pr": "#393",
+      "group": "ALREADY_IN_26_2_DEDUP",
+      "title": "Crafting slot items kept on death without keepInventory",
+      "upstream_state": "closed",
+      "upstream_state_reason": "completed",
+      "upstream_closed_at": "2025-12-25T03:19:35Z",
+      "upstream_title": "[1.21.8] Keepinv glitch",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/393",
+      "classification": "ALREADY_IN_26_2",
+      "classification_zh": "已含",
+      "evidence_level": "SOURCE_VERIFIED_PRESENT_IN_26_2",
+      "public_release_blocker": false,
+      "phase_0c_action": "DEDUPLICATED_DO_NOT_BACKPORT",
+      "target_phase": "REGRESSION_TEST_ONLY",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "private static void dropOrPlaceInInventory\\(final Player player, final ItemStack carried\\)",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 17210,
+              "snippet_sha256": "6ddd71c5c3637962",
+              "excerpt": "     private static void dropOrPlaceInInventory(final Player player, final ItemStack carried) {"
+            }
+          ]
+        },
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "boolean playerRemovedNotChangingDimension = \\(player\\.getHealth\\(\\) <= 0\\.0f\\)",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 17212,
+              "snippet_sha256": "d4fc10e89e8eea9e",
+              "excerpt": "+        boolean playerRemovedNotChangingDimension = (player.getHealth() <= 0.0f) || (player.isRemoved() && player.getRemovalReason() != Ent"
+            }
+          ]
+        }
+      ],
+      "rationale": "Upstream fix aff1c519 is already present in acf6733. Do not re-apply; keep death/crafting-slot drop check in regression coverage."
+    },
+    {
+      "id": "FOLIA-497",
+      "issue_or_pr": "#497",
+      "upstream_commit": "dbae184e6d178c86c7224e9c959e3d6c69db3b07",
+      "group": "BACKPORT_CANDIDATE_26_3",
+      "title": "Use ConcurrentHashMap for PlayerList.playersByName",
+      "upstream_state": "closed",
+      "upstream_state_reason": null,
+      "upstream_closed_at": "2026-11-17T19:30:34Z",
+      "upstream_title": "Use CHM for playersByName",
+      "upstream_url": "https://github.com/PaperMC/Folia/pull/497",
+      "classification": "REPRODUCIBLE_IN_26_2",
+      "classification_zh": "可复现",
+      "evidence_level": "CODE_PATH_CONFIRMED_IN_26_2",
+      "public_release_blocker": true,
+      "phase_0c_action": "AUDITED_DEFERRED_TO_POST_0D_PR",
+      "target_phase": "POST_0D_INDEPENDENT_PR",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "playersByName = new java\\.util\\.HashMap<>",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 13773,
+              "snippet_sha256": "a646643c3d7277f1",
+              "excerpt": "     private final Map<String,ServerPlayer> playersByName = new java.util.HashMap<>();"
+            }
+          ]
+        }
+      ],
+      "rationale": "acf6733 still declares PlayerList.playersByName as unsynchronized java.util.HashMap despite cross-region concurrent lookups/mutations; 26.3 commit dbae184 switches it to ConcurrentHashMap. Defer to dedicated post-0D PR with prior failing concurrency test."
+    },
+    {
+      "id": "FOLIA-536",
+      "issue_or_pr": "#536",
+      "upstream_commit": "58176eadea4941e494ef54707416c295bc8f0c8a",
+      "group": "BACKPORT_CANDIDATE_26_3",
+      "title": "Use ConcurrentHashMap for CraftPlayer.invertedVisibilityEntities",
+      "upstream_state": "closed",
+      "upstream_state_reason": null,
+      "upstream_closed_at": "2026-11-17T23:02:58Z",
+      "upstream_title": "Use CHM for invertedVisibilityEntities",
+      "upstream_url": "https://github.com/PaperMC/Folia/pull/536",
+      "classification": "REPRODUCIBLE_IN_26_2",
+      "classification_zh": "可复现",
+      "evidence_level": "CODE_PATH_CONFIRMED_IN_26_2",
+      "public_release_blocker": true,
+      "phase_0c_action": "AUDITED_DEFERRED_TO_POST_0D_PR",
+      "target_phase": "POST_0D_INDEPENDENT_PR",
+      "source_evidence": [
+        {
+          "file": "paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java",
+          "pattern": "invertedVisibilityEntities = new HashMap<>",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 239,
+              "snippet_sha256": "b8dd0e48175f08d2",
+              "excerpt": "    private final Map<UUID, Set<WeakReference<Plugin>>> invertedVisibilityEntities = new HashMap<>();"
+            }
+          ]
+        },
+        {
+          "file": "folia-server/paper-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "invertedVisibilityEntities",
+          "absent_verified": true,
+          "matches": []
+        }
+      ],
+      "rationale": "Paper 5d4f9bd0 CraftPlayer.invertedVisibilityEntities uses plain HashMap and Folia acf6733 does not patch it; 26.3 commit 58176ea converts it to CHM. Defer to dedicated post-0D PR."
+    },
+    {
+      "id": "FOLIA-495",
+      "issue_or_pr": "#495",
+      "upstream_commit": "3c50e3dfb9b1926e5f41b6b4c0f96c017176c209",
+      "group": "BACKPORT_CANDIDATE_26_3",
+      "title": "Fix Leashable delayed leash info potentially being out of region",
+      "upstream_state": "closed",
+      "upstream_state_reason": null,
+      "upstream_closed_at": "2026-11-17T20:03:10Z",
+      "upstream_title": "Fix Leashable delayed leash info potentially being out of region",
+      "upstream_url": "https://github.com/PaperMC/Folia/pull/495",
+      "classification": "REPRODUCIBLE_IN_26_2",
+      "classification_zh": "可复现",
+      "evidence_level": "CODE_PATH_CONFIRMED_IN_26_2",
+      "public_release_blocker": false,
+      "phase_0c_action": "AUDITED_DEFERRED_TO_POST_0D_PR",
+      "target_phase": "POST_0D_INDEPENDENT_PR",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "if \\(this instanceof Leashable leashable\\)",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 15113,
+              "snippet_sha256": "b820664b851a591b",
+              "excerpt": "+        if (this instanceof Leashable leashable) {"
+            }
+          ]
+        },
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "delayedLeashInfo",
+          "absent_verified": true,
+          "matches": []
+        }
+      ],
+      "rationale": "acf6733 lacks the 3c50e3d out-of-region guard on delayedLeashInfo. Defer to dedicated post-0D PR with cross-region leash test."
+    },
+    {
+      "id": "FOLIA-540",
+      "issue_or_pr": "#540",
+      "upstream_commit": "466e9cb0915a474063b1b8e08d7ca85d1b505275",
+      "group": "ARCHITECTURAL_AUDIT_26_3",
+      "title": "Rework map holder tracking and unload unused map data",
+      "upstream_state": "closed",
+      "upstream_state_reason": null,
+      "upstream_closed_at": "2026-11-19T00:16:35Z",
+      "upstream_title": "Rework map holder tracking and unload unused map data",
+      "upstream_url": "https://github.com/PaperMC/Folia/pull/540",
+      "classification": "INSUFFICIENT_EVIDENCE",
+      "classification_zh": "证据不足",
+      "evidence_level": "NEEDS_DEDICATED_ARCHITECTURAL_AUDIT",
+      "public_release_blocker": false,
+      "phase_0c_action": "HELD_FOR_PAPER_DEP_AND_MEMORY_AUDIT",
+      "target_phase": "ITERATION_2_ARCHITECTURAL_REVIEW",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "storage\\.read\\(MapItemSavedData\\.type\\(id\\)",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 12042,
+              "snippet_sha256": "a200501e5ab057ae",
+              "excerpt": "+        MapItemSavedData ret = storage.read(MapItemSavedData.type(id), (MapItemSavedData fromDisk) -> {"
+            }
+          ]
+        }
+      ],
+      "rationale": "26.3 commit 466e9cb spans 21 files (+1,035 lines across 3 new map patches) and depends on Paper map PR changes. Distinct from #372 autosave; requires dedicated reload/memory audit before deciding whether to port."
+    },
+    {
+      "id": "FOLIA-454",
+      "issue_or_pr": "#454",
+      "group": "UPSTREAM_OPEN_ISSUE",
+      "title": "Exploit: Crash Server On-Demand - Configuration State Netty Thread Lock",
+      "upstream_state": "open",
+      "upstream_state_reason": null,
+      "upstream_closed_at": null,
+      "upstream_title": "Exploit: Crash Server On-Demand - Configuration State Netty Thread Lock",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/454",
+      "classification": "INSUFFICIENT_EVIDENCE",
+      "classification_zh": "证据不足",
+      "evidence_level": "OPEN_UPSTREAM_REQUIRES_FUZZ_REPRO",
+      "public_release_blocker": true,
+      "phase_0c_action": "RETAIN_PUBLIC_RELEASE_RESTRICTION",
+      "target_phase": "ITERATION_2_SECURITY_ISOLATION",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "class ServerConfigurationPacketListenerImpl",
+          "match_count_shown": 2,
+          "matches": [
+            {
+              "line": 13035,
+              "snippet_sha256": "eca3388bd487d7f9",
+              "excerpt": "@@ -53,6 +53,7 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis"
+            },
+            {
+              "line": 13043,
+              "snippet_sha256": "70ef4f905db77af4",
+              "excerpt": "@@ -205,13 +206,40 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis"
+            }
+          ]
+        }
+      ],
+      "rationale": "Still OPEN upstream; acf6733 config-phase handoff exists, but exact Netty thread-lock exploit has not yet been reproduced with adversarial client traffic in 0C. Retains public-release restriction until reproduced and mitigated."
+    },
+    {
+      "id": "FOLIA-520",
+      "issue_or_pr": "#520",
+      "group": "UPSTREAM_OPEN_ISSUE",
+      "title": "[Exploit] Spamming ServerboundFinishConfigurationPacket causes chunk lag & TPS drops",
+      "upstream_state": "open",
+      "upstream_state_reason": null,
+      "upstream_closed_at": null,
+      "upstream_title": "[Exploit] Spamming ServerboundFinishConfigurationPacket causes chunk lag & TPS drops",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/520",
+      "classification": "INSUFFICIENT_EVIDENCE",
+      "classification_zh": "证据不足",
+      "evidence_level": "OPEN_UPSTREAM_REQUIRES_PACKET_SPAM_REPRO",
+      "public_release_blocker": true,
+      "phase_0c_action": "RETAIN_PUBLIC_RELEASE_RESTRICTION",
+      "target_phase": "ITERATION_2_SECURITY_ISOLATION",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "scheduleTickingState\\(",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 13064,
+              "snippet_sha256": "1883c015756008d3",
+              "excerpt": "+            world.moonrise$getChunkTaskScheduler().scheduleTickingState("
+            }
+          ]
+        }
+      ],
+      "rationale": "Still OPEN upstream; requires dedicated protocol-spam fuzzing on 26.2 to confirm whether packet rate/state-machine limits allow repeated chunk scheduling. Retains public-release restriction."
+    },
+    {
+      "id": "FOLIA-470",
+      "issue_or_pr": "#470",
+      "group": "UPSTREAM_OPEN_ISSUE",
+      "title": "Note blocks (and related tripwire) do not respond to redstone / pitch interaction",
+      "upstream_state": "open",
+      "upstream_state_reason": null,
+      "upstream_closed_at": null,
+      "upstream_title": "Note blocks do not respond to redstone and pitch never changes on player interaction",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/470",
+      "classification": "INSUFFICIENT_EVIDENCE",
+      "classification_zh": "证据不足",
+      "evidence_level": "OPEN_UPSTREAM_REQUIRES_LIVE_REDSTONE_REPRO",
+      "public_release_blocker": false,
+      "phase_0c_action": "TRACKED_FOR_ITERATION_2_REDSTONE_MATRIX",
+      "target_phase": "ITERATION_2_REDSTONE_PARITY",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "NoteBlock",
+          "absent_verified": true,
+          "matches": []
+        }
+      ],
+      "rationale": "Still OPEN upstream; NoteBlock is not directly modified in acf6733 0001 patch (may interact with Paper/0004 block-update boundary). Needs dedicated live 26.2 redstone dual-end test in Iteration 2."
+    },
+    {
+      "id": "FOLIA-531",
+      "issue_or_pr": "#531",
+      "group": "UPSTREAM_OPEN_ISSUE",
+      "title": "Players' packets are handled in region list order, not arrival order",
+      "upstream_state": "open",
+      "upstream_state_reason": null,
+      "upstream_closed_at": null,
+      "upstream_title": "Players' packets are handled in region list order, not arrival order",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/531",
+      "classification": "REPRODUCIBLE_IN_26_2",
+      "classification_zh": "可复现",
+      "evidence_level": "CODE_PATH_CONFIRMED_IN_26_2",
+      "public_release_blocker": false,
+      "phase_0c_action": "DOCUMENTED_IN_BACKLOG",
+      "target_phase": "ITERATION_3_SCHEDULER_AND_IO",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "private final CopyOnWriteArrayList<Connection> connections",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 1610,
+              "snippet_sha256": "f92efb595dc8b22d",
+              "excerpt": "+    private final CopyOnWriteArrayList<Connection> connections = new CopyOnWriteArrayList<>();"
+            }
+          ]
+        }
+      ],
+      "rationale": "Still OPEN upstream; acf6733 RegionizedWorldData stores per-region connections in CopyOnWriteArrayList iterated by list/join order rather than packet arrival timestamp."
+    },
+    {
+      "id": "FOLIA-554",
+      "issue_or_pr": "#554",
+      "group": "UPSTREAM_OPEN_ISSUE",
+      "title": "Crash 'World mismatch' in LivingEntity#hurtServer on cross-world teleportAsync inside EntityDamageEvent",
+      "upstream_state": "open",
+      "upstream_state_reason": null,
+      "upstream_closed_at": null,
+      "upstream_title": "Server crash: \"World mismatch\" in LivingEntity#hurtServer when a plugin calls teleportAsync to another world from inside EntityDamageEvent (fatal via ender pearl landing)",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/554",
+      "classification": "REPRODUCIBLE_IN_26_2",
+      "classification_zh": "可复现",
+      "evidence_level": "CODE_PATH_CONFIRMED_IN_26_2",
+      "public_release_blocker": true,
+      "phase_0c_action": "RETAIN_PUBLIC_RELEASE_RESTRICTION",
+      "target_phase": "ITERATION_4_COMPAT_AND_EVENTS",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "public final boolean hurtServer\\(",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 16435,
+              "snippet_sha256": "ecec355260a86a5e",
+              "excerpt": "     public final boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {"
+            }
+          ]
+        },
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "player\\.hurtServer\\(player\\.level\\(\\), player\\.damageSources\\(\\)\\.enderPearl",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 16883,
+              "snippet_sha256": "ba70e1f705b346cd",
+              "excerpt": "+                            player.hurtServer(player.level(), player.damageSources().enderPearl().eventEntityDamager(player), 5.0F); // Cra"
+            }
+          ]
+        }
+      ],
+      "rationale": "Still OPEN upstream; acf6733 hurtServer/enderPearl damage call path lacks cross-world post-event ownership re-verification. Retains restriction for cross-world teleport plugins."
+    },
+    {
+      "id": "FOLIA-546",
+      "issue_or_pr": "#546",
+      "group": "UPSTREAM_OPEN_ISSUE",
+      "title": "PlayerChangedWorldEvent is not called on Folia async teleport/portal/respawn paths",
+      "upstream_state": "open",
+      "upstream_state_reason": null,
+      "upstream_closed_at": null,
+      "upstream_title": "PlayerChangedWorldEvent is not called",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/546",
+      "classification": "REPRODUCIBLE_IN_26_2",
+      "classification_zh": "可复现",
+      "evidence_level": "CODE_PATH_CONFIRMED_IN_26_2",
+      "public_release_blocker": false,
+      "phase_0c_action": "DOCUMENTED_FOR_ITERATION_4_COMPAT",
+      "target_phase": "ITERATION_4_COMPAT_AND_EVENTS",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "PlayerChangedWorldEvent",
+          "absent_verified": true,
+          "matches": []
+        },
+        {
+          "file": "folia-server/paper-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "PlayerChangedWorldEvent",
+          "absent_verified": true,
+          "matches": []
+        }
+      ],
+      "rationale": "Still OPEN upstream; zero PlayerChangedWorldEvent dispatch exists in Folia acf6733 async teleport/portal/respawn patches."
+    },
+    {
+      "id": "FOLIA-490",
+      "issue_or_pr": "#490",
+      "group": "UPSTREAM_OPEN_ISSUE",
+      "title": "PlayerTeleportEvent does not fire for most teleports",
+      "upstream_state": "open",
+      "upstream_state_reason": null,
+      "upstream_closed_at": null,
+      "upstream_title": "PlayerTeleportEvent does not fire for most teleports",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/490",
+      "classification": "REPRODUCIBLE_IN_26_2",
+      "classification_zh": "可复现",
+      "evidence_level": "CODE_PATH_CONFIRMED_IN_26_2",
+      "public_release_blocker": false,
+      "phase_0c_action": "DOCUMENTED_FOR_ITERATION_4_COMPAT",
+      "target_phase": "ITERATION_4_COMPAT_AND_EVENTS",
+      "source_evidence": [
+        {
+          "file": "folia-server/paper-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "protected boolean teleport0\\(Location location, org\\.bukkit\\.event\\.player\\.PlayerTeleportEvent\\.TeleportCause",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 3146,
+              "snippet_sha256": "6cd3ed3b16005088",
+              "excerpt": "     protected boolean teleport0(Location location, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause cause, io.papermc.paper.entity"
+            }
+          ]
+        }
+      ],
+      "rationale": "Still OPEN upstream; acf6733 async teleport paths bypass PlayerTeleportEvent for most teleport causes while synchronous CraftPlayer#teleport0 unconditionally throws."
+    },
+    {
+      "id": "FOLIA-545",
+      "issue_or_pr": "#545",
+      "group": "UPSTREAM_OPEN_ISSUE",
+      "title": "Environment attributes read from another world's region use global region samplers",
+      "upstream_state": "open",
+      "upstream_state_reason": null,
+      "upstream_closed_at": null,
+      "upstream_title": "Environment attributes read from another world's region use the global region's samplers",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/545",
+      "classification": "REPRODUCIBLE_IN_26_2",
+      "classification_zh": "可复现",
+      "evidence_level": "CODE_PATH_CONFIRMED_IN_26_2",
+      "public_release_blocker": false,
+      "phase_0c_action": "DOCUMENTED_IN_BACKLOG",
+      "target_phase": "ITERATION_2_CROSS_WORLD_SAFETY",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "if \\(worldData\\.attributeSamplers == null\\)",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 14363,
+              "snippet_sha256": "6beb8865f7e92048",
+              "excerpt": "+        if (worldData.attributeSamplers == null) {"
+            }
+          ]
+        }
+      ],
+      "rationale": "Still OPEN upstream; acf6733 EnvironmentAttributeSystem.java binds per-region samplers to current RegionizedWorldData and falls back to shared global samplers on cross-world reads."
+    },
+    {
+      "id": "FOLIA-453",
+      "issue_or_pr": "#453",
+      "group": "UPSTREAM_OPEN_ISSUE",
+      "title": "End portal teleports player riding vehicle to world spawn / bypasses Bukkit portal events",
+      "upstream_state": "open",
+      "upstream_state_reason": null,
+      "upstream_closed_at": null,
+      "upstream_title": "End portal teleports player riding a vehicle to world spawn instead of respawn point (Bukkit portal events bypassed in async portal path)",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/453",
+      "classification": "REPRODUCIBLE_IN_26_2",
+      "classification_zh": "可复现",
+      "evidence_level": "CODE_PATH_CONFIRMED_IN_26_2",
+      "public_release_blocker": false,
+      "phase_0c_action": "DOCUMENTED_FOR_ITERATION_2_AND_4",
+      "target_phase": "ITERATION_2_PORTAL_MATRIX",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "useFromRootVehicle \\? realFrom\\.getRootVehicle\\(\\) : realFrom",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 3709,
+              "snippet_sha256": "95ac80ea48569e84",
+              "excerpt": "+                        (useFromRootVehicle ? realFrom.getRootVehicle() : realFrom).teleportAsync("
+            }
+          ]
+        }
+      ],
+      "rationale": "Still OPEN upstream; acf6733 async portal path teleports root vehicle via teleportAsync without firing Bukkit portal/respawn location hooks."
+    },
+    {
+      "id": "FOLIA-441",
+      "issue_or_pr": "#441",
+      "group": "UPSTREAM_OPEN_ISSUE",
+      "title": "Teleporting an entity does not preserve motion",
+      "upstream_state": "open",
+      "upstream_state_reason": null,
+      "upstream_closed_at": null,
+      "upstream_title": "Teleporting an entity does not preserve motion",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/441",
+      "classification": "REPRODUCIBLE_IN_26_2",
+      "classification_zh": "可复现",
+      "evidence_level": "CODE_PATH_CONFIRMED_IN_26_2",
+      "public_release_blocker": false,
+      "phase_0c_action": "DOCUMENTED_IN_BACKLOG",
+      "target_phase": "ITERATION_2_PORTAL_MATRIX",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "ServerPlayer\\.this\\.setDeltaMovement\\(Vec3\\.ZERO\\)",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 12571,
+              "snippet_sha256": "3ba669eab0fd42bd",
+              "excerpt": "+            ServerPlayer.this.setDeltaMovement(Vec3.ZERO);"
+            }
+          ]
+        }
+      ],
+      "rationale": "Still OPEN upstream; acf6733 async teleport path explicitly zeroes delta movement on ServerPlayer instead of preserving relative motion."
+    },
+    {
+      "id": "FOLIA-353",
+      "issue_or_pr": "#353",
+      "group": "UPSTREAM_OPEN_ISSUE",
+      "title": "Region ticker disables before plugins, disallowing plugin world cleanups on shutdown",
+      "upstream_state": "open",
+      "upstream_state_reason": null,
+      "upstream_closed_at": null,
+      "upstream_title": "Region ticker disables before plugins, disallowing plugin cleanups in the world",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/353",
+      "classification": "REPRODUCIBLE_IN_26_2",
+      "classification_zh": "可复现",
+      "evidence_level": "CODE_PATH_AND_L5_MODEL_CONFIRMED",
+      "public_release_blocker": false,
+      "phase_0c_action": "MODELED_IN_L5_08_DEFERRED_TO_ITERATION_4",
+      "target_phase": "ITERATION_4_COMPAT_SHUTDOWN_DRAIN",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "Awaiting scheduler termination",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 1245,
+              "snippet_sha256": "19401715e0493fa6",
+              "excerpt": "+        LOGGER.info(\"Awaiting scheduler termination for 60s...\");"
+            }
+          ]
+        }
+      ],
+      "rationale": "Still OPEN upstream; confirmed in acf6733 RegionShutdownThread (halts scheduler before plugin world cleanup). Concurrency counterexample & safe drain/dirty-timeout contract verified in Phase 0C L5_08."
+    },
+    {
+      "id": "FOLIA-474",
+      "issue_or_pr": "#474",
+      "group": "LOCAL_QUANTIFICATION_AND_HISTORY",
+      "title": "Global region sync block during config phase transition (orig. 26.1.2, closed by reporter)",
+      "upstream_state": "closed",
+      "upstream_state_reason": "completed",
+      "upstream_closed_at": "2026-07-19T11:02:58Z",
+      "upstream_title": "Code Defect Report",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/474",
+      "classification": "INSUFFICIENT_EVIDENCE",
+      "classification_zh": "证据不足",
+      "evidence_level": "CLOSED_BY_REPORTER_NO_UPSTREAM_COMMIT",
+      "public_release_blocker": false,
+      "phase_0c_action": "TRACKED_FOR_SLOW_PROXY_REPRO_IN_ITERATION_2",
+      "target_phase": "ITERATION_2_NETTY_AND_PROXY_TEST",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "ServerConfigurationPacketListenerImpl",
+          "match_count_shown": 3,
+          "matches": [
+            {
+              "line": 1859,
+              "snippet_sha256": "9536863c9b625809",
+              "excerpt": "+        if (conn.getPacketListener() instanceof net.minecraft.server.network.ServerConfigurationPacketListenerImpl configurationPacketListe"
+            },
+            {
+              "line": 7918,
+              "snippet_sha256": "7d9de8fc01038fa6",
+              "excerpt": "+            } else if (listener instanceof net.minecraft.server.network.ServerConfigurationPacketListenerImpl || listener instanceof net.mi"
+            },
+            {
+              "line": 13019,
+              "snippet_sha256": "54bd14ea483fbb7b",
+              "excerpt": "+        } else if (this instanceof ServerConfigurationPacketListenerImpl configurationPacketListener) {"
+            }
+          ]
+        }
+      ],
+      "rationale": "Originally reported on 26.1.2 behind TCPShield/Velocity proxy; closed on 2026-07-19 by reporter with commit=None. Requires isolated 26.2 slow-connection reproduction before touching global-region config handoff."
+    },
+    {
+      "id": "FOLIA-469",
+      "issue_or_pr": "#469",
+      "group": "UPSTREAM_FEATURE_PROPOSAL",
+      "title": "Feature request: Option to couple Nether-Overworld portal-linked regions to same thread",
+      "upstream_state": "open",
+      "upstream_state_reason": null,
+      "upstream_closed_at": null,
+      "upstream_title": "Option to couple Nether-Overworld portal-linked regions to the same thread",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/469",
+      "classification": "NOT_REPRODUCED_IN_26_2",
+      "classification_zh": "未复现",
+      "evidence_level": "FEATURE_REQUEST_NOT_DEFECT",
+      "public_release_blocker": false,
+      "phase_0c_action": "DEFERRED_TO_ITERATION_3_SCHEDULER_DESIGN",
+      "target_phase": "ITERATION_3_SCHEDULER_PROTOTYPE",
+      "source_evidence": [],
+      "rationale": "Feature proposal (not a 26.2 crash/bug); cross-dimension farm coupling will be evaluated in Iteration 3 alongside ADR-002 paired benchmarks."
+    },
+    {
+      "id": "FOLIA-530",
+      "issue_or_pr": "#530",
+      "group": "LOCAL_HOTSPOT_QUANTIFICATION",
+      "title": "Region threads block on per-world PoiManager villageDistanceTracker monitor",
+      "upstream_state": "closed",
+      "upstream_state_reason": "completed",
+      "upstream_closed_at": "2026-11-06T08:14:00Z",
+      "upstream_title": "Region threads block on the per-world PoiManager village distance monitor",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/530",
+      "classification": "REPRODUCIBLE_IN_26_2",
+      "classification_zh": "可复现",
+      "evidence_level": "CODE_PATH_CONFIRMED_IN_26_2_MULTI_THREAD_CONTENTION_UNMEASURED_ON_2VCPU",
+      "public_release_blocker": false,
+      "phase_0c_action": "LOCAL_2VCPU_JFR_TRACKED_MULTI_THREAD_DEFERRED",
+      "target_phase": "ITERATION_2_OR_3_MULTI_THREAD_BENCH",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "synchronized \\(this\\.villageDistanceTracker\\)",
+          "match_count_shown": 3,
+          "matches": [
+            {
+              "line": 16258,
+              "snippet_sha256": "cba6596581c4193a",
+              "excerpt": "+        synchronized (this.villageDistanceTracker) { // Folia - region threading"
+            },
+            {
+              "line": 16272,
+              "snippet_sha256": "cba6596581c4193a",
+              "excerpt": "+        synchronized (this.villageDistanceTracker) { // Folia - region threading"
+            },
+            {
+              "line": 16285,
+              "snippet_sha256": "cba6596581c4193a",
+              "excerpt": "+        synchronized (this.villageDistanceTracker) { // Folia - region threading"
+            }
+          ]
+        }
+      ],
+      "rationale": "synchronized(this.villageDistanceTracker) IS present in acf6733 across updateDistanceTracking/sectionsToVillage/tick (closed by reporter with commit=None). External 31-36% contention came from 26.3 DEV 95-player/44-thread server; on 2-vCPU (1 tick thread) local baseline contention is structurally 0ms -> do NOT extrapolate or optimize before multi-thread 26.2 measurement + freshness regression."
+    },
+    {
+      "id": "FOLIA-291",
+      "issue_or_pr": "#291",
+      "group": "LOCAL_HOTSPOT_QUANTIFICATION",
+      "title": "ThreadedRegionizer per-world StampedLock contention",
+      "upstream_state": "open",
+      "upstream_state_reason": "reopened",
+      "upstream_closed_at": null,
+      "upstream_title": "Lock Contention issue",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/291",
+      "classification": "REPRODUCIBLE_IN_26_2",
+      "classification_zh": "可复现",
+      "evidence_level": "CODE_PATH_CONFIRMED_IN_26_2_MULTI_THREAD_CONTENTION_UNMEASURED_ON_2VCPU",
+      "public_release_blocker": false,
+      "phase_0c_action": "LOCAL_2VCPU_JFR_TRACKED_MULTI_THREAD_DEFERRED",
+      "target_phase": "ITERATION_3_HIGH_CORE_STRESS",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "private final StampedLock regionLock = new StampedLock\\(\\);",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 3799,
+              "snippet_sha256": "5b29ea7664383824",
+              "excerpt": "+    private final StampedLock regionLock = new StampedLock();"
+            }
+          ]
+        }
+      ],
+      "rationale": "Still OPEN (reopened) upstream; single per-world StampedLock regionLock IS present in acf6733. Requires multi-thread elytra/split-merge stress profiling + Lincheck before any fine-grained lock rework."
+    },
+    {
+      "id": "FOLIA-327",
+      "issue_or_pr": "#327",
+      "group": "LOCAL_HOTSPOT_QUANTIFICATION",
+      "title": "Issue with removing player | Ticking player entity on disconnect",
+      "upstream_state": "closed",
+      "upstream_state_reason": "completed",
+      "upstream_closed_at": "2026-11-19T01:32:38Z",
+      "upstream_title": "Issue with removing player | Ticking player entity",
+      "upstream_url": "https://github.com/PaperMC/Folia/issues/327",
+      "classification": "ALREADY_IN_26_2",
+      "classification_zh": "已含",
+      "evidence_level": "GIT_ANCESTRY_VERIFIED_PAPER_13616_IN_5D4F9BD0",
+      "public_release_blocker": false,
+      "phase_0c_action": "DEDUPLICATED_KEEP_LOGOUT_STRESS_TEST_IN_ITERATION_2",
+      "target_phase": "ITERATION_2_DISCONNECT_IO_BENCH",
+      "source_evidence": [
+        {
+          "repo": "PaperMC/Paper",
+          "commit_sha": "8021488ef48a4aae5246cd3d2f97b8573bffdad9",
+          "commit_subject": "Disconnect State Fixes (#13616)",
+          "is_ancestor_of_5d4f9bd0": true
+        },
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "diff --git a/net/minecraft/server/players/PlayerList\\.java",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 13755,
+              "snippet_sha256": "80df853a4d9be970",
+              "excerpt": "diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java"
+            }
+          ]
+        }
+      ],
+      "rationale": "Closed by jpenilla (2026-11-19): PaperMC/Paper#13616 (8021488ef) removed disconnect doTick and is cryptographically verified via git merge-base --is-ancestor to be in Paper 5d4f9bd0 / Folia 26.2. Single 5.26s watchdog comment sample cannot be treated as pure disk-write cost; concurrent logout/relogin I/O stress remains in Iteration 2."
+    },
+    {
+      "id": "HOTCOCO-F1-OFFSET-TICKS",
+      "issue_or_pr": "LevelChunkTicks.offsetTicks()",
+      "group": "PHASE_0D_FIRST_FIX_TARGET",
+      "title": "LevelChunkTicks.offsetTicks() drops TickPriority on non-zero region time offset",
+      "upstream_state": "unpatched_in_acf6733",
+      "upstream_state_reason": null,
+      "upstream_closed_at": null,
+      "upstream_title": "LevelChunkTicks.offsetTicks() uses 4-arg ScheduledTick ctor defaulting to TickPriority.NORMAL",
+      "upstream_url": "https://github.com/PaperMC/Folia/blob/acf6733ddebcb4b1cd07360d11370c530b8125a2/folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch#L20071-L20083",
+      "classification": "REPRODUCIBLE_IN_26_2",
+      "classification_zh": "可复现",
+      "evidence_level": "RUNTIME_REPRODUCED_IN_26_2",
+      "public_release_blocker": false,
+      "phase_0c_action": "UNPATCHED_BASELINE_CONFIRMED_RESERVED_FOR_PHASE_0D_F1",
+      "target_phase": "PHASE_0D_CANDIDATE_F1",
+      "source_evidence": [
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "public void offsetTicks\\(final long offset\\)",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 20071,
+              "snippet_sha256": "9663e3763034361c",
+              "excerpt": "+    public void offsetTicks(final long offset) {"
+            }
+          ]
+        },
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "entry\\.type\\(\\), entry\\.pos\\(\\), entry\\.triggerTick\\(\\) \\+ offset, entry\\.subTickOrder\\(\\)",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 20079,
+              "snippet_sha256": "7f62e60dd668cc06",
+              "excerpt": "+                entry.type(), entry.pos(), entry.triggerTick() + offset, entry.subTickOrder()"
+            }
+          ]
+        }
+      ],
+      "runtime_probe_evidence": {
+        "probe_class": "io.hotcoco.verify.l6.OffsetTicksUnpatchedBaselineProbe",
+        "exit_code": 2,
+        "total_priority_changes": 12,
+        "total_order_inversions": 2
+      },
+      "rationale": "Confirmed BOTH in acf6733 source (L20071-20083) AND at runtime on unmodified Baseline U (exit code 2: 12 priority changes across +/-7, 2 budget=1 HIGH/NORMAL inversions). Strictly untouched in Phase 0C; sole target for Phase 0D Candidate F1."
+    }
+  ]
+}

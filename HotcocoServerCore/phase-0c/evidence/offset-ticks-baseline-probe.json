@@ -1,0 +1,45 @@
+{
+  "schema_version": "hotcoco.phase0c.offset_ticks_baseline.v1",
+  "jdk_version": "25.0.5.1",
+  "total_priority_changes": 12,
+  "total_order_inversions": 2,
+  "defect_reproduced": true,
+  "expected_exit_code_on_unpatched_U": 2,
+  "cases": [
+    {
+      "offset": 0,
+      "priority_levels_tested": 7,
+      "priority_changes": 0,
+      "budget1_first_out": "HIGH_SECOND_INSERTED",
+      "budget1_second_out": "NORMAL_FIRST_INSERTED",
+      "budget1_first_sub_tick_order": 2,
+      "budget1_second_sub_tick_order": 1,
+      "high_before_normal_inverted": false
+    },
+    {
+      "offset": 7,
+      "priority_levels_tested": 7,
+      "priority_changes": 6,
+      "budget1_first_out": "NORMAL_FIRST_INSERTED",
+      "budget1_second_out": "HIGH_SECOND_INSERTED",
+      "budget1_first_sub_tick_order": 1,
+      "budget1_second_sub_tick_order": 2,
+      "high_before_normal_inverted": true
+    },
+    {
+      "offset": -7,
+      "priority_levels_tested": 7,
+      "priority_changes": 6,
+      "budget1_first_out": "NORMAL_FIRST_INSERTED",
+      "budget1_second_out": "HIGH_SECOND_INSERTED",
+      "budget1_first_sub_tick_order": 1,
+      "budget1_second_sub_tick_order": 2,
+      "high_before_normal_inverted": true
+    }
+  ],
+  "u_outer_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+  "u_inner_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+  "observed_exit_code": 2,
+  "l6_bench_jar_sha256": "b35830e140a6dbc35203044ed71442a8041cf343d3a59bc95cc35f1eb0c94095",
+  "phase_0c_boundary_note": "Confirms Baseline U (acf6733) remains UNPATCHED in Phase 0C (exit code 2, 12 priority changes, 2 budget=1 HIGH/NORMAL inversions). Reserved solely for Phase 0D Candidate F1."
+}
