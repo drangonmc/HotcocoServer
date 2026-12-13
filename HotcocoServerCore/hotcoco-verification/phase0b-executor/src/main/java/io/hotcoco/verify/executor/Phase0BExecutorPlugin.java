@@ -138,6 +138,7 @@ public final class Phase0BExecutorPlugin extends JavaPlugin implements Listener 
         }
 
         final boolean placeRepeater = "POSITIVE_REPEATER".equals(scenario);
+        final boolean removeAcceptMidWindow = "INFRA_MISSING_ACCEPT".equals(scenario);
         final String expectedOutcome = placeRepeater ? "POSITIVE_SIGNAL_PASS" : "NEGATIVE_BROKEN_REJECT";
 
         // Fixed single-region coordinates inside chunk (2, 2) (well inside grid cell (0,0) for grid-exponent=4)
@@ -230,7 +231,15 @@ public final class Phase0BExecutorPlugin extends JavaPlugin implements Listener 
                 final boolean dupAckRejected = !observerPort.acknowledgeStartTriggerOnOwnerThread(runId, caseId, caseGen);
                 final boolean staleAckRejected = !observerPort.acknowledgeStartTriggerOnOwnerThread(runId, caseId, caseGen - 1L);
 
-                // Poll until observer finishes full >= 16 valid logical ticks window
+                if (removeAcceptMidWindow) {
+                    // Live Phase 0B-R2 control: remove observed ACCEPT target at T0+2 to prove observer immediately
+                    // aborts with INFRASTRUCTURE_FAILURE instead of logging fake zero-signal ACCEPT ticks.
+                    Bukkit.getRegionScheduler().runDelayed(this, world, cx, cz, breakTask -> {
+                        serverLevel.setBlock(new BlockPos(baseX + 4, baseY, baseZ), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                    }, 2L);
+                }
+
+                // Poll until observer finishes full >= 16 valid logical ticks window (or aborts on infra failure)
                 final AtomicInteger watchTicks = new AtomicInteger(0);
                 Bukkit.getRegionScheduler().runAtFixedRate(this, world, cx, cz, waitDone -> {
                     final int wt = watchTicks.incrementAndGet();

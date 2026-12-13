@@ -1,35 +1,36 @@
 {
-  "run_id": "phase0b-r1-20261212T1639Z",
+  "run_id": "phase0b-r2-20261213T0432Z",
   "mode": "NATURAL_RUN_OBSERVED",
   "mode_disclaimer": "Natural-run read-only observation only; NOT controlled stepping and NOT full controlled L4.",
   "folia_phase_order_empirical_note": "In Folia 26.2, RegionScheduler.tick() runs BEFORE level.tick() / tickTime() / blockLevelTicks.tick(redstoneGameTime). Therefore a 1-delay repeater triggered in RegionScheduler at (localTick=T0, redstoneTime=R0) fires at (localTick=T0+1, redstoneTime=R0+2): exact +2 redstone game ticks delay and +1 region logical tick.",
+  "r2_missing_accept_control_note": "Phase 0B-R2 adds a 4th live Candidate T session (infra-missing-accept) that removes ACCEPT [36,100,32] at T0+2 to prove Phase0BObserverPlugin immediately aborts fail-closed with INFRASTRUCTURE_FAILURE rather than emitting fake zero-signal ACCEPT ticks.",
   "sessions": {
     "positive_repeater_signal": {
       "session_label": "positive",
       "bound_identities": {
         "baseline_U_outer_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
         "baseline_U_inner_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
-        "observer_jar_sha256": "cdfb859fdff04f5733dde28ab1422310935fe259a6c0dc810e977ba59cdee302",
-        "executor_jar_sha256": "45e4dbf67351e46aaddec28fd61145abafc6659e08ebe373cb54115cae064ade",
-        "observer_trace_jsonl_sha256": "e7d101148aab90a6a70b2e684ce96109a83634b45ac62bd2ae249dd08f59ec28"
+        "observer_jar_sha256": "7f1f79f596e2b5ec4df76684e03c3a3db5fd06b58479db0c2abc363abb742151",
+        "executor_jar_sha256": "8984f424ab62e3ff7c432a70df12836037f72a7cb23ba71996e5c640be722dfb",
+        "observer_trace_jsonl_sha256": "09a2fd19843e1a844f534eaa2b10bfd82842de166446f60a5d6c79d0340315a3"
       },
       "error_log_count": 0,
       "fatal_log_count": 0,
       "sanitized_console_summary": {
-        "bootstrap_folia": "[16:40:56 INFO]: [bootstrap] Loading Folia 26.2-DEV-HEAD@acf6733 (1970-01-01T00:00:00Z) for Minecraft 26.2",
-        "plugins_initialized": "[16:40:56 INFO]: [PluginInitializerManager] Initialized 2 plugins",
-        "observer_enabled": "[16:41:14 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Enabled read-only observer and registered ReadOnlyObserverPort SPI",
-        "executor_enabled": "[16:41:14 INFO]: [HotcocoPhase0BExecutor] [Phase0B-Executor] Enabled separate fixture executor (SPI bound cleanly)",
-        "scheduler_init": "[16:41:08 INFO]: [io.papermc.paper.threadedregions.TickRegions] Initialised EDF Folia scheduler with initial 1 target thread(s)",
-        "done_line": "[16:41:15 INFO]: Done (20.313s)! For help, type \"help\"",
-        "readiness_line": "[16:41:16 INFO]: [HotcocoPhase0BExecutor] [Phase0B-Executor] Readiness handshake READY on attempt 17 (regionId=0, tick=34)",
-        "start_log_line": "[16:41:17 INFO]: Test start (at BlockPos{x=32, y=100, z=32}): HOTCOCO_START_TRIGGERED",
-        "input_wire_log_line": "[16:41:17 INFO]: Test log (at BlockPos{x=33, y=100, z=34}): HOTCOCO_INPUT_WIRE_ACTIVATED",
-        "observer_finalized": "[16:41:18 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Finalized phase0b-r1-positive-20261212T164044Z::repeater_signal ready=true trigger=true input=true validTicks=16 output=true redstoneDelay=2 logicalDelay=1 failure=",
-        "shutdown_saved": "[16:41:19 INFO]: All RegionFile I/O tasks to complete"
+        "bootstrap_folia": "[04:31:57 INFO]: [bootstrap] Loading Folia 26.2-DEV-HEAD@acf6733 (1970-01-01T00:00:00Z) for Minecraft 26.2",
+        "plugins_initialized": "[04:31:57 INFO]: [PluginInitializerManager] Initialized 2 plugins",
+        "observer_enabled": "[04:32:15 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Enabled read-only observer and registered ReadOnlyObserverPort SPI",
+        "executor_enabled": "[04:32:15 INFO]: [HotcocoPhase0BExecutor] [Phase0B-Executor] Enabled separate fixture executor (SPI bound cleanly)",
+        "scheduler_init": "[04:32:10 INFO]: [io.papermc.paper.threadedregions.TickRegions] Initialised EDF Folia scheduler with initial 1 target thread(s)",
+        "done_line": "[04:32:16 INFO]: Done (20.125s)! For help, type \"help\"",
+        "readiness_line": "[04:32:18 INFO]: [HotcocoPhase0BExecutor] [Phase0B-Executor] Readiness handshake READY on attempt 15 (regionId=0, tick=30)",
+        "start_log_line": "[04:32:18 INFO]: Test start (at BlockPos{x=32, y=100, z=32}): HOTCOCO_START_TRIGGERED",
+        "input_wire_log_line": "[04:32:18 INFO]: Test log (at BlockPos{x=33, y=100, z=34}): HOTCOCO_INPUT_WIRE_ACTIVATED",
+        "observer_finalized": "[04:32:19 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Finalized phase0b-r2-positive-20261213T043147Z::repeater_signal ready=true trigger=true input=true validTicks=16 output=true redstoneDelay=2 logicalDelay=1 failure=",
+        "shutdown_saved": "[04:32:20 INFO]: All RegionFile I/O tasks to complete"
       },
       "executor_receipt": {
-        "run_id": "phase0b-r1-positive-20261212T164044Z",
+        "run_id": "phase0b-r2-positive-20261213T043147Z",
         "case_id": "repeater_signal",
         "case_generation": 1,
         "scenario": "POSITIVE_REPEATER",
@@ -45,17 +46,17 @@
       "observer_report": {
         "schema_version": "hotcoco-phase0b-v1",
         "mode": "NATURAL_RUN_OBSERVED",
-        "run_id": "phase0b-r1-positive-20261212T164044Z",
+        "run_id": "phase0b-r2-positive-20261213T043147Z",
         "case_id": "repeater_signal",
         "case_generation": 1,
         "expected_outcome": "POSITIVE_SIGNAL_PASS",
-        "world_uid": "e327b73b-f964-4ed1-a7ea-f2c72be0fc18",
+        "world_uid": "aed6a5e5-c324-464b-bc92-00a0a77b40bc",
         "initial_region_id": 0,
         "readiness_confirmed": true,
         "trigger_confirmed": true,
         "input_signal_observed": true,
-        "trigger_logical_tick_t0": 36,
-        "trigger_redstone_time_t0": 36,
+        "trigger_logical_tick_t0": 32,
+        "trigger_redstone_time_t0": 32,
         "valid_logical_ticks_observed": 16,
         "min_required_logical_ticks": 16,
         "topology_discontinuity_detected": false,
@@ -64,20 +65,20 @@
         "duplicate_trigger_rejected": true,
         "stale_ack_rejected": true,
         "output_detected": true,
-        "output_logical_tick": 37,
-        "output_redstone_time": 38,
+        "output_logical_tick": 33,
+        "output_redstone_time": 34,
         "output_delay_logical_ticks": 1,
         "output_delay_redstone_ticks": 2,
         "observer_failure_reason": "",
         "events": [
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 1,
             "phase": "IN_TICK_REDSTONE_EDGE",
-            "local_logical_tick": 36,
-            "redstone_game_time": 36,
+            "local_logical_tick": 32,
+            "redstone_game_time": 32,
             "region_id": 0,
             "pos": [
               33,
@@ -90,13 +91,13 @@
             "note": "BlockRedstoneEvent"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 2,
             "phase": "EXECUTOR_TRIGGER_START",
-            "local_logical_tick": 36,
-            "redstone_game_time": 36,
+            "local_logical_tick": 32,
+            "redstone_game_time": 32,
             "region_id": 0,
             "pos": [
               32,
@@ -109,13 +110,13 @@
             "note": "START confirmed powered; inputWirePower=15"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 3,
             "phase": "IN_TICK_REDSTONE_EDGE",
-            "local_logical_tick": 37,
-            "redstone_game_time": 38,
+            "local_logical_tick": 33,
+            "redstone_game_time": 34,
             "region_id": 0,
             "pos": [
               34,
@@ -128,13 +129,13 @@
             "note": "BlockRedstoneEvent"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 4,
             "phase": "IN_TICK_REDSTONE_EDGE",
-            "local_logical_tick": 37,
-            "redstone_game_time": 38,
+            "local_logical_tick": 33,
+            "redstone_game_time": 34,
             "region_id": 0,
             "pos": [
               35,
@@ -147,13 +148,13 @@
             "note": "BlockRedstoneEvent"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 5,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 37,
-            "redstone_game_time": 38,
+            "local_logical_tick": 33,
+            "redstone_game_time": 34,
             "region_id": 0,
             "pos": [
               36,
@@ -166,13 +167,13 @@
             "note": "ACCEPT triggered (tick 1/16, outputWirePower=15, redstoneDelay=2, logicalDelay=1)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 6,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 38,
-            "redstone_game_time": 39,
+            "local_logical_tick": 34,
+            "redstone_game_time": 35,
             "region_id": 0,
             "pos": [
               36,
@@ -185,13 +186,13 @@
             "note": "Tick 2/16 (outputWirePower=15)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 7,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 39,
-            "redstone_game_time": 40,
+            "local_logical_tick": 35,
+            "redstone_game_time": 36,
             "region_id": 0,
             "pos": [
               36,
@@ -204,13 +205,13 @@
             "note": "Tick 3/16 (outputWirePower=15)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 8,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 40,
-            "redstone_game_time": 41,
+            "local_logical_tick": 36,
+            "redstone_game_time": 37,
             "region_id": 0,
             "pos": [
               36,
@@ -223,13 +224,13 @@
             "note": "Tick 4/16 (outputWirePower=15)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 9,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 41,
-            "redstone_game_time": 42,
+            "local_logical_tick": 37,
+            "redstone_game_time": 38,
             "region_id": 0,
             "pos": [
               36,
@@ -242,13 +243,13 @@
             "note": "Tick 5/16 (outputWirePower=15)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 10,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 42,
-            "redstone_game_time": 43,
+            "local_logical_tick": 38,
+            "redstone_game_time": 39,
             "region_id": 0,
             "pos": [
               36,
@@ -261,13 +262,13 @@
             "note": "Tick 6/16 (outputWirePower=15)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 11,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 43,
-            "redstone_game_time": 44,
+            "local_logical_tick": 39,
+            "redstone_game_time": 40,
             "region_id": 0,
             "pos": [
               36,
@@ -280,13 +281,13 @@
             "note": "Tick 7/16 (outputWirePower=15)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 12,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 44,
-            "redstone_game_time": 45,
+            "local_logical_tick": 40,
+            "redstone_game_time": 41,
             "region_id": 0,
             "pos": [
               36,
@@ -299,13 +300,13 @@
             "note": "Tick 8/16 (outputWirePower=15)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 13,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 45,
-            "redstone_game_time": 46,
+            "local_logical_tick": 41,
+            "redstone_game_time": 42,
             "region_id": 0,
             "pos": [
               36,
@@ -318,13 +319,13 @@
             "note": "Tick 9/16 (outputWirePower=15)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 14,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 46,
-            "redstone_game_time": 47,
+            "local_logical_tick": 42,
+            "redstone_game_time": 43,
             "region_id": 0,
             "pos": [
               36,
@@ -337,13 +338,13 @@
             "note": "Tick 10/16 (outputWirePower=15)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 15,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 47,
-            "redstone_game_time": 48,
+            "local_logical_tick": 43,
+            "redstone_game_time": 44,
             "region_id": 0,
             "pos": [
               36,
@@ -356,13 +357,13 @@
             "note": "Tick 11/16 (outputWirePower=15)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 16,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 48,
-            "redstone_game_time": 49,
+            "local_logical_tick": 44,
+            "redstone_game_time": 45,
             "region_id": 0,
             "pos": [
               36,
@@ -375,13 +376,13 @@
             "note": "Tick 12/16 (outputWirePower=15)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 17,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 49,
-            "redstone_game_time": 50,
+            "local_logical_tick": 45,
+            "redstone_game_time": 46,
             "region_id": 0,
             "pos": [
               36,
@@ -394,13 +395,13 @@
             "note": "Tick 13/16 (outputWirePower=15)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 18,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 50,
-            "redstone_game_time": 51,
+            "local_logical_tick": 46,
+            "redstone_game_time": 47,
             "region_id": 0,
             "pos": [
               36,
@@ -413,13 +414,13 @@
             "note": "Tick 14/16 (outputWirePower=15)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 19,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 51,
-            "redstone_game_time": 52,
+            "local_logical_tick": 47,
+            "redstone_game_time": 48,
             "region_id": 0,
             "pos": [
               36,
@@ -432,13 +433,13 @@
             "note": "Tick 15/16 (outputWirePower=15)"
           },
           {
-            "run_id": "phase0b-r1-positive-20261212T164044Z",
+            "run_id": "phase0b-r2-positive-20261213T043147Z",
             "case_id": "repeater_signal",
             "case_generation": 1,
             "seq": 20,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 52,
-            "redstone_game_time": 53,
+            "local_logical_tick": 48,
+            "redstone_game_time": 49,
             "region_id": 0,
             "pos": [
               36,
@@ -455,7 +456,7 @@
       "judge_decision": {
         "engine": "CANDIDATE_T_NATURAL_RUN",
         "mode": "NATURAL_RUN_OBSERVED",
-        "run_id": "phase0b-r1-positive-20261212T164044Z",
+        "run_id": "phase0b-r2-positive-20261213T043147Z",
         "case_id": "repeater_signal",
         "expected_verdict": "PASS",
         "actual_verdict": "PASS",
@@ -468,32 +469,32 @@
         "reason": "Positive control passed: recomputed +2 redstone ticks (+1 region logical ticks) across 16 consecutive verified ticks"
       }
     },
-    "negative_repeater_broken": {
+    "negative_broken_repeater": {
       "session_label": "negative",
       "bound_identities": {
         "baseline_U_outer_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
         "baseline_U_inner_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
-        "observer_jar_sha256": "cdfb859fdff04f5733dde28ab1422310935fe259a6c0dc810e977ba59cdee302",
-        "executor_jar_sha256": "45e4dbf67351e46aaddec28fd61145abafc6659e08ebe373cb54115cae064ade",
-        "observer_trace_jsonl_sha256": "17f5aa3f5bf1ad20bdb207ac0cd32e18a96ed50948a5dda106f618f05266c5b3"
+        "observer_jar_sha256": "7f1f79f596e2b5ec4df76684e03c3a3db5fd06b58479db0c2abc363abb742151",
+        "executor_jar_sha256": "8984f424ab62e3ff7c432a70df12836037f72a7cb23ba71996e5c640be722dfb",
+        "observer_trace_jsonl_sha256": "f2ac3124c6f95ef36eced8093fdc26b6e7e4e51cb47fa382e41bc5de44555f07"
       },
       "error_log_count": 0,
       "fatal_log_count": 0,
       "sanitized_console_summary": {
-        "bootstrap_folia": "[16:41:31 INFO]: [bootstrap] Loading Folia 26.2-DEV-HEAD@acf6733 (1970-01-01T00:00:00Z) for Minecraft 26.2",
-        "plugins_initialized": "[16:41:32 INFO]: [PluginInitializerManager] Initialized 2 plugins",
-        "observer_enabled": "[16:41:50 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Enabled read-only observer and registered ReadOnlyObserverPort SPI",
-        "executor_enabled": "[16:41:50 INFO]: [HotcocoPhase0BExecutor] [Phase0B-Executor] Enabled separate fixture executor (SPI bound cleanly)",
-        "scheduler_init": "[16:41:45 INFO]: [io.papermc.paper.threadedregions.TickRegions] Initialised EDF Folia scheduler with initial 1 target thread(s)",
-        "done_line": "[16:41:50 INFO]: Done (20.331s)! For help, type \"help\"",
-        "readiness_line": "[16:41:52 INFO]: [HotcocoPhase0BExecutor] [Phase0B-Executor] Readiness handshake READY on attempt 15 (regionId=0, tick=30)",
-        "start_log_line": "[16:41:53 INFO]: Test start (at BlockPos{x=32, y=100, z=32}): HOTCOCO_START_TRIGGERED",
-        "input_wire_log_line": "[16:41:53 INFO]: Test log (at BlockPos{x=33, y=100, z=34}): HOTCOCO_INPUT_WIRE_ACTIVATED",
-        "observer_finalized": "[16:41:53 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Finalized phase0b-r1-negative-20261212T164120Z::repeater_broken ready=true trigger=true input=true validTicks=16 output=false redstoneDelay=-1 logicalDelay=-1 failure=",
-        "shutdown_saved": "[16:41:54 INFO]: All RegionFile I/O tasks to complete"
+        "bootstrap_folia": "[04:32:31 INFO]: [bootstrap] Loading Folia 26.2-DEV-HEAD@acf6733 (1970-01-01T00:00:00Z) for Minecraft 26.2",
+        "plugins_initialized": "[04:32:31 INFO]: [PluginInitializerManager] Initialized 2 plugins",
+        "observer_enabled": "[04:32:49 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Enabled read-only observer and registered ReadOnlyObserverPort SPI",
+        "executor_enabled": "[04:32:49 INFO]: [HotcocoPhase0BExecutor] [Phase0B-Executor] Enabled separate fixture executor (SPI bound cleanly)",
+        "scheduler_init": "[04:32:44 INFO]: [io.papermc.paper.threadedregions.TickRegions] Initialised EDF Folia scheduler with initial 1 target thread(s)",
+        "done_line": "[04:32:50 INFO]: Done (20.655s)! For help, type \"help\"",
+        "readiness_line": "[04:32:52 INFO]: [HotcocoPhase0BExecutor] [Phase0B-Executor] Readiness handshake READY on attempt 16 (regionId=0, tick=32)",
+        "start_log_line": "[04:32:52 INFO]: Test start (at BlockPos{x=32, y=100, z=32}): HOTCOCO_START_TRIGGERED",
+        "input_wire_log_line": "[04:32:52 INFO]: Test log (at BlockPos{x=33, y=100, z=34}): HOTCOCO_INPUT_WIRE_ACTIVATED",
+        "observer_finalized": "[04:32:53 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Finalized phase0b-r2-negative-20261213T043221Z::repeater_broken ready=true trigger=true input=true validTicks=16 output=false redstoneDelay=-1 logicalDelay=-1 failure=",
+        "shutdown_saved": "[04:32:54 INFO]: All RegionFile I/O tasks to complete"
       },
       "executor_receipt": {
-        "run_id": "phase0b-r1-negative-20261212T164120Z",
+        "run_id": "phase0b-r2-negative-20261213T043221Z",
         "case_id": "repeater_broken",
         "case_generation": 1,
         "scenario": "NEGATIVE_BROKEN",
@@ -509,17 +510,17 @@
       "observer_report": {
         "schema_version": "hotcoco-phase0b-v1",
         "mode": "NATURAL_RUN_OBSERVED",
-        "run_id": "phase0b-r1-negative-20261212T164120Z",
+        "run_id": "phase0b-r2-negative-20261213T043221Z",
         "case_id": "repeater_broken",
         "case_generation": 1,
         "expected_outcome": "NEGATIVE_BROKEN_REJECT",
-        "world_uid": "f5b4f88e-8ba9-43d6-a29f-ea6c8b7bba38",
+        "world_uid": "a121081e-ed35-42f4-ad4e-64a979d3989a",
         "initial_region_id": 0,
         "readiness_confirmed": true,
         "trigger_confirmed": true,
         "input_signal_observed": true,
-        "trigger_logical_tick_t0": 32,
-        "trigger_redstone_time_t0": 32,
+        "trigger_logical_tick_t0": 34,
+        "trigger_redstone_time_t0": 34,
         "valid_logical_ticks_observed": 16,
         "min_required_logical_ticks": 16,
         "topology_discontinuity_detected": false,
@@ -535,13 +536,13 @@
         "observer_failure_reason": "",
         "events": [
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
             "seq": 1,
             "phase": "IN_TICK_REDSTONE_EDGE",
-            "local_logical_tick": 32,
-            "redstone_game_time": 32,
+            "local_logical_tick": 34,
+            "redstone_game_time": 34,
             "region_id": 0,
             "pos": [
               33,
@@ -554,13 +555,13 @@
             "note": "BlockRedstoneEvent"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
             "seq": 2,
             "phase": "EXECUTOR_TRIGGER_START",
-            "local_logical_tick": 32,
-            "redstone_game_time": 32,
+            "local_logical_tick": 34,
+            "redstone_game_time": 34,
             "region_id": 0,
             "pos": [
               32,
@@ -573,48 +574,10 @@
             "note": "START confirmed powered; inputWirePower=15"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
             "seq": 3,
-            "phase": "REGION_TICK_END",
-            "local_logical_tick": 33,
-            "redstone_game_time": 34,
-            "region_id": 0,
-            "pos": [
-              36,
-              100,
-              32
-            ],
-            "block_id": "minecraft:test_block[mode=accept]",
-            "old_signal": 0,
-            "new_signal": 0,
-            "note": "Tick 1/16 (outputWirePower=0)"
-          },
-          {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
-            "case_id": "repeater_broken",
-            "case_generation": 1,
-            "seq": 4,
-            "phase": "REGION_TICK_END",
-            "local_logical_tick": 34,
-            "redstone_game_time": 35,
-            "region_id": 0,
-            "pos": [
-              36,
-              100,
-              32
-            ],
-            "block_id": "minecraft:test_block[mode=accept]",
-            "old_signal": 0,
-            "new_signal": 0,
-            "note": "Tick 2/16 (outputWirePower=0)"
-          },
-          {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
-            "case_id": "repeater_broken",
-            "case_generation": 1,
-            "seq": 5,
             "phase": "REGION_TICK_END",
             "local_logical_tick": 35,
             "redstone_game_time": 36,
@@ -627,13 +590,13 @@
             "block_id": "minecraft:test_block[mode=accept]",
             "old_signal": 0,
             "new_signal": 0,
-            "note": "Tick 3/16 (outputWirePower=0)"
+            "note": "Tick 1/16 (outputWirePower=0)"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
-            "seq": 6,
+            "seq": 4,
             "phase": "REGION_TICK_END",
             "local_logical_tick": 36,
             "redstone_game_time": 37,
@@ -646,13 +609,13 @@
             "block_id": "minecraft:test_block[mode=accept]",
             "old_signal": 0,
             "new_signal": 0,
-            "note": "Tick 4/16 (outputWirePower=0)"
+            "note": "Tick 2/16 (outputWirePower=0)"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
-            "seq": 7,
+            "seq": 5,
             "phase": "REGION_TICK_END",
             "local_logical_tick": 37,
             "redstone_game_time": 38,
@@ -665,13 +628,13 @@
             "block_id": "minecraft:test_block[mode=accept]",
             "old_signal": 0,
             "new_signal": 0,
-            "note": "Tick 5/16 (outputWirePower=0)"
+            "note": "Tick 3/16 (outputWirePower=0)"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
-            "seq": 8,
+            "seq": 6,
             "phase": "REGION_TICK_END",
             "local_logical_tick": 38,
             "redstone_game_time": 39,
@@ -684,13 +647,13 @@
             "block_id": "minecraft:test_block[mode=accept]",
             "old_signal": 0,
             "new_signal": 0,
-            "note": "Tick 6/16 (outputWirePower=0)"
+            "note": "Tick 4/16 (outputWirePower=0)"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
-            "seq": 9,
+            "seq": 7,
             "phase": "REGION_TICK_END",
             "local_logical_tick": 39,
             "redstone_game_time": 40,
@@ -703,13 +666,13 @@
             "block_id": "minecraft:test_block[mode=accept]",
             "old_signal": 0,
             "new_signal": 0,
-            "note": "Tick 7/16 (outputWirePower=0)"
+            "note": "Tick 5/16 (outputWirePower=0)"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
-            "seq": 10,
+            "seq": 8,
             "phase": "REGION_TICK_END",
             "local_logical_tick": 40,
             "redstone_game_time": 41,
@@ -722,13 +685,13 @@
             "block_id": "minecraft:test_block[mode=accept]",
             "old_signal": 0,
             "new_signal": 0,
-            "note": "Tick 8/16 (outputWirePower=0)"
+            "note": "Tick 6/16 (outputWirePower=0)"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
-            "seq": 11,
+            "seq": 9,
             "phase": "REGION_TICK_END",
             "local_logical_tick": 41,
             "redstone_game_time": 42,
@@ -741,13 +704,13 @@
             "block_id": "minecraft:test_block[mode=accept]",
             "old_signal": 0,
             "new_signal": 0,
-            "note": "Tick 9/16 (outputWirePower=0)"
+            "note": "Tick 7/16 (outputWirePower=0)"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
-            "seq": 12,
+            "seq": 10,
             "phase": "REGION_TICK_END",
             "local_logical_tick": 42,
             "redstone_game_time": 43,
@@ -760,13 +723,13 @@
             "block_id": "minecraft:test_block[mode=accept]",
             "old_signal": 0,
             "new_signal": 0,
-            "note": "Tick 10/16 (outputWirePower=0)"
+            "note": "Tick 8/16 (outputWirePower=0)"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
-            "seq": 13,
+            "seq": 11,
             "phase": "REGION_TICK_END",
             "local_logical_tick": 43,
             "redstone_game_time": 44,
@@ -779,13 +742,13 @@
             "block_id": "minecraft:test_block[mode=accept]",
             "old_signal": 0,
             "new_signal": 0,
-            "note": "Tick 11/16 (outputWirePower=0)"
+            "note": "Tick 9/16 (outputWirePower=0)"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
-            "seq": 14,
+            "seq": 12,
             "phase": "REGION_TICK_END",
             "local_logical_tick": 44,
             "redstone_game_time": 45,
@@ -798,13 +761,13 @@
             "block_id": "minecraft:test_block[mode=accept]",
             "old_signal": 0,
             "new_signal": 0,
-            "note": "Tick 12/16 (outputWirePower=0)"
+            "note": "Tick 10/16 (outputWirePower=0)"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
-            "seq": 15,
+            "seq": 13,
             "phase": "REGION_TICK_END",
             "local_logical_tick": 45,
             "redstone_game_time": 46,
@@ -817,13 +780,13 @@
             "block_id": "minecraft:test_block[mode=accept]",
             "old_signal": 0,
             "new_signal": 0,
-            "note": "Tick 13/16 (outputWirePower=0)"
+            "note": "Tick 11/16 (outputWirePower=0)"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
-            "seq": 16,
+            "seq": 14,
             "phase": "REGION_TICK_END",
             "local_logical_tick": 46,
             "redstone_game_time": 47,
@@ -836,13 +799,13 @@
             "block_id": "minecraft:test_block[mode=accept]",
             "old_signal": 0,
             "new_signal": 0,
-            "note": "Tick 14/16 (outputWirePower=0)"
+            "note": "Tick 12/16 (outputWirePower=0)"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
-            "seq": 17,
+            "seq": 15,
             "phase": "REGION_TICK_END",
             "local_logical_tick": 47,
             "redstone_game_time": 48,
@@ -855,16 +818,54 @@
             "block_id": "minecraft:test_block[mode=accept]",
             "old_signal": 0,
             "new_signal": 0,
+            "note": "Tick 13/16 (outputWirePower=0)"
+          },
+          {
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
+            "case_id": "repeater_broken",
+            "case_generation": 1,
+            "seq": 16,
+            "phase": "REGION_TICK_END",
+            "local_logical_tick": 48,
+            "redstone_game_time": 49,
+            "region_id": 0,
+            "pos": [
+              36,
+              100,
+              32
+            ],
+            "block_id": "minecraft:test_block[mode=accept]",
+            "old_signal": 0,
+            "new_signal": 0,
+            "note": "Tick 14/16 (outputWirePower=0)"
+          },
+          {
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
+            "case_id": "repeater_broken",
+            "case_generation": 1,
+            "seq": 17,
+            "phase": "REGION_TICK_END",
+            "local_logical_tick": 49,
+            "redstone_game_time": 50,
+            "region_id": 0,
+            "pos": [
+              36,
+              100,
+              32
+            ],
+            "block_id": "minecraft:test_block[mode=accept]",
+            "old_signal": 0,
+            "new_signal": 0,
             "note": "Tick 15/16 (outputWirePower=0)"
           },
           {
-            "run_id": "phase0b-r1-negative-20261212T164120Z",
+            "run_id": "phase0b-r2-negative-20261213T043221Z",
             "case_id": "repeater_broken",
             "case_generation": 1,
             "seq": 18,
             "phase": "REGION_TICK_END",
-            "local_logical_tick": 48,
-            "redstone_game_time": 49,
+            "local_logical_tick": 50,
+            "redstone_game_time": 51,
             "region_id": 0,
             "pos": [
               36,
@@ -881,7 +882,7 @@
       "judge_decision": {
         "engine": "CANDIDATE_T_NATURAL_RUN",
         "mode": "NATURAL_RUN_OBSERVED",
-        "run_id": "phase0b-r1-negative-20261212T164120Z",
+        "run_id": "phase0b-r2-negative-20261213T043221Z",
         "case_id": "repeater_broken",
         "expected_verdict": "FAIL_BROKEN_CIRCUIT_REJECTED",
         "actual_verdict": "FAIL_BROKEN_CIRCUIT_REJECTED",
@@ -891,35 +892,33 @@
         "recomputed_output_delay_redstone_ticks": -1,
         "receipt_bound": true,
         "real_trigger_invocations": 1,
-        "reason": "Negative control properly rejected broken circuit: input wire edge confirmed at T0=32, full 16 consecutive REGION_TICK_END events verified with zero output"
+        "reason": "Negative control properly rejected broken circuit: input wire edge confirmed at T0=34, full 16 consecutive REGION_TICK_END events verified with zero output"
       }
     },
-    "infra_unready_chunk": {
+    "live_infra_failure_unready_chunk": {
       "session_label": "infra-unready",
       "bound_identities": {
         "baseline_U_outer_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
         "baseline_U_inner_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
-        "observer_jar_sha256": "cdfb859fdff04f5733dde28ab1422310935fe259a6c0dc810e977ba59cdee302",
-        "executor_jar_sha256": "45e4dbf67351e46aaddec28fd61145abafc6659e08ebe373cb54115cae064ade",
+        "observer_jar_sha256": "7f1f79f596e2b5ec4df76684e03c3a3db5fd06b58479db0c2abc363abb742151",
+        "executor_jar_sha256": "8984f424ab62e3ff7c432a70df12836037f72a7cb23ba71996e5c640be722dfb",
         "observer_trace_jsonl_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "error_log_count": 0,
       "fatal_log_count": 0,
       "sanitized_console_summary": {
-        "bootstrap_folia": "[16:42:06 INFO]: [bootstrap] Loading Folia 26.2-DEV-HEAD@acf6733 (1970-01-01T00:00:00Z) for Minecraft 26.2",
-        "plugins_initialized": "[16:42:07 INFO]: [PluginInitializerManager] Initialized 2 plugins",
-        "observer_enabled": "[16:42:25 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Enabled read-only observer and registered ReadOnlyObserverPort SPI",
-        "executor_enabled": "[16:42:25 INFO]: [HotcocoPhase0BExecutor] [Phase0B-Executor] Enabled separate fixture executor (SPI bound cleanly)",
-        "scheduler_init": "[16:42:19 INFO]: [io.papermc.paper.threadedregions.TickRegions] Initialised EDF Folia scheduler with initial 1 target thread(s)",
-        "done_line": "[16:42:26 INFO]: Done (20.631s)! For help, type \"help\"",
-        "readiness_line": null,
-        "start_log_line": null,
-        "input_wire_log_line": null,
-        "observer_finalized": "[16:42:26 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Finalized phase0b-r1-infra-unready-20261212T164155Z::unready_chunk_control ready=false trigger=false input=false validTicks=0 output=false redstoneDelay=-1 logicalDelay=-1 failure=Readiness handshake failed: Primary chunk (64,64) not tick-ready (loaded=false, isPositionTickingWithEntitiesLoaded=false, loadLevel=UNLOADED, owned=false); Neighbor (63,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (63,64) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (63,65) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (64,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (64,65) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,64) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,65) ready=false regionId=-1 loadLevel=UNLOADED",
-        "shutdown_saved": "[16:42:28 INFO]: All RegionFile I/O tasks to complete"
+        "bootstrap_folia": "[04:33:05 INFO]: [bootstrap] Loading Folia 26.2-DEV-HEAD@acf6733 (1970-01-01T00:00:00Z) for Minecraft 26.2",
+        "plugins_initialized": "[04:33:06 INFO]: [PluginInitializerManager] Initialized 2 plugins",
+        "observer_enabled": "[04:33:25 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Enabled read-only observer and registered ReadOnlyObserverPort SPI",
+        "executor_enabled": "[04:33:25 INFO]: [HotcocoPhase0BExecutor] [Phase0B-Executor] Enabled separate fixture executor (SPI bound cleanly)",
+        "scheduler_init": "[04:33:20 INFO]: [io.papermc.paper.threadedregions.TickRegions] Initialised EDF Folia scheduler with initial 1 target thread(s)",
+        "done_line": "[04:33:25 INFO]: Done (20.914s)! For help, type \"help\"",
+        "readiness_line": "[04:33:25 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Finalized phase0b-r2-infra-unready-20261213T043255Z::unready_chunk_control ready=false trigger=false input=false validTicks=0 output=false redstoneDelay=-1 logicalDelay=-1 failure=Readiness handshake failed: Primary chunk (64,64) not tick-ready (loaded=false, isPositionTickingWithEntitiesLoaded=false, loadLevel=UNLOADED, owned=false); Neighbor (63,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (63,64) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (63,65) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (64,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (64,65) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,64) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,65) ready=false regionId=-1 loadLevel=UNLOADED",
+        "observer_finalized": "[04:33:25 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Finalized phase0b-r2-infra-unready-20261213T043255Z::unready_chunk_control ready=false trigger=false input=false validTicks=0 output=false redstoneDelay=-1 logicalDelay=-1 failure=Readiness handshake failed: Primary chunk (64,64) not tick-ready (loaded=false, isPositionTickingWithEntitiesLoaded=false, loadLevel=UNLOADED, owned=false); Neighbor (63,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (63,64) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (63,65) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (64,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (64,65) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,64) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,65) ready=false regionId=-1 loadLevel=UNLOADED",
+        "shutdown_saved": "[04:33:27 INFO]: All RegionFile I/O tasks to complete"
       },
       "executor_receipt": {
-        "run_id": "phase0b-r1-infra-unready-20261212T164155Z",
+        "run_id": "phase0b-r2-infra-unready-20261213T043255Z",
         "case_id": "unready_chunk_control",
         "case_generation": 1,
         "scenario": "INFRA_UNREADY_CHUNK",
@@ -935,11 +934,11 @@
       "observer_report": {
         "schema_version": "hotcoco-phase0b-v1",
         "mode": "NATURAL_RUN_OBSERVED",
-        "run_id": "phase0b-r1-infra-unready-20261212T164155Z",
+        "run_id": "phase0b-r2-infra-unready-20261213T043255Z",
         "case_id": "unready_chunk_control",
         "case_generation": 1,
         "expected_outcome": "NEGATIVE_BROKEN_REJECT",
-        "world_uid": "c6004640-da05-4540-a9f9-0f5a6ae74137",
+        "world_uid": "051261a1-9365-4bba-94e2-1c2d536341b4",
         "initial_region_id": -1,
         "readiness_confirmed": false,
         "trigger_confirmed": false,
@@ -964,7 +963,7 @@
       "judge_decision": {
         "engine": "CANDIDATE_T_NATURAL_RUN",
         "mode": "NATURAL_RUN_OBSERVED",
-        "run_id": "phase0b-r1-infra-unready-20261212T164155Z",
+        "run_id": "phase0b-r2-infra-unready-20261213T043255Z",
         "case_id": "unready_chunk_control",
         "expected_verdict": "INFRASTRUCTURE_FAILURE",
         "actual_verdict": "INFRASTRUCTURE_FAILURE",
@@ -975,6 +974,147 @@
         "receipt_bound": true,
         "real_trigger_invocations": 0,
         "reason": "Observer failure: Readiness handshake failed: Primary chunk (64,64) not tick-ready (loaded=false, isPositionTickingWithEntitiesLoaded=false, loadLevel=UNLOADED, owned=false); Neighbor (63,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (63,64) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (63,65) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (64,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (64,65) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,64) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,65) ready=false regionId=-1 loadLevel=UNLOADED"
+      }
+    },
+    "live_infra_failure_missing_accept_mid_window": {
+      "session_label": "infra-missing-accept",
+      "bound_identities": {
+        "baseline_U_outer_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+        "baseline_U_inner_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+        "observer_jar_sha256": "7f1f79f596e2b5ec4df76684e03c3a3db5fd06b58479db0c2abc363abb742151",
+        "executor_jar_sha256": "8984f424ab62e3ff7c432a70df12836037f72a7cb23ba71996e5c640be722dfb",
+        "observer_trace_jsonl_sha256": "c379210a4a0072cde65c12936a11f02c84b2b0a33d0931a060367728e19fa5dc"
+      },
+      "error_log_count": 0,
+      "fatal_log_count": 0,
+      "sanitized_console_summary": {
+        "bootstrap_folia": "[04:33:38 INFO]: [bootstrap] Loading Folia 26.2-DEV-HEAD@acf6733 (1970-01-01T00:00:00Z) for Minecraft 26.2",
+        "plugins_initialized": "[04:33:38 INFO]: [PluginInitializerManager] Initialized 2 plugins",
+        "observer_enabled": "[04:33:57 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Enabled read-only observer and registered ReadOnlyObserverPort SPI",
+        "executor_enabled": "[04:33:57 INFO]: [HotcocoPhase0BExecutor] [Phase0B-Executor] Enabled separate fixture executor (SPI bound cleanly)",
+        "scheduler_init": "[04:33:52 INFO]: [io.papermc.paper.threadedregions.TickRegions] Initialised EDF Folia scheduler with initial 1 target thread(s)",
+        "done_line": "[04:33:58 INFO]: Done (20.971s)! For help, type \"help\"",
+        "readiness_line": "[04:34:00 INFO]: [HotcocoPhase0BExecutor] [Phase0B-Executor] Readiness handshake READY on attempt 16 (regionId=0, tick=32)",
+        "start_log_line": "[04:34:00 INFO]: Test start (at BlockPos{x=32, y=100, z=32}): HOTCOCO_START_TRIGGERED",
+        "input_wire_log_line": "[04:34:00 INFO]: Test log (at BlockPos{x=33, y=100, z=34}): HOTCOCO_INPUT_WIRE_ACTIVATED",
+        "observer_finalized": "[04:34:00 INFO]: [HotcocoPhase0BObserver] [Phase0B-Observer] Finalized phase0b-r2-infra-missing-accept-20261213T043328Z::missing_accept_control ready=true trigger=true input=true validTicks=1 output=false redstoneDelay=-1 logicalDelay=-1 failure=Observed ACCEPT TestBlockEntity missing or wrong mode at [36,100,32] on tick 36",
+        "shutdown_saved": "[04:34:01 INFO]: All RegionFile I/O tasks to complete"
+      },
+      "executor_receipt": {
+        "run_id": "phase0b-r2-infra-missing-accept-20261213T043328Z",
+        "case_id": "missing_accept_control",
+        "case_generation": 1,
+        "scenario": "INFRA_MISSING_ACCEPT",
+        "readiness_confirmed": true,
+        "trigger_ack_accepted": true,
+        "duplicate_trigger_rejected": true,
+        "stale_ack_rejected": true,
+        "real_trigger_invocations": 1,
+        "second_trigger_blocked_before_side_effect": true,
+        "stale_gen_trigger_blocked_before_side_effect": true,
+        "note": "COMPLETED validTicks=1"
+      },
+      "observer_report": {
+        "schema_version": "hotcoco-phase0b-v1",
+        "mode": "NATURAL_RUN_OBSERVED",
+        "run_id": "phase0b-r2-infra-missing-accept-20261213T043328Z",
+        "case_id": "missing_accept_control",
+        "case_generation": 1,
+        "expected_outcome": "NEGATIVE_BROKEN_REJECT",
+        "world_uid": "02ff59db-7f6e-48d3-b738-769d4378213f",
+        "initial_region_id": 0,
+        "readiness_confirmed": true,
+        "trigger_confirmed": true,
+        "input_signal_observed": true,
+        "trigger_logical_tick_t0": 34,
+        "trigger_redstone_time_t0": 34,
+        "valid_logical_ticks_observed": 1,
+        "min_required_logical_ticks": 16,
+        "topology_discontinuity_detected": false,
+        "region_stall_detected": false,
+        "tick_readiness_lost_detected": false,
+        "duplicate_trigger_rejected": true,
+        "stale_ack_rejected": true,
+        "output_detected": false,
+        "output_logical_tick": -1,
+        "output_redstone_time": -1,
+        "output_delay_logical_ticks": -1,
+        "output_delay_redstone_ticks": -1,
+        "observer_failure_reason": "Observed ACCEPT TestBlockEntity missing or wrong mode at [36,100,32] on tick 36",
+        "events": [
+          {
+            "run_id": "phase0b-r2-infra-missing-accept-20261213T043328Z",
+            "case_id": "missing_accept_control",
+            "case_generation": 1,
+            "seq": 1,
+            "phase": "IN_TICK_REDSTONE_EDGE",
+            "local_logical_tick": 34,
+            "redstone_game_time": 34,
+            "region_id": 0,
+            "pos": [
+              33,
+              100,
+              32
+            ],
+            "block_id": "minecraft:redstone_wire",
+            "old_signal": 0,
+            "new_signal": 15,
+            "note": "BlockRedstoneEvent"
+          },
+          {
+            "run_id": "phase0b-r2-infra-missing-accept-20261213T043328Z",
+            "case_id": "missing_accept_control",
+            "case_generation": 1,
+            "seq": 2,
+            "phase": "EXECUTOR_TRIGGER_START",
+            "local_logical_tick": 34,
+            "redstone_game_time": 34,
+            "region_id": 0,
+            "pos": [
+              32,
+              100,
+              32
+            ],
+            "block_id": "minecraft:test_block[mode=start]",
+            "old_signal": 0,
+            "new_signal": 15,
+            "note": "START confirmed powered; inputWirePower=15"
+          },
+          {
+            "run_id": "phase0b-r2-infra-missing-accept-20261213T043328Z",
+            "case_id": "missing_accept_control",
+            "case_generation": 1,
+            "seq": 3,
+            "phase": "REGION_TICK_END",
+            "local_logical_tick": 35,
+            "redstone_game_time": 36,
+            "region_id": 0,
+            "pos": [
+              36,
+              100,
+              32
+            ],
+            "block_id": "minecraft:test_block[mode=accept]",
+            "old_signal": 0,
+            "new_signal": 0,
+            "note": "Tick 1/16 (outputWirePower=0)"
+          }
+        ]
+      },
+      "judge_decision": {
+        "engine": "CANDIDATE_T_NATURAL_RUN",
+        "mode": "NATURAL_RUN_OBSERVED",
+        "run_id": "phase0b-r2-infra-missing-accept-20261213T043328Z",
+        "case_id": "missing_accept_control",
+        "expected_verdict": "INFRASTRUCTURE_FAILURE",
+        "actual_verdict": "INFRASTRUCTURE_FAILURE",
+        "recomputed_valid_logical_ticks": 0,
+        "recomputed_output_detected": false,
+        "recomputed_output_delay_logical_ticks": -1,
+        "recomputed_output_delay_redstone_ticks": -1,
+        "receipt_bound": true,
+        "real_trigger_invocations": 1,
+        "reason": "Observer failure: Observed ACCEPT TestBlockEntity missing or wrong mode at [36,100,32] on tick 36"
       }
     }
   }

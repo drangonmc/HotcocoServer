@@ -81,12 +81,12 @@ cp -r "$OUT_DIR/classes/executor/." "$OUT_DIR/stage/executor/"
 cp "$CORE_DIR/hotcoco-verification/phase0b-executor/src/main/resources/plugin.yml" "$OUT_DIR/stage/executor/plugin.yml"
 "$JAR_BIN" --create --file "$OUT_DIR/jars/hotcoco-phase0b-executor.jar" -C "$OUT_DIR/stage/executor" .
 
-echo "=== [L1 Audit] Running JDK 25 Bytecode Architecture Rules ==="
+echo "=== [L1 Audit] Running JDK 25 Bytecode Architecture Rules (Full Packaged JAR Artifacts) ==="
 "$JAVA_BIN" -cp "$OUT_DIR/jars/hotcoco-l1-rules.jar" io.hotcoco.verify.l1.L1ArchitectureAudit \
-  --layer1-dir "$OUT_DIR/classes/spi" \
-  --layer1-dir "$OUT_DIR/classes/oracle" \
-  --observer-dir "$OUT_DIR/classes/observer" \
-  --executor-dir "$OUT_DIR/classes/executor" \
+  --layer1-dir "$OUT_DIR/jars/hotcoco-spi.jar" \
+  --layer1-dir "$OUT_DIR/jars/hotcoco-oracle.jar" \
+  --observer-dir "$OUT_DIR/jars/hotcoco-phase0b-observer.jar" \
+  --executor-dir "$OUT_DIR/jars/hotcoco-phase0b-executor.jar" \
   --craftplayer-src "$UPSTREAM_FOLIA/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java" \
   --out-json "$OUT_DIR/l1-architecture-audit.json"
 

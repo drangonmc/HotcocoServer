@@ -63,6 +63,12 @@ public final class DomainCStatEquivalence {
                 "Domain C unpaired sample sizes: ref=" + referenceSamples.size() + " vs cand=" + candidateSamples.size()
             );
         }
+        if (!Double.isFinite(minAllowedValue) || !Double.isFinite(maxAllowedValue) || minAllowedValue > maxAllowedValue) {
+            return new OracleVerdict.Decision(
+                OracleVerdict.INFRASTRUCTURE_FAILURE,
+                "Domain C invalid hard range [" + minAllowedValue + ", " + maxAllowedValue + "]"
+            );
+        }
         if (!Double.isFinite(equivalenceMarginEpsilon) || equivalenceMarginEpsilon <= 0.0) {
             return new OracleVerdict.Decision(
                 OracleVerdict.INFRASTRUCTURE_FAILURE,
@@ -71,12 +77,27 @@ public final class DomainCStatEquivalence {
         }
         final int n = referenceSamples.size();
         for (int i = 0; i < n; i++) {
-            final double r = referenceSamples.get(i);
-            final double c = candidateSamples.get(i);
-            if (!Double.isFinite(r) || !Double.isFinite(c)) {
+            final Double rObj = referenceSamples.get(i);
+            final Double cObj = candidateSamples.get(i);
+            if (rObj == null || cObj == null) {
+                return new OracleVerdict.Decision(
+                    OracleVerdict.INFRASTRUCTURE_FAILURE,
+                    "Domain C null sample at index " + i
+                );
+            }
+            final double r = rObj;
+            final double c = cObj;
+            if (!Double.isFinite(r) || r < minAllowedValue || r > maxAllowedValue) {
+                return new OracleVerdict.Decision(
+                    OracleVerdict.INFRASTRUCTURE_FAILURE,
+                    "Domain C illegal reference sample at index " + i + ": " + r
+                        + " outside hard range [" + minAllowedValue + ", " + maxAllowedValue + "]"
+                );
+            }
+            if (!Double.isFinite(c)) {
                 return new OracleVerdict.Decision(
                     OracleVerdict.FAIL_MISMATCH,
-                    "Domain C non-finite sample at index " + i
+                    "Domain C non-finite candidate sample at index " + i
                 );
             }
             if (c < minAllowedValue || c > maxAllowedValue) {

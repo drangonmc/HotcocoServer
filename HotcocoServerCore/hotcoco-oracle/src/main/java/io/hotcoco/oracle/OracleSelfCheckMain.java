@@ -11,9 +11,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Pure Java 25 self-check runner for Phase 0B NaturalRunPhase0BJudge and L4 Domains A/B/C (28 checks).
- * Explicitly includes all Phase 0B-R1 adversarial probes (subTickOrder reversal, BigInteger conservation,
- * NIST df=1 t=12.7062 small-sample CI, event-tampered ACCEPT, shortened window, changed regionId).
+ * Pure Java 25 self-check runner for Phase 0B NaturalRunPhase0BJudge and L4 Domains A/B/C (32 checks).
+ * Explicitly includes all Phase 0B-R1 & R2 adversarial probes (subTickOrder reversal, BigInteger conservation,
+ * NIST df=1 t=12.7062 small-sample CI, Domain C reference out-of-range, ACCEPT air/coordinate tampering,
+ * negative control lit output wire, shortened window, changed regionId).
  */
 public final class OracleSelfCheckMain {
 
@@ -36,33 +37,33 @@ public final class OracleSelfCheckMain {
 
         final List<CheckResult> results = new ArrayList<>();
 
-        // --- 1. Phase 0B Natural-Run Judge Self-Checks ---
+        // --- 1. Phase 0B Natural-Run Judge Self-Checks (15 checks) ---
         final NaturalRunPhase0BJudge judge = new NaturalRunPhase0BJudge();
         final ObservationWindowReport validPos = sampleFullReport("run-pos", "repeater_signal", 1L, "POSITIVE_SIGNAL_PASS",
-            true, true, true, 16, 16, false, false, false, true, 1, 2, 10L, false, "");
+            true, true, true, 16, 16, false, false, false, true, 1, 2, 10L, false, "minecraft:test_block[mode=accept]", 36, false, "");
         add(results, "01_natural_run_valid_positive", "PHASE0B_NATURAL", OracleVerdict.PASS, judge.judge(validPos));
 
         final ObservationWindowReport validNeg = sampleFullReport("run-neg", "repeater_broken", 1L, "NEGATIVE_BROKEN_REJECT",
-            true, true, true, 16, 16, false, false, false, false, -1, -1, 10L, false, "");
+            true, true, true, 16, 16, false, false, false, false, -1, -1, 10L, false, "minecraft:test_block[mode=accept]", 36, false, "");
         add(results, "02_natural_run_valid_negative_16_ticks", "PHASE0B_NATURAL", OracleVerdict.FAIL_BROKEN_CIRCUIT_REJECTED, judge.judge(validNeg));
 
         add(results, "03_natural_run_missing_report", "PHASE0B_NATURAL", OracleVerdict.INFRASTRUCTURE_FAILURE, judge.judge(null));
         add(results, "04_natural_run_duplicate_run_case_id", "PHASE0B_NATURAL", OracleVerdict.INFRASTRUCTURE_FAILURE, judge.judge(validPos));
 
         final ObservationWindowReport unready = sampleFullReport("run-unready", "repeater_broken", 1L, "NEGATIVE_BROKEN_REJECT",
-            false, false, false, 0, 0, false, false, false, false, -1, -1, 10L, false, "");
+            false, false, false, 0, 0, false, false, false, false, -1, -1, 10L, false, "minecraft:test_block[mode=accept]", 36, false, "");
         add(results, "05_natural_run_unready_chunk_infra_fail", "PHASE0B_NATURAL", OracleVerdict.INFRASTRUCTURE_FAILURE, judge.judge(unready));
 
         final ObservationWindowReport shortWindow = sampleFullReport("run-short15", "repeater_broken", 1L, "NEGATIVE_BROKEN_REJECT",
-            true, true, true, 15, 15, false, false, false, false, -1, -1, 10L, false, "");
+            true, true, true, 15, 15, false, false, false, false, -1, -1, 10L, false, "minecraft:test_block[mode=accept]", 36, false, "");
         add(results, "06_natural_run_interrupted_15_ticks_infra_fail", "PHASE0B_NATURAL", OracleVerdict.INFRASTRUCTURE_FAILURE, judge.judge(shortWindow));
 
         final ObservationWindowReport noInput = sampleFullReport("run-noinput", "repeater_broken", 1L, "NEGATIVE_BROKEN_REJECT",
-            true, true, false, 16, 16, false, false, false, false, -1, -1, 10L, false, "");
+            true, true, false, 16, 16, false, false, false, false, -1, -1, 10L, false, "minecraft:test_block[mode=accept]", 36, false, "");
         add(results, "07_natural_run_unproven_input_infra_fail", "PHASE0B_NATURAL", OracleVerdict.INFRASTRUCTURE_FAILURE, judge.judge(noInput));
 
         final ObservationWindowReport topoBreak = sampleFullReport("run-topo", "repeater_broken", 1L, "NEGATIVE_BROKEN_REJECT",
-            true, true, true, 16, 16, true, false, false, false, -1, -1, 10L, false, "");
+            true, true, true, 16, 16, true, false, false, false, -1, -1, 10L, false, "minecraft:test_block[mode=accept]", 36, false, "");
         add(results, "08_natural_run_topology_discontinuity_infra_fail", "PHASE0B_NATURAL", OracleVerdict.INFRASTRUCTURE_FAILURE, judge.judge(topoBreak));
 
         final ObservationWindowReport staleGenEvent = new ObservationWindowReport(
@@ -76,18 +77,30 @@ public final class OracleSelfCheckMain {
         );
         add(results, "09_natural_run_stale_generation_event_infra_fail", "PHASE0B_NATURAL", OracleVerdict.INFRASTRUCTURE_FAILURE, judge.judge(staleGenEvent));
 
-        // Phase 0B-R1 new adversarial event-recomputation checks
         final ObservationWindowReport forged16TicksOnly1Event = sampleFullReport("run-forged16", "repeater_broken", 1L, "NEGATIVE_BROKEN_REJECT",
-            true, true, true, 16, 1, false, false, false, false, -1, -1, 10L, false, "");
+            true, true, true, 16, 1, false, false, false, false, -1, -1, 10L, false, "minecraft:test_block[mode=accept]", 36, false, "");
         add(results, "10_natural_run_summary_16_but_only_1_tick_event", "PHASE0B_NATURAL", OracleVerdict.INFRASTRUCTURE_FAILURE, judge.judge(forged16TicksOnly1Event));
 
         final ObservationWindowReport lastEventChangedRegion = sampleFullReport("run-regchg", "repeater_broken", 1L, "NEGATIVE_BROKEN_REJECT",
-            true, true, true, 16, 16, false, false, false, false, -1, -1, 99L, false, "");
+            true, true, true, 16, 16, false, false, false, false, -1, -1, 99L, false, "minecraft:test_block[mode=accept]", 36, false, "");
         add(results, "11_natural_run_last_event_region_id_changed", "PHASE0B_NATURAL", OracleVerdict.INFRASTRUCTURE_FAILURE, judge.judge(lastEventChangedRegion));
 
         final ObservationWindowReport negWithAccept15InEvents = sampleFullReport("run-negacc", "repeater_broken", 1L, "NEGATIVE_BROKEN_REJECT",
-            true, true, true, 16, 16, false, false, false, false, -1, -1, 10L, true, "");
+            true, true, true, 16, 16, false, false, false, false, -1, -1, 10L, true, "minecraft:test_block[mode=accept]", 36, false, "");
         add(results, "12_natural_run_neg_summary_false_but_event_accept_15", "PHASE0B_NATURAL", OracleVerdict.INFRASTRUCTURE_FAILURE, judge.judge(negWithAccept15InEvents));
+
+        // Phase 0B-R2 new B2 Java-judge counterexamples
+        final ObservationWindowReport negAirAccept = sampleFullReport("run-airacc", "repeater_broken", 1L, "NEGATIVE_BROKEN_REJECT",
+            true, true, true, 16, 16, false, false, false, false, -1, -1, 10L, false, "minecraft:air", 36, false, "");
+        add(results, "13_natural_run_r2_neg_accept_replaced_with_air", "PHASE0B_NATURAL", OracleVerdict.INFRASTRUCTURE_FAILURE, judge.judge(negAirAccept));
+
+        final ObservationWindowReport posMovedAccept = sampleFullReport("run-movedacc", "repeater_signal", 1L, "POSITIVE_SIGNAL_PASS",
+            true, true, true, 16, 16, false, false, false, true, 1, 2, 10L, false, "minecraft:test_block[mode=accept]", 80, false, "");
+        add(results, "14_natural_run_r2_pos_accept_coords_shifted_80", "PHASE0B_NATURAL", OracleVerdict.INFRASTRUCTURE_FAILURE, judge.judge(posMovedAccept));
+
+        final ObservationWindowReport negOutputWireLit = sampleFullReport("run-negoutwire", "repeater_broken", 1L, "NEGATIVE_BROKEN_REJECT",
+            true, true, true, 16, 16, false, false, false, false, -1, -1, 10L, false, "minecraft:test_block[mode=accept]", 36, true, "");
+        add(results, "15_natural_run_r2_neg_output_wire_lit_mismatch", "PHASE0B_NATURAL", OracleVerdict.FAIL_MISMATCH, judge.judge(negOutputWireLit));
 
         // --- 2. Domain A Self-Checks ---
         final DomainAComparator domA = new DomainAComparator();
@@ -96,68 +109,66 @@ public final class OracleSelfCheckMain {
             new DomainAComparator.TraceEntry("e2", 1L, 2L, 0, "34,100,32", "minecraft:repeater", 15),
             new DomainAComparator.TraceEntry("e3", 1L, 2L, 1, "35,100,32", "minecraft:redstone_wire", 15)
         ));
-        add(results, "13_domainA_exact_match", "DOMAIN_A", OracleVerdict.PASS, domA.compare(refA, refA));
-        add(results, "14_domainA_missing_report", "DOMAIN_A", OracleVerdict.INFRASTRUCTURE_FAILURE, domA.compare(refA, null));
+        add(results, "16_domainA_exact_match", "DOMAIN_A", OracleVerdict.PASS, domA.compare(refA, refA));
+        add(results, "17_domainA_missing_report", "DOMAIN_A", OracleVerdict.INFRASTRUCTURE_FAILURE, domA.compare(refA, null));
 
         final DomainAComparator.TraceReport dupIdA = new DomainAComparator.TraceReport("candDup", 1L, List.of(
             new DomainAComparator.TraceEntry("e1", 1L, 0L, 0, "33,100,32", "minecraft:redstone_wire", 15),
             new DomainAComparator.TraceEntry("e1", 1L, 2L, 0, "34,100,32", "minecraft:repeater", 15)
         ));
-        add(results, "15_domainA_duplicate_event_id", "DOMAIN_A", OracleVerdict.INFRASTRUCTURE_FAILURE, domA.compare(refA, dupIdA));
+        add(results, "18_domainA_duplicate_event_id", "DOMAIN_A", OracleVerdict.INFRASTRUCTURE_FAILURE, domA.compare(refA, dupIdA));
 
         final DomainAComparator.TraceReport staleAckA = new DomainAComparator.TraceReport("candStale", 2L, List.of(
             new DomainAComparator.TraceEntry("e1", 1L, 0L, 0, "33,100,32", "minecraft:redstone_wire", 15)
         ));
-        add(results, "16_domainA_stale_ack_generation", "DOMAIN_A", OracleVerdict.INFRASTRUCTURE_FAILURE, domA.compare(refA, staleAckA));
+        add(results, "19_domainA_stale_ack_generation", "DOMAIN_A", OracleVerdict.INFRASTRUCTURE_FAILURE, domA.compare(refA, staleAckA));
 
         final DomainAComparator.TraceReport plusOneTickA = new DomainAComparator.TraceReport("candShift", 1L, List.of(
             new DomainAComparator.TraceEntry("e1", 1L, 0L, 0, "33,100,32", "minecraft:redstone_wire", 15),
             new DomainAComparator.TraceEntry("e2", 1L, 3L, 0, "34,100,32", "minecraft:repeater", 15),
             new DomainAComparator.TraceEntry("e3", 1L, 3L, 1, "35,100,32", "minecraft:redstone_wire", 15)
         ));
-        add(results, "17_domainA_plus_one_tick_shift", "DOMAIN_A", OracleVerdict.FAIL_MISMATCH, domA.compare(refA, plusOneTickA));
+        add(results, "20_domainA_plus_one_tick_shift", "DOMAIN_A", OracleVerdict.FAIL_MISMATCH, domA.compare(refA, plusOneTickA));
 
         final DomainAComparator.TraceReport prioInvA = new DomainAComparator.TraceReport("candInv", 1L, List.of(
             new DomainAComparator.TraceEntry("e1", 1L, 0L, 0, "33,100,32", "minecraft:redstone_wire", 15),
             new DomainAComparator.TraceEntry("e3", 1L, 2L, 0, "35,100,32", "minecraft:redstone_wire", 15),
             new DomainAComparator.TraceEntry("e2", 1L, 2L, 1, "34,100,32", "minecraft:repeater", 15)
         ));
-        add(results, "18_domainA_priority_inversion", "DOMAIN_A", OracleVerdict.FAIL_MISMATCH, domA.compare(refA, prioInvA));
+        add(results, "21_domainA_priority_inversion", "DOMAIN_A", OracleVerdict.FAIL_MISMATCH, domA.compare(refA, prioInvA));
 
-        // Phase 0B-R1 Astra counterexample: same array order, reversed same-tick subTickOrder
         final DomainAComparator.TraceReport reversedSubTickA = new DomainAComparator.TraceReport("candSubRev", 1L, List.of(
             new DomainAComparator.TraceEntry("e1", 1L, 0L, 0, "33,100,32", "minecraft:redstone_wire", 15),
             new DomainAComparator.TraceEntry("e2", 1L, 2L, 1, "34,100,32", "minecraft:repeater", 15),
             new DomainAComparator.TraceEntry("e3", 1L, 2L, 0, "35,100,32", "minecraft:redstone_wire", 15)
         ));
-        add(results, "19_domainA_same_tick_subtickorder_reversed", "DOMAIN_A", OracleVerdict.FAIL_MISMATCH, domA.compare(refA, reversedSubTickA));
+        add(results, "22_domainA_same_tick_subtickorder_reversed", "DOMAIN_A", OracleVerdict.FAIL_MISMATCH, domA.compare(refA, reversedSubTickA));
 
         // --- 3. Domain B Self-Checks ---
         final DomainBCausalityJudge domB = new DomainBCausalityJudge();
         final List<DomainBCausalityJudge.DependencyEdge> edges = List.of(
             new DomainBCausalityJudge.DependencyEdge("handoff-out", "handoff-in", 0L)
         );
-        add(results, "20_domainB_valid_causal_conservation", "DOMAIN_B", OracleVerdict.PASS, domB.evaluate(
+        add(results, "23_domainB_valid_causal_conservation", "DOMAIN_B", OracleVerdict.PASS, domB.evaluate(
             1L, 0L, edges, List.of(
                 new DomainBCausalityJudge.CausalEvent("handoff-out", 1L, 10L, 1, -1),
                 new DomainBCausalityJudge.CausalEvent("handoff-in", 1L, 10L, 2, +1)
             )
         ));
-        add(results, "21_domainB_duplicate_handoff", "DOMAIN_B", OracleVerdict.FAIL_MISMATCH, domB.evaluate(
+        add(results, "24_domainB_duplicate_handoff", "DOMAIN_B", OracleVerdict.FAIL_MISMATCH, domB.evaluate(
             1L, 0L, edges, List.of(
                 new DomainBCausalityJudge.CausalEvent("handoff-out", 1L, 10L, 1, -1),
                 new DomainBCausalityJudge.CausalEvent("handoff-in", 1L, 10L, 2, +1),
                 new DomainBCausalityJudge.CausalEvent("handoff-in", 1L, 10L, 3, +1)
             )
         ));
-        add(results, "22_domainB_causal_inversion", "DOMAIN_B", OracleVerdict.FAIL_MISMATCH, domB.evaluate(
+        add(results, "25_domainB_causal_inversion", "DOMAIN_B", OracleVerdict.FAIL_MISMATCH, domB.evaluate(
             1L, 0L, edges, List.of(
                 new DomainBCausalityJudge.CausalEvent("handoff-out", 1L, 10L, 2, -1),
                 new DomainBCausalityJudge.CausalEvent("handoff-in", 1L, 10L, 1, +1)
             )
         ));
-        // Phase 0B-R1 Astra counterexample: int32 overflow (MAX_VALUE + MAX_VALUE + 2 wraps to 0 in int32!)
-        add(results, "23_domainB_int32_overflow_conservation_breach", "DOMAIN_B", OracleVerdict.FAIL_MISMATCH, domB.evaluate(
+        add(results, "26_domainB_int32_overflow_conservation_breach", "DOMAIN_B", OracleVerdict.FAIL_MISMATCH, domB.evaluate(
             1L, 0L, List.of(), List.of(
                 new DomainBCausalityJudge.CausalEvent("ov-1", 1L, 10L, 1, Integer.MAX_VALUE),
                 new DomainBCausalityJudge.CausalEvent("ov-2", 1L, 10L, 2, Integer.MAX_VALUE),
@@ -170,17 +181,23 @@ public final class OracleSelfCheckMain {
         final List<Double> refC = List.of(10.0, 10.1, 9.9, 10.2, 9.8, 10.0, 10.1, 9.9, 10.0, 10.0);
         final List<Double> candIn = List.of(10.01, 10.09, 9.92, 10.18, 9.81, 10.02, 10.08, 9.91, 9.99, 10.01);
         final List<Double> candOut = List.of(12.0, 12.1, 11.9, 12.2, 11.8, 12.0, 12.1, 11.9, 12.0, 12.0);
-        add(results, "24_domainC_in_bounds_pass", "DOMAIN_C", OracleVerdict.PASS,
+        add(results, "27_domainC_in_bounds_pass", "DOMAIN_C", OracleVerdict.PASS,
             domC.evaluatePaired(refC, candIn, 0.0, 100.0, 0.25, 10));
-        add(results, "25_domainC_out_of_bounds_fail", "DOMAIN_C", OracleVerdict.FAIL_MISMATCH,
+        add(results, "28_domainC_out_of_bounds_fail", "DOMAIN_C", OracleVerdict.FAIL_MISMATCH,
             domC.evaluatePaired(refC, candOut, 0.0, 100.0, 0.25, 10));
-        add(results, "26_domainC_underpowered_inconclusive", "DOMAIN_C", OracleVerdict.INCONCLUSIVE,
+        add(results, "29_domainC_underpowered_inconclusive", "DOMAIN_C", OracleVerdict.INCONCLUSIVE,
             domC.evaluatePaired(List.of(10.0, 10.1, 9.9), List.of(10.0, 10.1, 9.9), 0.0, 100.0, 0.25, 10));
-        add(results, "27_domainC_hard_range_violation_fail", "DOMAIN_C", OracleVerdict.FAIL_MISMATCH,
+        add(results, "30_domainC_hard_range_violation_fail", "DOMAIN_C", OracleVerdict.FAIL_MISMATCH,
             domC.evaluatePaired(List.of(10.0, 10.0), List.of(-1.0, 10.0), 0.0, 100.0, 0.25, 2));
-        // Phase 0B-R1 Astra counterexample: n=2 (df=1) MUST use NIST t=12.7062 (CI [-0.585, 0.685] -> INCONCLUSIVE, NOT PASS!)
-        add(results, "28_domainC_df1_nist_t_12_706_prevents_false_pass", "DOMAIN_C", OracleVerdict.INCONCLUSIVE,
+        add(results, "31_domainC_df1_nist_t_12_706_prevents_false_pass", "DOMAIN_C", OracleVerdict.INCONCLUSIVE,
             domC.evaluatePaired(List.of(10.0, 10.0), List.of(10.0, 10.1), 0.0, 100.0, 0.25, 2));
+        // Phase 0B-R2 Astra counterexample: reference group = 10x -0.1 (outside [0, 100]) vs candidate = 10x 0.0 -> MUST NOT PASS!
+        add(results, "32_domainC_r2_reference_out_of_hard_range_stops_comparison", "DOMAIN_C", OracleVerdict.INFRASTRUCTURE_FAILURE,
+            domC.evaluatePaired(
+                List.of(-0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1),
+                List.of(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+                0.0, 100.0, 0.25, 10
+            ));
 
         final long passed = results.stream().filter(CheckResult::passed).count();
         final boolean allPassed = passed == results.size();
@@ -225,6 +242,9 @@ public final class OracleSelfCheckMain {
         final int redstoneDelay,
         final long lastEventRegionId,
         final boolean injectAccept15OnLastNegEvent,
+        final String acceptBlockId,
+        final int acceptXPos,
+        final boolean injectOutputWireLitOnNeg,
         final String failReason
     ) {
         final List<RedstoneObservationEvent> events = new ArrayList<>();
@@ -239,6 +259,11 @@ public final class OracleSelfCheckMain {
                 Phase0BProtocol.ObservationPhase.EXECUTOR_TRIGGER_START, 100L, 100L, 10L,
                 32, 100, 32, "minecraft:test_block[mode=start]", 0, 15, "START"));
         }
+        if (injectOutputWireLitOnNeg) {
+            events.add(new RedstoneObservationEvent(runId, caseId, gen, seq++,
+                Phase0BProtocol.ObservationPhase.IN_TICK_REDSTONE_EDGE, 101L, 102L, 10L,
+                35, 100, 32, "minecraft:redstone_wire", 0, 15, "Unexpected output wire lit"));
+        }
         for (int t = 1; t <= actualTickEndEvents; t++) {
             final long reg = (t == actualTickEndEvents) ? lastEventRegionId : 10L;
             final boolean isLit = (outputDetected && t >= logicalDelay)
@@ -246,7 +271,7 @@ public final class OracleSelfCheckMain {
             final int sig = isLit ? 15 : 0;
             events.add(new RedstoneObservationEvent(runId, caseId, gen, seq++,
                 Phase0BProtocol.ObservationPhase.REGION_TICK_END, 100L + t, 101L + t, reg,
-                36, 100, 32, "minecraft:test_block[mode=accept]", sig, sig, "tick=" + t));
+                acceptXPos, 100, 32, acceptBlockId, sig, sig, "tick=" + t));
         }
         return new ObservationWindowReport(
             Phase0BProtocol.SCHEMA_VERSION, Phase0BProtocol.MODE_NATURAL_RUN_OBSERVED,

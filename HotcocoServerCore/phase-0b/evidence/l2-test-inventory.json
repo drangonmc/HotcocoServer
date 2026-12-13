@@ -1,4 +1,5 @@
 {
+  "provenance_mode": "STRICT_GIT_AND_RECEIPT_BOUND",
   "upstream_source": {
     "folia_commit": "acf6733ddebcb4b1cd07360d11370c530b8125a2",
     "paper_ref": "5d4f9bd0e4f6b1ef70d07feb411580cef7d1a746",
@@ -9,6 +10,19 @@
     ]
   },
   "folia_u_and_t_junit_results": {
+    "provenance": {
+      "strict_provenance_verified": true,
+      "git_head": "acf6733ddebcb4b1cd07360d11370c530b8125a2",
+      "git_clean": true,
+      "run_id": "l2-upstream-folia-20261213T042327Z-57762",
+      "gradle_exit_code": 0,
+      "gradle_tasks": [
+        ":folia-api:test --rerun",
+        ":folia-server:test --rerun"
+      ],
+      "started_utc": "2026-12-13T04:23:27Z",
+      "finished_utc": "2026-12-13T04:27:10Z"
+    },
     "folia_api_test": {
       "xml_suite_files": 40,
       "discovered": 519,
@@ -17,6 +31,9 @@
       "failed": 0,
       "failures": 0,
       "errors": 0,
+      "xml_manifest_sha256": "0d81da7f330c177c13ef5869947b3316565cc9804f54e37cb4050b5cc151ff83",
+      "earliest_xml_mtime_utc": "2026-12-13T04:24:17Z",
+      "latest_xml_mtime_utc": "2026-12-13T04:24:17Z",
       "minecraft_command_permissions_test_record": null
     },
     "folia_server_test": {
@@ -27,12 +44,16 @@
       "failed": 0,
       "failures": 0,
       "errors": 0,
+      "xml_manifest_sha256": "c9ccd44e99f470693094c43be5d7c300de6a85b418265bf6089aaf3dac8cf73b",
+      "earliest_xml_mtime_utc": "2026-12-13T04:27:10Z",
+      "latest_xml_mtime_utc": "2026-12-13T04:27:10Z",
       "minecraft_command_permissions_test_record": {
         "suite_name": "io.papermc.paper.permissions.MinecraftCommandPermissionsTest",
         "tests": 1,
         "skipped": 0,
         "failures": 0,
-        "errors": 0
+        "errors": 0,
+        "xml_sha256": "41062673c4d33bf61f5e6d4b80fb28c74abcd46f45cbf80e73381752c040f54f"
       }
     },
     "combined_totals": {
@@ -44,6 +65,19 @@
   },
   "paper_same_commit_status": "EXECUTED_INDEPENDENTLY_ON_STANDALONE_PAPER_5d4f9bd0",
   "paper_same_commit_5d4f9bd0_junit_results": {
+    "provenance": {
+      "strict_provenance_verified": true,
+      "git_head": "5d4f9bd0e4f6b1ef70d07feb411580cef7d1a746",
+      "git_clean": true,
+      "run_id": "l2-upstream-paper-20261213T042711Z-58678",
+      "gradle_exit_code": 0,
+      "gradle_tasks": [
+        ":paper-api:test --rerun",
+        ":paper-server:test --rerun"
+      ],
+      "started_utc": "2026-12-13T04:27:11Z",
+      "finished_utc": "2026-12-13T04:31:05Z"
+    },
     "paper_api_test": {
       "xml_suite_files": 40,
       "discovered": 519,
@@ -52,6 +86,9 @@
       "failed": 0,
       "failures": 0,
       "errors": 0,
+      "xml_manifest_sha256": "5125f602fd5651ecfa45ac4bd32f05c2e0c7fdae0a1c4351db1d43cb5f8cafe8",
+      "earliest_xml_mtime_utc": "2026-12-13T04:27:57Z",
+      "latest_xml_mtime_utc": "2026-12-13T04:27:57Z",
       "minecraft_command_permissions_test_record": null
     },
     "paper_server_test": {
@@ -62,12 +99,16 @@
       "failed": 0,
       "failures": 0,
       "errors": 0,
+      "xml_manifest_sha256": "85db6a8ae0c41c7c7835468cf96a3d7a06d35713553ac2d4d19d00ae8a4f750d",
+      "earliest_xml_mtime_utc": "2026-12-13T04:31:05Z",
+      "latest_xml_mtime_utc": "2026-12-13T04:31:05Z",
       "minecraft_command_permissions_test_record": {
         "suite_name": "io.papermc.paper.permissions.MinecraftCommandPermissionsTest",
         "tests": 1,
         "skipped": 0,
         "failures": 0,
-        "errors": 0
+        "errors": 0,
+        "xml_sha256": "85e4ff6a73f5db67994d78491eeb9b50ef1e8b071395377b1d2add4a6b46b828"
       }
     },
     "combined_totals": {
@@ -80,7 +121,7 @@
   "patch_0003_honest_annotation": {
     "early_return_confirmed_in_patch": true,
     "affected_test": "io.papermc.paper.permissions.MinecraftCommandPermissionsTest#test()",
-    "explanation": "Folia JUnit reports this test as executed/passed because Folia patch 0003 inserts 'if (true) return;' at line 1 of test(). Its assertions did NOT execute in Folia; therefore Phase 0B-R1 pairs real standalone Paper 5d4f9bd0 JUnit execution with a live runtime disabled-commands audit on Candidate T."
+    "explanation": "Folia JUnit reports this test as executed/passed because Folia patch 0003 inserts 'if (true) return;' at line 1 of test(). Its assertions did NOT execute in Folia; therefore Phase 0B-R2 pairs provenance-verified standalone Paper 5d4f9bd0 JUnit execution with a live runtime disabled-commands audit on Candidate T."
   },
   "live_runtime_disabled_commands_audit_on_T": {
     "checked_commands_count": 18,

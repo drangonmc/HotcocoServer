@@ -103,6 +103,7 @@ public final class NaturalRunPhase0BJudge {
         long lastTickEndTick = -1L;
         int recomputedValidTicks = 0;
         boolean recomputedAcceptTriggered = false;
+        boolean recomputedOutputWireLit = false;
         long recomputedOutTick = -1L;
         long recomputedOutRedstone = -1L;
 
@@ -133,6 +134,12 @@ public final class NaturalRunPhase0BJudge {
                     "Non-monotonic or duplicate event sequence: expected " + expectedSeq + ", got " + ev.seq()
                 );
             }
+            if (ev.oldSignal() < 0 || ev.oldSignal() > 15 || ev.newSignal() < 0 || ev.newSignal() > 15) {
+                return new OracleVerdict.Decision(
+                    OracleVerdict.INFRASTRUCTURE_FAILURE,
+                    "Out-of-range redstone signal at seq=" + ev.seq() + ": old=" + ev.oldSignal() + ", new=" + ev.newSignal()
+                );
+            }
             expectedSeq++;
 
             if (ev.phase() == Phase0BProtocol.ObservationPhase.EXECUTOR_TRIGGER_START) {
@@ -143,15 +150,41 @@ public final class NaturalRunPhase0BJudge {
                 startY = ev.y();
                 startZ = ev.z();
             } else if (ev.phase() == Phase0BProtocol.ObservationPhase.IN_TICK_REDSTONE_EDGE) {
-                if ("minecraft:redstone_wire".equals(ev.blockId()) && ev.newSignal() > 0 && startCount == 0 && !recomputedInputWireActivated) {
-                    recomputedInputWireActivated = true;
-                    inputWireTick = ev.localLogicalTick();
-                    inputWireX = ev.x();
-                    inputWireY = ev.y();
-                    inputWireZ = ev.z();
+                if ("minecraft:redstone_wire".equals(ev.blockId()) && ev.newSignal() > 0) {
+                    if (startCount == 0 && !recomputedInputWireActivated) {
+                        recomputedInputWireActivated = true;
+                        inputWireTick = ev.localLogicalTick();
+                        inputWireX = ev.x();
+                        inputWireY = ev.y();
+                        inputWireZ = ev.z();
+                    } else if (startCount == 1
+                        && ev.x() == startX + 3 && ev.y() == startY && ev.z() == startZ) {
+                        recomputedOutputWireLit = true;
+                    }
                 }
             } else if (ev.phase() == Phase0BProtocol.ObservationPhase.REGION_TICK_END) {
-                if (startCount == 1 && ev.localLogicalTick() > recomputedT0) {
+                if (startCount != 1) {
+                    return new OracleVerdict.Decision(
+                        OracleVerdict.INFRASTRUCTURE_FAILURE,
+                        "REGION_TICK_END observed before single EXECUTOR_TRIGGER_START at seq=" + ev.seq()
+                    );
+                }
+                if (!"minecraft:test_block[mode=accept]".equals(ev.blockId())) {
+                    return new OracleVerdict.Decision(
+                        OracleVerdict.INFRASTRUCTURE_FAILURE,
+                        "REGION_TICK_END at seq=" + ev.seq() + " observed unexpected blockId=" + ev.blockId()
+                            + " (expected minecraft:test_block[mode=accept])"
+                    );
+                }
+                if (ev.x() != startX + 4 || ev.y() != startY || ev.z() != startZ) {
+                    return new OracleVerdict.Decision(
+                        OracleVerdict.INFRASTRUCTURE_FAILURE,
+                        "REGION_TICK_END at seq=" + ev.seq() + " observed wrong ACCEPT pos ["
+                            + ev.x() + "," + ev.y() + "," + ev.z() + "] (expected ["
+                            + (startX + 4) + "," + startY + "," + startZ + "])"
+                    );
+                }
+                if (ev.localLogicalTick() > recomputedT0) {
                     final long expectedTick = (lastTickEndTick == -1L) ? (recomputedT0 + 1L) : (lastTickEndTick + 1L);
                     if (ev.localLogicalTick() != expectedTick) {
                         return new OracleVerdict.Decision(
@@ -163,8 +196,7 @@ public final class NaturalRunPhase0BJudge {
                     lastTickEndTick = ev.localLogicalTick();
                     recomputedValidTicks++;
                 }
-                if ("minecraft:test_block[mode=accept]".equals(ev.blockId())
-                    && (ev.newSignal() > 0 || ev.oldSignal() > 0)) {
+                if (ev.newSignal() > 0 || ev.oldSignal() > 0) {
                     if (!recomputedAcceptTriggered) {
                         recomputedAcceptTriggered = true;
                         recomputedOutTick = ev.localLogicalTick();
@@ -244,17 +276,17 @@ public final class NaturalRunPhase0BJudge {
         }
 
         if ("NEGATIVE_BROKEN_REJECT".equals(report.expectedOutcome())) {
-            if (recomputedAcceptTriggered) {
+            if (recomputedAcceptTriggered || recomputedOutputWireLit) {
                 return new OracleVerdict.Decision(
                     OracleVerdict.FAIL_MISMATCH,
-                    "Negative control unexpectedly observed ACCEPT output at tick " + recomputedOutTick
+                    "Negative control unexpectedly observed ACCEPT or output wire signal"
                 );
             }
             return new OracleVerdict.Decision(
                 OracleVerdict.FAIL_BROKEN_CIRCUIT_REJECTED,
                 "Negative control properly rejected broken circuit: input edge confirmed at T0="
                     + recomputedT0 + ", full " + recomputedValidTicks
-                    + " consecutive REGION_TICK_END events verified with zero ACCEPT output"
+                    + " consecutive REGION_TICK_END events verified with zero output"
             );
         }
 

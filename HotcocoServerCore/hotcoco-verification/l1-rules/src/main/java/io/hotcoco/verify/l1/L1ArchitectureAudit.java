@@ -2,47 +2,71 @@
 package io.hotcoco.verify.l1;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.lang.classfile.Annotation;
+import java.lang.classfile.AnnotationElement;
+import java.lang.classfile.AnnotationValue;
 import java.lang.classfile.Attributes;
 import java.lang.classfile.ClassFile;
 import java.lang.classfile.ClassModel;
 import java.lang.classfile.CodeElement;
 import java.lang.classfile.FieldModel;
 import java.lang.classfile.MethodModel;
+import java.lang.classfile.TypeAnnotation;
+import java.lang.classfile.attribute.RecordComponentInfo;
 import java.lang.classfile.constantpool.ClassEntry;
+import java.lang.classfile.constantpool.InterfaceMethodRefEntry;
 import java.lang.classfile.constantpool.MemberRefEntry;
+import java.lang.classfile.constantpool.MethodHandleEntry;
+import java.lang.classfile.constantpool.MethodRefEntry;
 import java.lang.classfile.constantpool.NameAndTypeEntry;
 import java.lang.classfile.constantpool.PoolEntry;
 import java.lang.classfile.instruction.FieldInstruction;
+import java.lang.classfile.instruction.InvokeDynamicInstruction;
 import java.lang.classfile.instruction.InvokeInstruction;
 import java.lang.classfile.instruction.TypeCheckInstruction;
+import java.lang.constant.ConstantDesc;
+import java.lang.constant.DirectMethodHandleDesc;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Exchanger;
+import java.util.concurrent.Future;
+import java.util.concurrent.Phaser;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.locks.Condition;
+import java.util.concurrent.locks.LockSupport;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * L1 Static Bytecode & Architecture Rule Verifier (JDK 25 java.lang.classfile API, Phase 0B-R1 hardened).
+ * L1 Static Bytecode & Architecture Rule Verifier (JDK 25 java.lang.classfile API, Phase 0B-R2 hardened).
  *
  * Enforces:
- *   R1 (layer1_zero_nms_bukkit): Scans ALL class entries, field descriptors, method descriptors,
- *      generic Signature attributes, member refs, and bytecode instructions in hotcoco-spi & hotcoco-oracle
- *      for ANY reference to net/minecraft/*, org/bukkit/*, io/papermc/*, or ca/spottedleaf/*.
- *   R2 (layer1_zero_blocking_wait): Scans ALL class/interface member refs and InvokeInstructions in
- *      hotcoco-spi & hotcoco-oracle for blocking calls (Thread.sleep/join, Object.wait, Future.get,
- *      CompletableFuture.get/join, LockSupport.park*, CountDownLatch/CyclicBarrier/Condition.await,
- *      Semaphore.acquire, BlockingQueue.take/put).
- *   R3 (observer_strictly_read_only): Uses an EXPLICIT STRICT READ-ONLY ALLOWLIST (NOT a denylist!)
- *      for EVERY org/bukkit/*, net/minecraft/*, io/papermc/*, and ca/spottedleaf/* method call or field
- *      write inside io/hotcoco/verify/observer/*. Any non-allowlisted Minecraft/Bukkit/Paper/Folia call
- *      (e.g. World.setTime, Block.setType, spawnEntity, TestBlockEntity.trigger) is rejected immediately.
- *   R4 (executor_observer_decoupled): Scans ALL class entries, field/method descriptors, generic signatures,
- *      and instructions in phase0b-executor for ANY reference to io/hotcoco/verify/observer/*.
+ *   R1 (layer1_zero_nms_bukkit): Scans ALL class entries, field/method/record descriptors, generic Signatures,
+ *      annotations (class/field/method/param/type/default, including Class<?> literals such as @Ann(World.class)),
+ *      member refs, method handles, invokedynamic bootstrap args, and instructions in hotcoco-spi & hotcoco-oracle.
+ *   R2 (layer1_zero_blocking_wait): Scans ALL class/interface member refs, InvokeInstructions, MethodHandleEntries,
+ *      and InvokeDynamicInstruction bootstrap DirectMethodHandleDescs using real JDK type-hierarchy inspection
+ *      (catching FutureTask.get, LinkedBlockingQueue.take, CompletableFuture.join, Thread.sleep/join, LockSupport.park*,
+ *      CountDownLatch/CyclicBarrier/Condition/Phaser.await*, Semaphore.acquire*, Exchanger.exchange, Object.wait, etc.).
+ *   R3 (observer_strictly_read_only): Scans EVERY .class file in the observer artifact across ALL packages (no package
+ *      bypass!) against an EXPLICIT STRICT READ-ONLY ALLOWLIST across InvokeInstruction, MethodRef/InterfaceMethodRef,
+ *      MethodHandleEntry, and InvokeDynamicInstruction bootstrap DirectMethodHandleDescs (catching World::setTime),
+ *      plus bans PUTFIELD/PUTSTATIC and REF_putField/REF_putStatic on host fields.
+ *   R4 (executor_observer_decoupled): Full descriptor, annotation, method-handle, and instruction scan in
+ *      phase0b-executor for ANY reference to io/hotcoco/verify/observer/*.
  *   R5 (craftplayer_raw_gap_baseline): Honestly records upstream CraftPlayer ownership baseline gap.
  */
 public final class L1ArchitectureAudit {
@@ -56,11 +80,12 @@ public final class L1ArchitectureAudit {
         "ca/spottedleaf/"
     );
 
-    private static final Set<String> FORBIDDEN_BLOCKING_CALLS = Set.of(
+    private static final Set<String> FORBIDDEN_BLOCKING_FALLBACK = Set.of(
         "java/lang/Thread#sleep",
         "java/lang/Thread#join",
         "java/lang/Object#wait",
         "java/util/concurrent/Future#get",
+        "java/util/concurrent/FutureTask#get",
         "java/util/concurrent/CompletableFuture#get",
         "java/util/concurrent/CompletableFuture#join",
         "java/util/concurrent/CountDownLatch#await",
@@ -69,6 +94,8 @@ public final class L1ArchitectureAudit {
         "java/util/concurrent/Semaphore#acquireUninterruptibly",
         "java/util/concurrent/BlockingQueue#take",
         "java/util/concurrent/BlockingQueue#put",
+        "java/util/concurrent/LinkedBlockingQueue#take",
+        "java/util/concurrent/LinkedBlockingQueue#put",
         "java/util/concurrent/locks/Condition#await",
         "java/util/concurrent/locks/Condition#awaitUninterruptibly",
         "java/util/concurrent/locks/Condition#awaitNanos",
@@ -80,7 +107,7 @@ public final class L1ArchitectureAudit {
 
     /**
      * Explicit, minimal, audited READ-ONLY allowlist for observer calls into Bukkit/Paper/Folia/NMS.
-     * Any other method call into org/bukkit/*, net/minecraft/*, io/papermc/*, ca/spottedleaf/* is REJECTED.
+     * Any other method call or method handle into org/bukkit/*, net/minecraft/*, io/papermc/*, ca/spottedleaf/* is REJECTED.
      */
     private static final Set<String> ALLOWED_OBSERVER_HOST_CALLS = Set.of(
         // Plugin lifecycle & read-only service/event registration
@@ -120,6 +147,7 @@ public final class L1ArchitectureAudit {
         "net/minecraft/core/BlockPos#<init>",
         "net/minecraft/world/level/block/entity/TestBlockEntity#isPowered",
         "net/minecraft/world/level/block/entity/TestBlockEntity#hasTriggered",
+        "net/minecraft/world/level/block/entity/TestBlockEntity#getMode",
         "io/papermc/paper/threadedregions/TickRegionScheduler#getCurrentRegion",
         "io/papermc/paper/threadedregions/TickRegionScheduler#getCurrentRegionizedWorldData",
         "io/papermc/paper/threadedregions/ThreadedRegionizer$ThreadedRegion#getData",
@@ -151,7 +179,7 @@ public final class L1ArchitectureAudit {
 
         final List<RuleOutcome> outcomes = new ArrayList<>();
 
-        final List<Path> layer1Classes = collectClassFiles(layer1Dirs);
+        final List<ClassModel> layer1Classes = loadClassModels(layer1Dirs);
         if (layer1Classes.isEmpty()) {
             throw new IllegalStateException("FAIL: No Layer 1 .class files found to audit!");
         }
@@ -159,7 +187,7 @@ public final class L1ArchitectureAudit {
         outcomes.add(auditLayer1NoBlockingWait(layer1Classes));
 
         if (observerDir != null) {
-            final List<Path> obsClasses = collectClassFiles(List.of(observerDir));
+            final List<ClassModel> obsClasses = loadClassModels(List.of(observerDir));
             if (obsClasses.isEmpty()) {
                 throw new IllegalStateException("FAIL: No observer .class files found!");
             }
@@ -167,7 +195,7 @@ public final class L1ArchitectureAudit {
         }
 
         if (executorDir != null) {
-            final List<Path> execClasses = collectClassFiles(List.of(executorDir));
+            final List<ClassModel> execClasses = loadClassModels(List.of(executorDir));
             if (execClasses.isEmpty()) {
                 throw new IllegalStateException("FAIL: No executor .class files found!");
             }
@@ -200,24 +228,79 @@ public final class L1ArchitectureAudit {
         }
     }
 
-    private static List<Path> collectClassFiles(final List<Path> dirs) throws IOException {
-        final List<Path> out = new ArrayList<>();
-        for (final Path dir : dirs) {
-            if (!Files.isDirectory(dir)) {
-                continue;
-            }
-            try (Stream<Path> walk = Files.walk(dir)) {
-                walk.filter(p -> p.toString().endsWith(".class")).sorted().forEach(out::add);
+    /**
+     * Loads every .class file from any combination of class output directories and packaged .jar/.zip artifacts.
+     */
+    private static List<ClassModel> loadClassModels(final List<Path> inputs) throws IOException {
+        final List<ClassModel> out = new ArrayList<>();
+        final ClassFile cf = ClassFile.of();
+        for (final Path input : inputs) {
+            if (Files.isDirectory(input)) {
+                try (Stream<Path> walk = Files.walk(input)) {
+                    final List<Path> files = walk.filter(p -> p.toString().endsWith(".class")).sorted().toList();
+                    for (final Path p : files) {
+                        out.add(cf.parse(p));
+                    }
+                }
+            } else if (Files.isRegularFile(input)
+                && (input.toString().endsWith(".jar") || input.toString().endsWith(".zip"))) {
+                try (JarFile jar = new JarFile(input.toFile())) {
+                    final List<JarEntry> entries = jar.stream()
+                        .filter(e -> !e.isDirectory() && e.getName().endsWith(".class"))
+                        .sorted(Comparator.comparing(JarEntry::getName))
+                        .toList();
+                    for (final JarEntry entry : entries) {
+                        try (InputStream in = jar.getInputStream(entry)) {
+                            out.add(cf.parse(in.readAllBytes()));
+                        }
+                    }
+                }
             }
         }
         return out;
     }
 
+    private static String internalNameFromDescriptor(final String desc) {
+        if (desc.startsWith("L") && desc.endsWith(";")) {
+            return desc.substring(1, desc.length() - 1);
+        }
+        return desc;
+    }
+
+    private static void extractAnnotations(final List<Annotation> annotations, final Set<String> refs) {
+        for (final Annotation ann : annotations) {
+            extractDescriptorClasses(ann.className().stringValue(), refs);
+            for (final AnnotationElement elem : ann.elements()) {
+                extractAnnotationValue(elem.value(), refs);
+            }
+        }
+    }
+
+    private static void extractTypeAnnotations(final List<TypeAnnotation> typeAnnotations, final Set<String> refs) {
+        for (final TypeAnnotation ta : typeAnnotations) {
+            extractAnnotations(List.of(ta.annotation()), refs);
+        }
+    }
+
+    private static void extractAnnotationValue(final AnnotationValue val, final Set<String> refs) {
+        if (val instanceof AnnotationValue.OfClass ofClass) {
+            extractDescriptorClasses(ofClass.className().stringValue(), refs);
+        } else if (val instanceof AnnotationValue.OfEnum ofEnum) {
+            extractDescriptorClasses(ofEnum.className().stringValue(), refs);
+        } else if (val instanceof AnnotationValue.OfAnnotation ofAnn) {
+            extractAnnotations(List.of(ofAnn.annotation()), refs);
+        } else if (val instanceof AnnotationValue.OfArray ofArr) {
+            for (final AnnotationValue item : ofArr.values()) {
+                extractAnnotationValue(item, refs);
+            }
+        }
+    }
+
     /**
      * Collects EVERY internal class name referenced anywhere in a .class file:
-     * constant pool ClassEntry, MemberRefEntry owner+descriptor, NameAndTypeEntry descriptor,
-     * superclass, interfaces, field descriptors + generic signatures, method descriptors + generic signatures,
-     * and bytecode instructions.
+     * constant pool entries (ClassEntry, MemberRefEntry, NameAndTypeEntry, MethodHandleEntry),
+     * superclass, interfaces, record components, field/method descriptors & generic signatures,
+     * ALL visible/invisible/type/parameter/default annotations, and bytecode instructions (incl. InvokeDynamic).
      */
     private static Set<String> extractAllReferencedClasses(final ClassModel cm) {
         final Set<String> refs = new LinkedHashSet<>();
@@ -227,6 +310,20 @@ public final class L1ArchitectureAudit {
             refs.add(iface.asInternalName());
         }
         cm.findAttribute(Attributes.signature()).ifPresent(sig -> extractDescriptorClasses(sig.signature().stringValue(), refs));
+        cm.findAttribute(Attributes.runtimeVisibleAnnotations()).ifPresent(a -> extractAnnotations(a.annotations(), refs));
+        cm.findAttribute(Attributes.runtimeInvisibleAnnotations()).ifPresent(a -> extractAnnotations(a.annotations(), refs));
+        cm.findAttribute(Attributes.runtimeVisibleTypeAnnotations()).ifPresent(a -> extractTypeAnnotations(a.annotations(), refs));
+        cm.findAttribute(Attributes.runtimeInvisibleTypeAnnotations()).ifPresent(a -> extractTypeAnnotations(a.annotations(), refs));
+        cm.findAttribute(Attributes.record()).ifPresent(rec -> {
+            for (final RecordComponentInfo rci : rec.components()) {
+                extractDescriptorClasses(rci.descriptor().stringValue(), refs);
+                rci.findAttribute(Attributes.signature()).ifPresent(s -> extractDescriptorClasses(s.signature().stringValue(), refs));
+                rci.findAttribute(Attributes.runtimeVisibleAnnotations()).ifPresent(a -> extractAnnotations(a.annotations(), refs));
+                rci.findAttribute(Attributes.runtimeInvisibleAnnotations()).ifPresent(a -> extractAnnotations(a.annotations(), refs));
+                rci.findAttribute(Attributes.runtimeVisibleTypeAnnotations()).ifPresent(a -> extractTypeAnnotations(a.annotations(), refs));
+                rci.findAttribute(Attributes.runtimeInvisibleTypeAnnotations()).ifPresent(a -> extractTypeAnnotations(a.annotations(), refs));
+            }
+        });
 
         for (final PoolEntry entry : cm.constantPool()) {
             if (entry instanceof ClassEntry ce) {
@@ -241,18 +338,58 @@ public final class L1ArchitectureAudit {
                 extractDescriptorClasses(mre.type().stringValue(), refs);
             } else if (entry instanceof NameAndTypeEntry nat) {
                 extractDescriptorClasses(nat.type().stringValue(), refs);
+            } else if (entry instanceof MethodHandleEntry mhe) {
+                final MemberRefEntry ref = mhe.reference();
+                refs.add(ref.owner().asInternalName());
+                extractDescriptorClasses(ref.type().stringValue(), refs);
             }
         }
 
         for (final FieldModel fm : cm.fields()) {
             extractDescriptorClasses(fm.fieldType().stringValue(), refs);
             fm.findAttribute(Attributes.signature()).ifPresent(sig -> extractDescriptorClasses(sig.signature().stringValue(), refs));
+            fm.findAttribute(Attributes.runtimeVisibleAnnotations()).ifPresent(a -> extractAnnotations(a.annotations(), refs));
+            fm.findAttribute(Attributes.runtimeInvisibleAnnotations()).ifPresent(a -> extractAnnotations(a.annotations(), refs));
+            fm.findAttribute(Attributes.runtimeVisibleTypeAnnotations()).ifPresent(a -> extractTypeAnnotations(a.annotations(), refs));
+            fm.findAttribute(Attributes.runtimeInvisibleTypeAnnotations()).ifPresent(a -> extractTypeAnnotations(a.annotations(), refs));
         }
 
         for (final MethodModel mm : cm.methods()) {
             extractDescriptorClasses(mm.methodType().stringValue(), refs);
             mm.findAttribute(Attributes.signature()).ifPresent(sig -> extractDescriptorClasses(sig.signature().stringValue(), refs));
+            mm.findAttribute(Attributes.exceptions()).ifPresent(ex -> {
+                for (final ClassEntry ce : ex.exceptions()) {
+                    refs.add(ce.asInternalName());
+                }
+            });
+            mm.findAttribute(Attributes.runtimeVisibleAnnotations()).ifPresent(a -> extractAnnotations(a.annotations(), refs));
+            mm.findAttribute(Attributes.runtimeInvisibleAnnotations()).ifPresent(a -> extractAnnotations(a.annotations(), refs));
+            mm.findAttribute(Attributes.runtimeVisibleTypeAnnotations()).ifPresent(a -> extractTypeAnnotations(a.annotations(), refs));
+            mm.findAttribute(Attributes.runtimeInvisibleTypeAnnotations()).ifPresent(a -> extractTypeAnnotations(a.annotations(), refs));
+            mm.findAttribute(Attributes.runtimeVisibleParameterAnnotations()).ifPresent(pa -> {
+                for (final List<Annotation> list : pa.parameterAnnotations()) {
+                    extractAnnotations(list, refs);
+                }
+            });
+            mm.findAttribute(Attributes.runtimeInvisibleParameterAnnotations()).ifPresent(pa -> {
+                for (final List<Annotation> list : pa.parameterAnnotations()) {
+                    extractAnnotations(list, refs);
+                }
+            });
+            mm.findAttribute(Attributes.annotationDefault()).ifPresent(ad -> extractAnnotationValue(ad.defaultValue(), refs));
             mm.code().ifPresent(code -> {
+                code.findAttribute(Attributes.runtimeVisibleTypeAnnotations()).ifPresent(a -> extractTypeAnnotations(a.annotations(), refs));
+                code.findAttribute(Attributes.runtimeInvisibleTypeAnnotations()).ifPresent(a -> extractTypeAnnotations(a.annotations(), refs));
+                code.findAttribute(Attributes.localVariableTable()).ifPresent(lvt -> {
+                    for (final var lv : lvt.localVariables()) {
+                        extractDescriptorClasses(lv.type().stringValue(), refs);
+                    }
+                });
+                code.findAttribute(Attributes.localVariableTypeTable()).ifPresent(lvtt -> {
+                    for (final var lv : lvtt.localVariableTypes()) {
+                        extractDescriptorClasses(lv.signature().stringValue(), refs);
+                    }
+                });
                 for (final CodeElement el : code) {
                     if (el instanceof InvokeInstruction inv) {
                         refs.add(inv.owner().asInternalName());
@@ -262,6 +399,14 @@ public final class L1ArchitectureAudit {
                         extractDescriptorClasses(fi.type().stringValue(), refs);
                     } else if (el instanceof TypeCheckInstruction tci) {
                         refs.add(tci.type().asInternalName());
+                    } else if (el instanceof InvokeDynamicInstruction idi) {
+                        extractDescriptorClasses(idi.type().stringValue(), refs);
+                        for (final ConstantDesc arg : idi.bootstrapArgs()) {
+                            if (arg instanceof DirectMethodHandleDesc dmh) {
+                                refs.add(internalNameFromDescriptor(dmh.owner().descriptorString()));
+                                extractDescriptorClasses(dmh.lookupDescriptor(), refs);
+                            }
+                        }
                     }
                 }
             });
@@ -300,12 +445,11 @@ public final class L1ArchitectureAudit {
 
     private static RuleOutcome auditForbiddenClassPrefixes(
         final String ruleId,
-        final List<Path> classes,
+        final List<ClassModel> classes,
         final List<String> forbiddenPrefixes
-    ) throws IOException {
+    ) {
         final List<String> violations = new ArrayList<>();
-        for (final Path p : classes) {
-            final ClassModel cm = ClassFile.of().parse(p);
+        for (final ClassModel cm : classes) {
             final String ownerName = cm.thisClass().asInternalName();
             for (final String ref : extractAllReferencedClasses(cm)) {
                 for (final String prefix : forbiddenPrefixes) {
@@ -318,30 +462,110 @@ public final class L1ArchitectureAudit {
         return new RuleOutcome(ruleId, violations.isEmpty(), classes.size(), violations);
     }
 
-    private static RuleOutcome auditLayer1NoBlockingWait(final List<Path> classes) throws IOException {
+    /**
+     * Hierarchy-aware blocking API detector for JDK concurrency primitives (catches both interfaces
+     * AND concrete subtypes like FutureTask.get, LinkedBlockingQueue.take, ForkJoinTask.join, etc.).
+     */
+    private static boolean isForbiddenBlockingCall(final String internalOwner, final String methodName, final String methodDesc) {
+        final String sig = internalOwner + "#" + methodName;
+        if (FORBIDDEN_BLOCKING_FALLBACK.contains(sig)) {
+            return true;
+        }
+        if ("wait".equals(methodName) && (methodDesc.startsWith("()") || methodDesc.startsWith("(J)") || methodDesc.startsWith("(JI)"))) {
+            return true;
+        }
+        if (internalOwner.startsWith("java/")) {
+            try {
+                final Class<?> cls = Class.forName(internalOwner.replace('/', '.'), false, L1ArchitectureAudit.class.getClassLoader());
+                if (Future.class.isAssignableFrom(cls) && ("get".equals(methodName) || "join".equals(methodName))) {
+                    return true;
+                }
+                if (BlockingQueue.class.isAssignableFrom(cls)) {
+                    if ("take".equals(methodName) || "put".equals(methodName)
+                        || "takeFirst".equals(methodName) || "takeLast".equals(methodName)
+                        || "putFirst".equals(methodName) || "putLast".equals(methodName)) {
+                        return true;
+                    }
+                    // Blocking timed poll(long, TimeUnit) or offer(E, long, TimeUnit)
+                    if (("poll".equals(methodName) || "offer".equals(methodName))
+                        && methodDesc.contains("Ljava/util/concurrent/TimeUnit;")) {
+                        return true;
+                    }
+                }
+                if (Thread.class.isAssignableFrom(cls) && ("sleep".equals(methodName) || "join".equals(methodName))) {
+                    return true;
+                }
+                if (Condition.class.isAssignableFrom(cls) && methodName.startsWith("await")) {
+                    return true;
+                }
+                if (CountDownLatch.class.isAssignableFrom(cls) && "await".equals(methodName)) {
+                    return true;
+                }
+                if (CyclicBarrier.class.isAssignableFrom(cls) && "await".equals(methodName)) {
+                    return true;
+                }
+                if (Phaser.class.isAssignableFrom(cls) && methodName.startsWith("await")) {
+                    return true;
+                }
+                if (Semaphore.class.isAssignableFrom(cls) && methodName.startsWith("acquire")) {
+                    return true;
+                }
+                if (Exchanger.class.isAssignableFrom(cls) && "exchange".equals(methodName)) {
+                    return true;
+                }
+                if (LockSupport.class.isAssignableFrom(cls) && methodName.startsWith("park")) {
+                    return true;
+                }
+            } catch (final Throwable ignored) {
+                // Non-JDK or unloadable class falls back to explicit name set above
+            }
+        }
+        return false;
+    }
+
+    private static RuleOutcome auditLayer1NoBlockingWait(final List<ClassModel> classes) {
         final List<String> violations = new ArrayList<>();
-        for (final Path p : classes) {
-            final ClassModel cm = ClassFile.of().parse(p);
+        for (final ClassModel cm : classes) {
             final String ownerName = cm.thisClass().asInternalName();
-            final Set<String> seenSigs = new LinkedHashSet<>();
+            final Set<String> seenCalls = new LinkedHashSet<>();
+
             for (final PoolEntry entry : cm.constantPool()) {
-                if (entry instanceof MemberRefEntry mre) {
-                    seenSigs.add(mre.owner().asInternalName() + "#" + mre.name().stringValue());
+                if (entry instanceof MethodRefEntry || entry instanceof InterfaceMethodRefEntry) {
+                    final MemberRefEntry mre = (MemberRefEntry) entry;
+                    if (isForbiddenBlockingCall(mre.owner().asInternalName(), mre.name().stringValue(), mre.type().stringValue())) {
+                        seenCalls.add(mre.owner().asInternalName() + "#" + mre.name().stringValue());
+                    }
+                } else if (entry instanceof MethodHandleEntry mhe) {
+                    final MemberRefEntry ref = mhe.reference();
+                    if (isForbiddenBlockingCall(ref.owner().asInternalName(), ref.name().stringValue(), ref.type().stringValue())) {
+                        seenCalls.add(ref.owner().asInternalName() + "#" + ref.name().stringValue());
+                    }
                 }
             }
+
             for (final MethodModel mm : cm.methods()) {
                 mm.code().ifPresent(code -> {
                     for (final CodeElement el : code) {
                         if (el instanceof InvokeInstruction inv) {
-                            seenSigs.add(inv.owner().asInternalName() + "#" + inv.name().stringValue());
+                            if (isForbiddenBlockingCall(inv.owner().asInternalName(), inv.name().stringValue(), inv.type().stringValue())) {
+                                seenCalls.add(inv.owner().asInternalName() + "#" + inv.name().stringValue());
+                            }
+                        } else if (el instanceof InvokeDynamicInstruction idi) {
+                            for (final ConstantDesc arg : idi.bootstrapArgs()) {
+                                if (arg instanceof DirectMethodHandleDesc dmh) {
+                                    final String targetOwner = internalNameFromDescriptor(dmh.owner().descriptorString());
+                                    if (isForbiddenBlockingCall(targetOwner, dmh.methodName(), dmh.lookupDescriptor())) {
+                                        seenCalls.add(targetOwner + "#" + dmh.methodName());
+                                    }
+                                }
+                            }
                         }
                     }
                 });
             }
-            for (final String sig : seenSigs) {
-                if (FORBIDDEN_BLOCKING_CALLS.contains(sig)) {
-                    violations.add(ownerName + " calls forbidden blocking API " + sig);
-                }
+
+            for (final String sig : seenCalls) {
+                violations.add(ownerName + " calls forbidden blocking API " + sig);
             }
         }
         return new RuleOutcome("R2_layer1_zero_blocking_wait", violations.isEmpty(), classes.size(), violations);
@@ -356,16 +580,51 @@ public final class L1ArchitectureAudit {
         return false;
     }
 
-    private static RuleOutcome auditObserverReadOnlyAllowlist(final List<Path> classes) throws IOException {
+    private static boolean isFieldPutHandleKind(final int kind) {
+        // JVM JVMS §4.4.8: 3 = REF_putField, 4 = REF_putStatic
+        return kind == 3 || kind == 4;
+    }
+
+    private static boolean isMethodInvokeHandleKind(final int kind) {
+        // JVM JVMS §4.4.8: 5..9 = invokeVirtual, invokeStatic, invokeSpecial, newInvokeSpecial, invokeInterface
+        return kind >= 5 && kind <= 9;
+    }
+
+    /**
+     * Audits EVERY .class file in the observer artifact across ALL packages (zero package filter!).
+     * Enforces strict read-only allowlist across direct invocations, constant-pool method refs,
+     * MethodHandleEntries, and InvokeDynamicInstruction bootstrap method handles (catching World::setTime).
+     */
+    private static RuleOutcome auditObserverReadOnlyAllowlist(final List<ClassModel> classes) {
         final List<String> violations = new ArrayList<>();
-        int scanned = 0;
-        for (final Path p : classes) {
-            final ClassModel cm = ClassFile.of().parse(p);
+        final int scanned = classes.size();
+        for (final ClassModel cm : classes) {
             final String ownerName = cm.thisClass().asInternalName();
-            if (!ownerName.startsWith("io/hotcoco/verify/observer/")) {
-                continue;
+            final Set<String> classViolations = new LinkedHashSet<>();
+
+            for (final PoolEntry entry : cm.constantPool()) {
+                if (entry instanceof MethodRefEntry || entry instanceof InterfaceMethodRefEntry) {
+                    final MemberRefEntry mre = (MemberRefEntry) entry;
+                    final String targetOwner = mre.owner().asInternalName();
+                    final String sig = targetOwner + "#" + mre.name().stringValue();
+                    if (isHostPackage(targetOwner) && !ALLOWED_OBSERVER_HOST_CALLS.contains(sig)) {
+                        classViolations.add(ownerName + " calls non-allowlisted host API " + sig);
+                    }
+                } else if (entry instanceof MethodHandleEntry mhe) {
+                    final MemberRefEntry ref = mhe.reference();
+                    final String targetOwner = ref.owner().asInternalName();
+                    final String sig = targetOwner + "#" + ref.name().stringValue();
+                    final int kind = mhe.kind();
+                    if (isHostPackage(targetOwner)) {
+                        if (isFieldPutHandleKind(kind)) {
+                            classViolations.add(ownerName + " writes host field via MethodHandle " + sig);
+                        } else if (isMethodInvokeHandleKind(kind) && !ALLOWED_OBSERVER_HOST_CALLS.contains(sig)) {
+                            classViolations.add(ownerName + " references non-allowlisted host API via MethodHandle " + sig);
+                        }
+                    }
+                }
             }
-            scanned++;
+
             for (final MethodModel mm : cm.methods()) {
                 mm.code().ifPresent(code -> {
                     for (final CodeElement el : code) {
@@ -373,18 +632,34 @@ public final class L1ArchitectureAudit {
                             final String targetOwner = inv.owner().asInternalName();
                             final String sig = targetOwner + "#" + inv.name().stringValue();
                             if (isHostPackage(targetOwner) && !ALLOWED_OBSERVER_HOST_CALLS.contains(sig)) {
-                                violations.add(ownerName + " calls non-allowlisted host API " + sig);
+                                classViolations.add(ownerName + " calls non-allowlisted host API " + sig);
                             }
                         } else if (el instanceof FieldInstruction fi) {
                             final String targetOwner = fi.owner().asInternalName();
                             final String op = fi.opcode().name();
                             if (isHostPackage(targetOwner) && (op.startsWith("PUTFIELD") || op.startsWith("PUTSTATIC"))) {
-                                violations.add(ownerName + " writes host field " + targetOwner + "#" + fi.name().stringValue());
+                                classViolations.add(ownerName + " writes host field " + targetOwner + "#" + fi.name().stringValue());
+                            }
+                        } else if (el instanceof InvokeDynamicInstruction idi) {
+                            for (final ConstantDesc arg : idi.bootstrapArgs()) {
+                                if (arg instanceof DirectMethodHandleDesc dmh) {
+                                    final String targetOwner = internalNameFromDescriptor(dmh.owner().descriptorString());
+                                    final String sig = targetOwner + "#" + dmh.methodName();
+                                    if (isHostPackage(targetOwner)) {
+                                        final int kind = dmh.refKind();
+                                        if (isFieldPutHandleKind(kind)) {
+                                            classViolations.add(ownerName + " writes host field via InvokeDynamic " + sig);
+                                        } else if (isMethodInvokeHandleKind(kind) && !ALLOWED_OBSERVER_HOST_CALLS.contains(sig)) {
+                                            classViolations.add(ownerName + " calls non-allowlisted host API via InvokeDynamic " + sig);
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                 });
             }
+            violations.addAll(classViolations);
         }
         return new RuleOutcome("R3_observer_strictly_read_only", violations.isEmpty(), scanned, violations);
     }
@@ -410,7 +685,7 @@ public final class L1ArchitectureAudit {
     ) {
         final StringBuilder sb = new StringBuilder();
         sb.append("{\n");
-        sb.append("  \"auditor\": \"L1ArchitectureAudit (JDK 25 java.lang.classfile full-descriptor & read-only-allowlist scanner)\",\n");
+        sb.append("  \"auditor\": \"L1ArchitectureAudit (JDK 25 java.lang.classfile full-descriptor, annotation, MethodHandle/InvokeDynamic & all-package read-only-allowlist scanner)\",\n");
         sb.append("  \"all_rules_passed\": ").append(allPassed).append(",\n");
         sb.append("  \"rules\": [\n");
         for (int i = 0; i < outcomes.size(); i++) {

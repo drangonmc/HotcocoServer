@@ -28,6 +28,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.TestBlockEntity;
+import net.minecraft.world.level.block.state.properties.TestBlockMode;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.World;
@@ -359,8 +360,18 @@ public final class Phase0BObserverPlugin extends JavaPlugin implements ReadOnlyO
         }
         final ServerLevel serverLevel = ((CraftWorld) world).getHandle();
         final BlockEntity startBe = serverLevel.getBlockEntity(new BlockPos(session.startX, session.startY, session.startZ));
-        if (!(startBe instanceof TestBlockEntity startTestBe) || !startTestBe.isPowered()) {
-            session.observerFailureReason = "START TestBlockEntity is NOT powered at trigger ack";
+        if (!(startBe instanceof TestBlockEntity startTestBe)
+            || startTestBe.getMode() != TestBlockMode.START
+            || !startTestBe.isPowered()) {
+            session.observerFailureReason = "START TestBlockEntity missing, wrong mode, or NOT powered at trigger ack";
+            finalizeSession(session);
+            return false;
+        }
+        final BlockEntity acceptBeAtStart = serverLevel.getBlockEntity(new BlockPos(session.acceptX, session.acceptY, session.acceptZ));
+        if (!(acceptBeAtStart instanceof TestBlockEntity acceptTestBeAtStart)
+            || acceptTestBeAtStart.getMode() != TestBlockMode.ACCEPT) {
+            session.observerFailureReason = "Observed ACCEPT TestBlockEntity missing or wrong mode at ["
+                + session.acceptX + "," + session.acceptY + "," + session.acceptZ + "] at trigger ack";
             finalizeSession(session);
             return false;
         }
@@ -516,9 +527,16 @@ public final class Phase0BObserverPlugin extends JavaPlugin implements ReadOnlyO
                 continue;
             }
 
-            // Read-only inspection AFTER level.tick() has committed scheduled block ticks for THIS tick
+            // Read-only inspection AFTER level.tick() has committed scheduled block ticks for THIS tick.
+            // STRICT FAIL-CLOSED: if the observed ACCEPT TestBlockEntity is missing or wrong mode, abort immediately!
             final BlockEntity acceptBe = serverLevel.getBlockEntity(new BlockPos(session.acceptX, session.acceptY, session.acceptZ));
-            final boolean acceptTriggered = (acceptBe instanceof TestBlockEntity tbe) && tbe.hasTriggered();
+            if (!(acceptBe instanceof TestBlockEntity acceptTestBe) || acceptTestBe.getMode() != TestBlockMode.ACCEPT) {
+                session.observerFailureReason = "Observed ACCEPT TestBlockEntity missing or wrong mode at ["
+                    + session.acceptX + "," + session.acceptY + "," + session.acceptZ + "] on tick " + currTick;
+                finalizeSession(session);
+                continue;
+            }
+            final boolean acceptTriggered = acceptTestBe.hasTriggered();
 
             final Block outBlock = world.getBlockAt(session.outputWireX, session.outputWireY, session.outputWireZ);
             int outPower = 0;
