@@ -1,0 +1,2979 @@
+{
+  "provenance_mode": "STRICT_GIT_AND_RECEIPT_BOUND",
+  "folia_u_and_t": {
+    "run_id": "l2-upstream-folia-20261213T042327Z-57762",
+    "git_head": "acf6733ddebcb4b1cd07360d11370c530b8125a2",
+    "folia_api_suites": [
+      {
+        "file": "TEST-io.papermc.paper.adventure.KeyTest.xml",
+        "suite_name": "io.papermc.paper.adventure.KeyTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "932f1fe48a10de4ce788209825c2c037a5874ef7fde627203eae26fd26869612"
+      },
+      {
+        "file": "TEST-io.papermc.paper.util.TickTest.xml",
+        "suite_name": "io.papermc.paper.util.TickTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "7c4ec70421ed3cb66535a96b732399da203a096ac0e3d5eecec3532ac1e6cbb8"
+      },
+      {
+        "file": "TEST-org.bukkit.AnnotationTest.xml",
+        "suite_name": "org.bukkit.AnnotationTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "356b5b1ba67549041ed537e09fe4d917d2a5fe5a589aa53bfe3e149d01a24153"
+      },
+      {
+        "file": "TEST-org.bukkit.ChatColorTest.xml",
+        "suite_name": "org.bukkit.ChatColorTest",
+        "tests": 9,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "d5b09ac4ab3a1842c00c922ed08f0de7f65e64e1b145ffb6360a3201aeaf8287"
+      },
+      {
+        "file": "TEST-org.bukkit.ChatPaginatorTest.xml",
+        "suite_name": "org.bukkit.ChatPaginatorTest",
+        "tests": 16,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "05188847d06b315ef70554080611794a25b1276bd79343e8401ae22575208a47"
+      },
+      {
+        "file": "TEST-org.bukkit.CoalTypeTest.xml",
+        "suite_name": "org.bukkit.CoalTypeTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "85d7c5b7f61a19f5f36e95557cdb116e47c9a7ae9a10df8ef3e8d3539832af88"
+      },
+      {
+        "file": "TEST-org.bukkit.ColorTest.xml",
+        "suite_name": "org.bukkit.ColorTest",
+        "tests": 66,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "48d51dfc067499c58a57ef9a3d0079d2398b981ce49ff9f8f4a997c0adcbe311"
+      },
+      {
+        "file": "TEST-org.bukkit.CropStateTest.xml",
+        "suite_name": "org.bukkit.CropStateTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "ed57f389b8037b7f6d6a57bcd7e52c7f3ff2dd4cb99e14dd64e2331459c6054f"
+      },
+      {
+        "file": "TEST-org.bukkit.DeprecatedTest.xml",
+        "suite_name": "org.bukkit.DeprecatedTest",
+        "tests": 1,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "21bc584bde490ac851527b1b89a4fa33f62717c82dd5fa54dc776eb84f07ac37"
+      },
+      {
+        "file": "TEST-org.bukkit.DifficultyTest.xml",
+        "suite_name": "org.bukkit.DifficultyTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "d5ff1df74d172304e5142e6c22ec49f7ee63931ad598698d976e2cac4a4c6056"
+      },
+      {
+        "file": "TEST-org.bukkit.DyeColorTest.xml",
+        "suite_name": "org.bukkit.DyeColorTest",
+        "tests": 80,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "6c0b1dd3bce4f45dd78fa68b4d7233d0e0637f9728fed57b5e14e04e0638b2d9"
+      },
+      {
+        "file": "TEST-org.bukkit.GameModeTest.xml",
+        "suite_name": "org.bukkit.GameModeTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "e080c9206b7dcd3fd4f8d38a9ec206a10a722fb1b7515cefd47127296e93cfca"
+      },
+      {
+        "file": "TEST-org.bukkit.GrassSpeciesTest.xml",
+        "suite_name": "org.bukkit.GrassSpeciesTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "64b6bac95166e9e0e4e7930cd871bc75198bc063d0fba4e873bb0782bc84c134"
+      },
+      {
+        "file": "TEST-org.bukkit.LastChatColorTest.xml",
+        "suite_name": "org.bukkit.LastChatColorTest",
+        "tests": 9,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "20ff295c5034a16292674e80419740ce61a6b9a968ae5385da0ea95d871a7920"
+      },
+      {
+        "file": "TEST-org.bukkit.LocationTest.xml",
+        "suite_name": "org.bukkit.LocationTest",
+        "tests": 90,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "690508afaccb69dda8ef281c2c2e70768877212fb96f00f79df0b60163862cf7"
+      },
+      {
+        "file": "TEST-org.bukkit.MaterialTest.xml",
+        "suite_name": "org.bukkit.MaterialTest",
+        "tests": 8,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "b4d8271d54cab9aa4cddc67b04594c2878d7a5c91da824bf2bbd11d7e4c7159a"
+      },
+      {
+        "file": "TEST-org.bukkit.NamespacedKeyTest.xml",
+        "suite_name": "org.bukkit.NamespacedKeyTest",
+        "tests": 8,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "5107818898a578bd74718126e54027e8447b073e49e5351d91d5a4c6f4fe557d"
+      },
+      {
+        "file": "TEST-org.bukkit.NoteTest.xml",
+        "suite_name": "org.bukkit.NoteTest",
+        "tests": 17,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "4417c7f0bc80a487e78e322bbac96aec51a2302de2f785b8e300c152cdf8e846"
+      },
+      {
+        "file": "TEST-org.bukkit.TreeSpeciesTest.xml",
+        "suite_name": "org.bukkit.TreeSpeciesTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "0f69c21fc9f20a490d39c82008d0a63c2e5cceee701c59da80baf6383ebaaf53"
+      },
+      {
+        "file": "TEST-org.bukkit.WorldTypeTest.xml",
+        "suite_name": "org.bukkit.WorldTypeTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "2ce13857af62ae3e9101ffd83ecd39cbe5946b62e46d01761bdeeffefbf775b0"
+      },
+      {
+        "file": "TEST-org.bukkit.configuration.MemoryConfigurationTest.xml",
+        "suite_name": "org.bukkit.configuration.MemoryConfigurationTest",
+        "tests": 7,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "26b061f758a8008b97dcba777ed3da9e67d23ecacd6bed852d7f40950e4be8c2"
+      },
+      {
+        "file": "TEST-org.bukkit.configuration.MemorySectionTest.xml",
+        "suite_name": "org.bukkit.configuration.MemorySectionTest",
+        "tests": 42,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "562006cd09c63d1e0d9e379d614b21e61c2f55cb8cc66219f5a9e6060bf2f131"
+      },
+      {
+        "file": "TEST-org.bukkit.configuration.file.YamlConfigurationTest.xml",
+        "suite_name": "org.bukkit.configuration.file.YamlConfigurationTest",
+        "tests": 35,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "9c3804f9acfe908e5f1b1e5dc6e14fc6a441653f2a9bc1a73c1ca798432f03b1"
+      },
+      {
+        "file": "TEST-org.bukkit.conversations.ConversationContextTest.xml",
+        "suite_name": "org.bukkit.conversations.ConversationContextTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "16bf97ea640b8ed9fcd43dbbebe1c6b4b99cdf229c579b82202ab304d74146e3"
+      },
+      {
+        "file": "TEST-org.bukkit.conversations.ConversationTest.xml",
+        "suite_name": "org.bukkit.conversations.ConversationTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "057eea00912f7f89249e008fa6ca3777c6a6b8881aaa84b4bec7d6616d3713b0"
+      },
+      {
+        "file": "TEST-org.bukkit.conversations.ValidatingPromptTest.xml",
+        "suite_name": "org.bukkit.conversations.ValidatingPromptTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "f14eb88fd414f8a26417375566302c7dce9a8378fdb0180e2ed4af53d9e97130"
+      },
+      {
+        "file": "TEST-org.bukkit.event.PlayerChatTabCompleteEventTest.xml",
+        "suite_name": "org.bukkit.event.PlayerChatTabCompleteEventTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "547111e26b71119944499a1849d7ee43326c72c3c46ca7aeeb437ad64f530ecb"
+      },
+      {
+        "file": "TEST-org.bukkit.materials.MaterialDataTest.xml",
+        "suite_name": "org.bukkit.materials.MaterialDataTest",
+        "tests": 11,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "6de2fef62e17559bdf560604f16ae7844c5a2c67b9070f4171306af146b34814"
+      },
+      {
+        "file": "TEST-org.bukkit.metadata.FixedMetadataValueTest.xml",
+        "suite_name": "org.bukkit.metadata.FixedMetadataValueTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "a1a0fc516d696336d767d921c3c07f676cb350c252ecf772b77981a12f364951"
+      },
+      {
+        "file": "TEST-org.bukkit.metadata.LazyMetadataValueTest.xml",
+        "suite_name": "org.bukkit.metadata.LazyMetadataValueTest",
+        "tests": 8,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "bfddeeef94884704868a3f5b713367b6e78d742dbf1a3514f4519bdc7e8b6a70"
+      },
+      {
+        "file": "TEST-org.bukkit.metadata.MetadataConversionTest.xml",
+        "suite_name": "org.bukkit.metadata.MetadataConversionTest",
+        "tests": 5,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "ef5a28745de9ce8a038c9681a91ac032b4160a1251b68defde3667bd33af3f4d"
+      },
+      {
+        "file": "TEST-org.bukkit.metadata.MetadataStoreTest.xml",
+        "suite_name": "org.bukkit.metadata.MetadataStoreTest",
+        "tests": 9,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "6cff2584983c03280ffa45947aad70929a8bc696a42094b518262d846a4d1cd8"
+      },
+      {
+        "file": "TEST-org.bukkit.metadata.MetadataValueAdapterTest.xml",
+        "suite_name": "org.bukkit.metadata.MetadataValueAdapterTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "b4a940002c238f530f9b0f1d7c0ac7a99c2ab56f37648bc22b01984da2a399c0"
+      },
+      {
+        "file": "TEST-org.bukkit.plugin.messaging.StandardMessengerTest.xml",
+        "suite_name": "org.bukkit.plugin.messaging.StandardMessengerTest",
+        "tests": 19,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "75869849006440f8b37601cf62e4397cdb073bc3d47fecbcc639d6271d6d1301"
+      },
+      {
+        "file": "TEST-org.bukkit.scoreboard.CriteriaTest.xml",
+        "suite_name": "org.bukkit.scoreboard.CriteriaTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "046312f7f1239c69bd585196ac1b970e6c26f2d1ccfaec6e9e0b1f525653d24e"
+      },
+      {
+        "file": "TEST-org.bukkit.util.BoundingBoxTest.xml",
+        "suite_name": "org.bukkit.util.BoundingBoxTest",
+        "tests": 10,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "080858a040c0d8e3b6e8390c12b3a4d550b9ff402d098243739ed48fd7366f7c"
+      },
+      {
+        "file": "TEST-org.bukkit.util.StringUtilStartsWithTest.xml",
+        "suite_name": "org.bukkit.util.StringUtilStartsWithTest",
+        "tests": 10,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "6d7e47f876f9feaa32cd086fa246ff835fbf855a66ee51352a5651dc4b5c87c8"
+      },
+      {
+        "file": "TEST-org.bukkit.util.StringUtilTest.xml",
+        "suite_name": "org.bukkit.util.StringUtilTest",
+        "tests": 8,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "4f3631cdf4d6110d5a6e2d3e86cfe2fe2542e1e6893310bc9652d2d20d5e4d13"
+      },
+      {
+        "file": "TEST-org.bukkit.util.VectorTest.xml",
+        "suite_name": "org.bukkit.util.VectorTest",
+        "tests": 13,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "40212f327da5d6f8ff7710cddd5a8d91601f74006901cd62ddf052c5aec7fd4b"
+      },
+      {
+        "file": "TEST-org.bukkit.util.io.BukkitObjectStreamTest.xml",
+        "suite_name": "org.bukkit.util.io.BukkitObjectStreamTest",
+        "tests": 4,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:24:17Z",
+        "sha256": "ffccb6b7ef121575f41bd10be2850b0abd98939228c09587603686f0d63c24af"
+      }
+    ],
+    "folia_server_suites": [
+      {
+        "file": "TEST-Gradle-Test-Run--folia-server-test.xml",
+        "suite_name": "Gradle Test Run :folia-server:test",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "bdfebd49bd0a5de394e42085366537dbd21918ca41e4c92a18ccc414b8e7e6f3"
+      },
+      {
+        "file": "TEST-com.destroystokyo.paper.PaperSkinPartsTest.xml",
+        "suite_name": "com.destroystokyo.paper.PaperSkinPartsTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "99a2899575f82f95c4dfe6fb4394fcc2ba9fe8fd5309d55d34f2a79bcc95b38b"
+      },
+      {
+        "file": "TEST-io.papermc.paper.advancement.AdvancementFrameTest.xml",
+        "suite_name": "io.papermc.paper.advancement.AdvancementFrameTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "ebcf664d8103a696c7eb78ca61f1bdbdc051b23fc039ac36b2958a978dec49ca"
+      },
+      {
+        "file": "TEST-io.papermc.paper.adventure.AdventureCodecsTest.xml",
+        "suite_name": "io.papermc.paper.adventure.AdventureCodecsTest",
+        "tests": 250,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "7f088816c9e567b56d8ab67e1006437c57ab60e3cc46d20fb135518410ca868d"
+      },
+      {
+        "file": "TEST-io.papermc.paper.adventure.ComponentServicesTest.xml",
+        "suite_name": "io.papermc.paper.adventure.ComponentServicesTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "a7118410ae8c1f691c42484648f7e615952103e17ce0769091269710eeb4324a"
+      },
+      {
+        "file": "TEST-io.papermc.paper.attribute.EntityTypeAttributesTest.xml",
+        "suite_name": "io.papermc.paper.attribute.EntityTypeAttributesTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "f78de90648042b6002cfead6426e8092fa5e4e690b6fab3d6807e5233fb5ef73"
+      },
+      {
+        "file": "TEST-io.papermc.paper.block.CraftBlockDataDestroySpeedTest.xml",
+        "suite_name": "io.papermc.paper.block.CraftBlockDataDestroySpeedTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "1b02a71a2a27cb593351aa26a5099ec3861593b7bd2cdd4c17f33fc05837ceb5"
+      },
+      {
+        "file": "TEST-io.papermc.paper.block.InstrumentSoundTest.xml",
+        "suite_name": "io.papermc.paper.block.InstrumentSoundTest",
+        "tests": 26,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "dc9117580ccdbdf2ea931b70a939e1153cea23c63b338d5dff495705ac02bbed"
+      },
+      {
+        "file": "TEST-io.papermc.paper.command.brigadier.BukkitCommandConversionTest.xml",
+        "suite_name": "io.papermc.paper.command.brigadier.BukkitCommandConversionTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "dab3a8babf75937ef4e0b310019d807c738e811842090b870bedd16598f42da4"
+      },
+      {
+        "file": "TEST-io.papermc.paper.command.brigadier.DFUCommandArgumentUpgraderCompatTest.xml",
+        "suite_name": "io.papermc.paper.command.brigadier.DFUCommandArgumentUpgraderCompatTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "7588d7b54a354b7da5db5aaf96779d693418efc4b78f6a599eb573215c162965"
+      },
+      {
+        "file": "TEST-io.papermc.paper.command.subcommands.MobcapsCommandTest.xml",
+        "suite_name": "io.papermc.paper.command.subcommands.MobcapsCommandTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "aad2ac1d7e2665a848aa7b392ffa4d69212539e6d58af11dfcfb4cc2adf456a4"
+      },
+      {
+        "file": "TEST-io.papermc.paper.configuration.MemorySectionTest.xml",
+        "suite_name": "io.papermc.paper.configuration.MemorySectionTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "5672fd1017b16a430afbac1cdf811afe244c9128ec6f15790892c5fd87bb215e"
+      },
+      {
+        "file": "TEST-io.papermc.paper.contract.StepBasedCollectorRunBeforeTest.xml",
+        "suite_name": "io.papermc.paper.contract.StepBasedCollectorRunBeforeTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "3dac2665c4290ed2ddc54b0a3eb978708c53bad36291371885eefb9280602750"
+      },
+      {
+        "file": "TEST-io.papermc.paper.effects.EffectCategoryTest.xml",
+        "suite_name": "io.papermc.paper.effects.EffectCategoryTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "6e863288d8adfeae88f5db91efea024426304f7e7f85592a60627b5b2ed218b6"
+      },
+      {
+        "file": "TEST-io.papermc.paper.entity.EntitySetItemSlotSilentOverrideTest.xml",
+        "suite_name": "io.papermc.paper.entity.EntitySetItemSlotSilentOverrideTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "0300d4234e9a5cb4c3776493fcdee9b9f6881aec918ee860b7f53b3dc17bb2b1"
+      },
+      {
+        "file": "TEST-io.papermc.paper.entity.ShearableDropsTest.xml",
+        "suite_name": "io.papermc.paper.entity.ShearableDropsTest",
+        "tests": 6,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "0bd3d7673ac99bd8567f2ebe41ac926506992d59b84ac5a7fb5bfd191615f672"
+      },
+      {
+        "file": "TEST-io.papermc.paper.entity.ShearableTest.xml",
+        "suite_name": "io.papermc.paper.entity.ShearableTest",
+        "tests": 6,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "da7debaf65617e8948c90351687c8d24565ac90abdc4580464645f5206f01162"
+      },
+      {
+        "file": "TEST-io.papermc.paper.inventory.CraftMetaTropicalFishBucketTest.xml",
+        "suite_name": "io.papermc.paper.inventory.CraftMetaTropicalFishBucketTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "9ab0afe3ce2b12bddef4de8455ab92896d73cb0a423b9de519a8742023e73e0b"
+      },
+      {
+        "file": "TEST-io.papermc.paper.inventory.item.ArmorSlotTypeMaterialTest.xml",
+        "suite_name": "io.papermc.paper.inventory.item.ArmorSlotTypeMaterialTest",
+        "tests": 122,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "e9760593a596075ba48e32c8acab2abc216668aa8d9e903c3150be659e38e957"
+      },
+      {
+        "file": "TEST-io.papermc.paper.inventory.item.EquipmentSlotGroupTest.xml",
+        "suite_name": "io.papermc.paper.inventory.item.EquipmentSlotGroupTest",
+        "tests": 22,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "8c27ec2aaffcad258147f24cdf63458e48b2f678e68fe3a94adcdc97aa2d093c"
+      },
+      {
+        "file": "TEST-io.papermc.paper.inventory.recipe.TestRecipeChoice.xml",
+        "suite_name": "io.papermc.paper.inventory.recipe.TestRecipeChoice",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "4c52b5ef5628a87e002c77b76fff9abf8de7b5305c4f4748a802d88b3f439e73"
+      },
+      {
+        "file": "TEST-io.papermc.paper.item.ItemStackDataComponentEqualsTest.xml",
+        "suite_name": "io.papermc.paper.item.ItemStackDataComponentEqualsTest",
+        "tests": 7,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "2880280bd7bee525b715ff919452e05424ec3e16d3dd47b91041886f559a5c86"
+      },
+      {
+        "file": "TEST-io.papermc.paper.item.ItemStackDataComponentTest.xml",
+        "suite_name": "io.papermc.paper.item.ItemStackDataComponentTest",
+        "tests": 27,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "95c2ae03839ffc1210eefcdb0ca2cbf99fb66f7bcfb9bb566838c769494539b6"
+      },
+      {
+        "file": "TEST-io.papermc.paper.item.MetaComparisonTest.xml",
+        "suite_name": "io.papermc.paper.item.MetaComparisonTest",
+        "tests": 11,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "337f455180daedaa8055ae2aa305e788b58035165dc27d6fc65972858cfd9815"
+      },
+      {
+        "file": "TEST-io.papermc.paper.permissions.MinecraftCommandPermissionsTest.xml",
+        "suite_name": "io.papermc.paper.permissions.MinecraftCommandPermissionsTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "41062673c4d33bf61f5e6d4b80fb28c74abcd46f45cbf80e73381752c040f54f"
+      },
+      {
+        "file": "TEST-io.papermc.paper.plugin.PluginDependencyValidationTest.xml",
+        "suite_name": "io.papermc.paper.plugin.PluginDependencyValidationTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "39c5f3287d4b0e7eb7e18ee383b9b5db0f0d95059da9c5b0184650a88053470e"
+      },
+      {
+        "file": "TEST-io.papermc.paper.plugin.PluginLoadOrderTest.xml",
+        "suite_name": "io.papermc.paper.plugin.PluginLoadOrderTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "e96e6d78feddf6b24a1d03e5fb5515be4003f2cf7381cbaca33b6a438e6adf2a"
+      },
+      {
+        "file": "TEST-io.papermc.paper.plugin.PluginManagerTest.xml",
+        "suite_name": "io.papermc.paper.plugin.PluginManagerTest",
+        "tests": 7,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "dcb0a16dad95c561b2983173c7bf9b5945eeaab425796ad2ff809d859d068532"
+      },
+      {
+        "file": "TEST-io.papermc.paper.plugin.PluginNamingTest.xml",
+        "suite_name": "io.papermc.paper.plugin.PluginNamingTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "3d4cd08482873418a4c7cd67756977231f12c6a1a4ef23bd89b6759d7a52b0a7"
+      },
+      {
+        "file": "TEST-io.papermc.paper.plugin.SyntheticEventTest.xml",
+        "suite_name": "io.papermc.paper.plugin.SyntheticEventTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "4cfcfb78c4fe7c9de7bad2c6837c99044b213cfaa7e043e76d7f7b2b2af4f88c"
+      },
+      {
+        "file": "TEST-io.papermc.paper.registry.CustomTagsTest.xml",
+        "suite_name": "io.papermc.paper.registry.CustomTagsTest",
+        "tests": 103,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "64bc82db71be52664f3807ebc2ad32d958fa711d9542ebec3bc577e8ae0d3a96"
+      },
+      {
+        "file": "TEST-io.papermc.paper.registry.LegacyRegistryIdentifierTest.xml",
+        "suite_name": "io.papermc.paper.registry.LegacyRegistryIdentifierTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "42403fec6750b854429ec67b2e07f79b261b017860898bf16e4d0396caacdb91"
+      },
+      {
+        "file": "TEST-io.papermc.paper.registry.RegistryBuilderTest.xml",
+        "suite_name": "io.papermc.paper.registry.RegistryBuilderTest",
+        "tests": 19,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "d224d896eccbc2fe91c60964cce6b79d917ac4cf01df1b5888391a8feb62b606"
+      },
+      {
+        "file": "TEST-io.papermc.paper.registry.RegistryKeyTest.xml",
+        "suite_name": "io.papermc.paper.registry.RegistryKeyTest",
+        "tests": 86,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "98eae3f13b170131bc7ad79cac6b9e19749fc597cff9203ff715e709dd4ae04d"
+      },
+      {
+        "file": "TEST-io.papermc.paper.util.ItemStackRepairCheckTest.xml",
+        "suite_name": "io.papermc.paper.util.ItemStackRepairCheckTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "2a8c355c57acef9e66aca6285e4ac88b5084f1256ef2f8a6e81844e48802fa52"
+      },
+      {
+        "file": "TEST-io.papermc.paper.world.TranslationKeyTest.xml",
+        "suite_name": "io.papermc.paper.world.TranslationKeyTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "0e4c2702109eb9fbbcb3515bbf513b1e4bce2eaae793927d024be6ebfa041e74"
+      },
+      {
+        "file": "TEST-io.papermc.paper.world.block.BlockPlayerDestroyOverrideTest.xml",
+        "suite_name": "io.papermc.paper.world.block.BlockPlayerDestroyOverrideTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "23919ef5f90f74ac58c15d048d818cdc3a05da9d25ed4ade8c9c5979a3b1e041"
+      },
+      {
+        "file": "TEST-io.papermc.paper.world.flag.FeatureFlagTest.xml",
+        "suite_name": "io.papermc.paper.world.flag.FeatureFlagTest",
+        "tests": 45,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "dab054db6128f70736f2661f4a73a506ab14b85c91c9c9c133547a76dda56eeb"
+      },
+      {
+        "file": "TEST-io.papermc.paper.world.structure.StructureSeedConfigTest.xml",
+        "suite_name": "io.papermc.paper.world.structure.StructureSeedConfigTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "df038b1397400dab2f6e973245d2b1446cb75e825c46bfb76c31d54723cf9872"
+      },
+      {
+        "file": "TEST-org.bukkit.BlockDataConversionTest.xml",
+        "suite_name": "org.bukkit.BlockDataConversionTest",
+        "tests": 1196,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "2ebc1a08741b3111ad85198d6aa7300c2fce6e498e0731ce90a9a323c964b419"
+      },
+      {
+        "file": "TEST-org.bukkit.BlockDataTest.xml",
+        "suite_name": "org.bukkit.BlockDataTest",
+        "tests": 17,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "4affdc9883eaf4cf2560b8fa18e93f9bf24dc98966281be3dd8e66826491ce33"
+      },
+      {
+        "file": "TEST-org.bukkit.ChatTest.xml",
+        "suite_name": "org.bukkit.ChatTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "47fa7db843be2cf3f626ec66c5654b12a241b39f48d939026be2c0374bbf2b25"
+      },
+      {
+        "file": "TEST-org.bukkit.DyeColorsTest.xml",
+        "suite_name": "org.bukkit.DyeColorsTest",
+        "tests": 32,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "d4648184964f34dad5421939f0803111a2a1b1ce8819832b578175a8c176d339"
+      },
+      {
+        "file": "TEST-org.bukkit.EffectTest.xml",
+        "suite_name": "org.bukkit.EffectTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "68fa3280de7cc64df8a5f1cd0697b9e51fda4893d3f115379c92d2657c38a009"
+      },
+      {
+        "file": "TEST-org.bukkit.EntityEffectTest.xml",
+        "suite_name": "org.bukkit.EntityEffectTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "3b11cb1688dbd0d1393ae3f1d3da0d1401e319e465d4e49398cd880d4748fb30"
+      },
+      {
+        "file": "TEST-org.bukkit.ExplosionResultTest.xml",
+        "suite_name": "org.bukkit.ExplosionResultTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "b41c3bca8d6929d751d088dbd763ea72ef95da9d3e4a7c0dbf11847dcd95b7a2"
+      },
+      {
+        "file": "TEST-org.bukkit.GameRuleTest.xml",
+        "suite_name": "org.bukkit.GameRuleTest",
+        "tests": 5,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "92e1a782253053e1dfdc88b809999fd90f018d69ed2cdddad2a843688d5f46ad"
+      },
+      {
+        "file": "TEST-org.bukkit.InstrumentTest.xml",
+        "suite_name": "org.bukkit.InstrumentTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "b826e4685a1a08d92ac57551e08002a60050b95dafbcd13e513147b5fa5d8aef"
+      },
+      {
+        "file": "TEST-org.bukkit.LootTablesTest.xml",
+        "suite_name": "org.bukkit.LootTablesTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "a84d31e8256520958f5901383ab831aa4b14bbb2a5aa4d8a095ed253510d2614"
+      },
+      {
+        "file": "TEST-org.bukkit.MaterialTest.xml",
+        "suite_name": "org.bukkit.MaterialTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "8f8a9123ff87922d61682338a105ecaead8072e09625c255d6dec0b5fbce1b28"
+      },
+      {
+        "file": "TEST-org.bukkit.ParticleTest.xml",
+        "suite_name": "org.bukkit.ParticleTest",
+        "tests": 375,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "a6a984ecad223055301370e1846c9637cbd99dee63ae07b09260016d291098ee"
+      },
+      {
+        "file": "TEST-org.bukkit.PerMaterialTest.xml",
+        "suite_name": "org.bukkit.PerMaterialTest",
+        "tests": 3383,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "9ea29527a5688824b5b7a51b3c2f5300fcb312766f809fa8fc489787d2331e99"
+      },
+      {
+        "file": "TEST-org.bukkit.PotionEffectTypeTest.xml",
+        "suite_name": "org.bukkit.PotionEffectTypeTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "d9a18c47573c5a8e47d6b632f2a658d68e8ea988abb4d2a49c0b249b151a7e5e"
+      },
+      {
+        "file": "TEST-org.bukkit.SoundTest.xml",
+        "suite_name": "org.bukkit.SoundTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "b70a192cd8d013fe30567f74935d175c98943113329e06b3f14672da5a4253e3"
+      },
+      {
+        "file": "TEST-org.bukkit.StatisticsAndAchievementsTest.xml",
+        "suite_name": "org.bukkit.StatisticsAndAchievementsTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "fed732a31ae18bf41fb3b3788491184c96ddba27af068eeb8b64c79351f843e7"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.HeightMapTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.HeightMapTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "a5d3f7afc442cd2fae7c496f98ad2053e45f04689fa1e41d2935ae90cdece2ab"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.block.BlockStateTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.block.BlockStateTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "1d621ec406e37cebf1212c0625151483b8ea34ebf1c1a7ea4a82f3c082905f1e"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.block.BlockTypeTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.block.BlockTypeTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "418cfda3c7cc6569209c2116363b23b7d7156c0b1fbbad5396839fd8aa2ab7e4"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.entity.EntityTypesTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.entity.EntityTypesTest",
+        "tests": 366,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "60662a7ea516b482a0810d2dc9f3192796eb49267c626b833ffcfae2810ca251"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.generator.ChunkDataTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.generator.ChunkDataTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "2dc9815d8557dfc79f0c142da2d3fe6df100e974c2463988836a41b2c5220f38"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.CompositeSerializationTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.CompositeSerializationTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "89a3a35183b0d600a4d2333aa46f213efcc5d71768a2eb0b4efabb97e81adf9e"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.DeprecatedItemMetaCustomValueTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.DeprecatedItemMetaCustomValueTest",
+        "tests": 12,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "5e9c37a81d7842642b047b68efa4d7a956ce2e85a17b9a9423b42f956439b719"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.FactoryItemMaterialTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.FactoryItemMaterialTest",
+        "tests": 4,
+        "skipped": 4,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "680a602402ae9e401c6198959bc73fd6467eb788bd9bb007af1999f9a9761020"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.ItemFlagsTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.ItemFlagsTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "32242ddba833ae75afeea609dda4e02f7bf684caa57457c11ccad6f7fae30528"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.ItemMetaCloneTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.ItemMetaCloneTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "9b31d530a968d969b7b5c41878b124b47e8266ceb000c7e377636a0bd76b47d9"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.ItemMetaImplementationOverrideTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.ItemMetaImplementationOverrideTest",
+        "tests": 312,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "d47e233cce2fdb08aa10393616b0158629d167b8bc470c03c2b145debe9cb966"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.ItemMetaTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.ItemMetaTest",
+        "tests": 15,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "dc8bf40099667abfddd7c06281a9f42f7ae5843286ccb8fd4cfffa49a953ce61"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.ItemTypeTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.ItemTypeTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "b3925b5b9e9cbc5acaa17da9b9adb512b89a6018efcea89797e7822e15144f22"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.MetaHandledTagsTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.MetaHandledTagsTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "09078ead67faac7fa7305d60eb249d0b8ed384d04e12f610ab72599da90e5c03"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.NMSCraftItemStackTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.NMSCraftItemStackTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "299da8567075b19b2f5100ac9adb605099658f397f9f2b5cc56b551b00cc4f19"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.PersistentDataContainerTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.PersistentDataContainerTest",
+        "tests": 31,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "f94fdf614ccbe371473e93863f1df523b9c9d8803f3d83d6e99c55b31f6d4859"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.PlayerInventoryTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.PlayerInventoryTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "83b58eb1333c42212a8e45ebf88e98416074f6606ba26e1cc509daa576c1261d"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.YamlSerializationTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.YamlSerializationTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "5b6b2a4939c6ebed7557e6e5710b3adfe4f6be865b2884a08c7e08bbf7aaddb5"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.EvilTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.EvilTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "1f62745f61d266dd6108a2a814cf0287a4066dc5aefe15045d4be1144a90a3de"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.LegacyTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.LegacyTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "5a9bdf0923e5628136958876d3d4952c9753e55df874036bbd45e22691971fb7"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.MaterialReroutingTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.MaterialReroutingTest",
+        "tests": 2221,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "9cd6c28fadc1d5eaac18e3ce224e5f23e291c53e390f462bbc7708a37806d174"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.PersistentDataContainerLegacyTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.PersistentDataContainerLegacyTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "0ddddd4884a50e1102c43bb91599b47a00b022fee043f36a1d5c09026e5bac4f"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.DoNotRerouteTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.DoNotRerouteTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "3ec6140d51f4a26d4a917f1e83de0b0e923d1d041af126a1af4114af5090764b"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.InjectCompatibilityTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.InjectCompatibilityTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "8beb7c4237466611443f89b8ad4a3207ce77b073e4a170f49f637281e693cbf5"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.InjectPluginNameTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.InjectPluginNameTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "85659221ca2d8354f4b742abc105408c92d82ce672147e1fbfb0d027c33d858a"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.InjectPluginVersionTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.InjectPluginVersionTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "2d3ce6a57f6430ffab2128a5457f40a84157db750ff8424c1d944f5aa39818ac"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.NotInBukkitTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.NotInBukkitTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "63072290da7c5182c0ef9ebb26a7fbd21b67087b1f0aa48ced9ac619f06312b9"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RequireCompatibilityTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RequireCompatibilityTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "47941b42583254fd569a0dbf87350a8ee8f5b06403a1d127fa326ee8d61b4e5e"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RequirePluginVersionDataTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RequirePluginVersionDataTest",
+        "tests": 13,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "13243f258eff268ee4a2ce87c5d0e0f62ad65f704ec8bb8ef2b4f2fb25785b3a"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RequirePluginVersionTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RequirePluginVersionTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "c37c74ba121f645b0e4a27b991d6e5ba534355a0c90d3f73fd4b84e21a23605f"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RerouteArgumentTypeTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RerouteArgumentTypeTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "160fecaea2ab539c8cdaa5ccd26402eca2e9df5a0369171e720a1c2c65cee417"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RerouteBuilderTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RerouteBuilderTest",
+        "tests": 7,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "d99c57ad7ead85fb4004848d28e6845454dc8b12d0e678fd042285c89d18b94a"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RerouteMethodNameTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RerouteMethodNameTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "b9bff8283573190db36eefe2f2d30d0a99ca71543533aeaa68faa650f06fa56a"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RerouteReturnTypeTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RerouteReturnTypeTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "1aca89900c92f24bc44591ef29e79c81a50f2eebae0d3bfc27814622c639a93d"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RerouteStaticTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RerouteStaticTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "9223d0b5e4071bbabfa2cb4a58dd85a7b779a10c292fbb3a89f1e82c28002e7f"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RerouteValidationTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RerouteValidationTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "7aaf8c0993cb539503a53b235540974aaa86cb12594f0b23dcb03d8883b2b06d"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.profile.PlayerProfileTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.profile.PlayerProfileTest",
+        "tests": 16,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "4c5fa11e8bbccd8cfe1ae8303a6e90d137a17d3d9421b8344272ef1606c34c4e"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.util.ApiVersionTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.util.ApiVersionTest",
+        "tests": 25,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "151f8098762fe1089ca1e8d7304f6eab7b97f1809c6d92b1c3c3de27269976bd"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.util.ClassTraverserTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.util.ClassTraverserTest",
+        "tests": 6,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "de772c148de45ee72faa7c55bca261a6ab1c122c569cd058de2547aba733742f"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.util.CraftChatMessageTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.util.CraftChatMessageTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "aaa24782f958fa6fabb43ac967e7c43a378acc200a47f53c915b128808c8a45a"
+      },
+      {
+        "file": "TEST-org.bukkit.damage.DamageTypeTest.xml",
+        "suite_name": "org.bukkit.damage.DamageTypeTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "1749d12e281a7bfe702e2b0d93ef930f6246600270cb3b4f4ad901d805e95936"
+      },
+      {
+        "file": "TEST-org.bukkit.entity.EnderDragonPhaseTest.xml",
+        "suite_name": "org.bukkit.entity.EnderDragonPhaseTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "276708b460a3679070fa8833250f60db5ef8ba242113dea8a9bcfc56f2d06926"
+      },
+      {
+        "file": "TEST-org.bukkit.entity.EntityPoseTest.xml",
+        "suite_name": "org.bukkit.entity.EntityPoseTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "b63c32a3704cc8428c283b82cf2b152afe769c4fe4cf756c5e0dd5a331b33861"
+      },
+      {
+        "file": "TEST-org.bukkit.entity.SpawnCategoryTest.xml",
+        "suite_name": "org.bukkit.entity.SpawnCategoryTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "75fbe981770621385e84996d61561fb8e9602f0553e0501119f8a5fc6bb31f67"
+      },
+      {
+        "file": "TEST-org.bukkit.entity.TropicalFishTest.xml",
+        "suite_name": "org.bukkit.entity.TropicalFishTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "b67e3118278dfb9497d35c972d1663a5fd685bbfda6ff3f4e62e920a66aceecc"
+      },
+      {
+        "file": "TEST-org.bukkit.event.EntityRemoveEventTest.xml",
+        "suite_name": "org.bukkit.event.EntityRemoveEventTest",
+        "tests": 1,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "c312023722ddfd4e74dd77d5f113219c9ae84ded190076e7565dbf2df0280dd1"
+      },
+      {
+        "file": "TEST-org.bukkit.potion.PotionTest.xml",
+        "suite_name": "org.bukkit.potion.PotionTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "7257fa687e123523b45b4378f81371da7c17e14938724e1c41e57601b213c457"
+      },
+      {
+        "file": "TEST-org.bukkit.registry.PerRegistryTest.xml",
+        "suite_name": "org.bukkit.registry.PerRegistryTest",
+        "tests": 62,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "a1cb88cca9ba44b704a609e4f176dd87d66125d3727445695ecc7b42bad332c2"
+      },
+      {
+        "file": "TEST-org.bukkit.registry.RegistryArgumentAddedTest.xml",
+        "suite_name": "org.bukkit.registry.RegistryArgumentAddedTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "ae54bdd1708465bbb4be96c3cc0c4fbdccb0f97604bed078266751afe951175e"
+      },
+      {
+        "file": "TEST-org.bukkit.registry.RegistryClassTest.xml",
+        "suite_name": "org.bukkit.registry.RegistryClassTest",
+        "tests": 9,
+        "skipped": 9,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "d24b0d22e86d48890f550b10b11768fdf1e8cccdf302507201644faa71bb0685"
+      },
+      {
+        "file": "TEST-org.bukkit.registry.RegistryConstantsTest.xml",
+        "suite_name": "org.bukkit.registry.RegistryConstantsTest",
+        "tests": 39,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "9ef3b6ee0a16e3c1ff475de087fc5429318a6fe3eeaa358fd5196785758b3e7e"
+      },
+      {
+        "file": "TEST-org.bukkit.registry.RegistryConversionTest.xml",
+        "suite_name": "org.bukkit.registry.RegistryConversionTest",
+        "tests": 156,
+        "skipped": 6,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "c72cf2a0475bb887ab9162633823ebd30a0c81b4bbf10660d61b74097cffd319"
+      },
+      {
+        "file": "TEST-org.bukkit.registry.RegistryLoadOrderTest.xml",
+        "suite_name": "org.bukkit.registry.RegistryLoadOrderTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:10Z",
+        "sha256": "3ef7a26355965d75158cab5f3faa9a859805d9e7a0917295a83958225118f93d"
+      }
+    ]
+  },
+  "paper_same_commit_5d4f9bd0": {
+    "run_id": "l2-upstream-paper-20261213T042711Z-58678",
+    "git_head": "5d4f9bd0e4f6b1ef70d07feb411580cef7d1a746",
+    "paper_api_suites": [
+      {
+        "file": "TEST-io.papermc.paper.adventure.KeyTest.xml",
+        "suite_name": "io.papermc.paper.adventure.KeyTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "3dfb095ffb80f0102622c45056c602811c5ae5b064217532371ee4c93da4839d"
+      },
+      {
+        "file": "TEST-io.papermc.paper.util.TickTest.xml",
+        "suite_name": "io.papermc.paper.util.TickTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "61ac82e6bfbb2fff370ad425239a5a3b3c8139fc202b90cbc02a5eb6e1e60108"
+      },
+      {
+        "file": "TEST-org.bukkit.AnnotationTest.xml",
+        "suite_name": "org.bukkit.AnnotationTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "cc17f20d92a0d84dddb476beb57cd7ede718571de41a86f35d81eaf0cda968e4"
+      },
+      {
+        "file": "TEST-org.bukkit.ChatColorTest.xml",
+        "suite_name": "org.bukkit.ChatColorTest",
+        "tests": 9,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "9a97120005616144f744b42b69575172c899921261d6e7069ceabcdf8c913f46"
+      },
+      {
+        "file": "TEST-org.bukkit.ChatPaginatorTest.xml",
+        "suite_name": "org.bukkit.ChatPaginatorTest",
+        "tests": 16,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "ed990a66ebc5b3a677533ceadaed2d4305f678b7af9af605ab308b2eff4b758e"
+      },
+      {
+        "file": "TEST-org.bukkit.CoalTypeTest.xml",
+        "suite_name": "org.bukkit.CoalTypeTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "93683383b2f0f0070bc8517de8c07fd7387d3011e1241b2f9e10ff4a6e95a263"
+      },
+      {
+        "file": "TEST-org.bukkit.ColorTest.xml",
+        "suite_name": "org.bukkit.ColorTest",
+        "tests": 66,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "f30929ee7f7e55254fcc1c4676ec5fa6b4c2f21d6bbef305038f8b011235672d"
+      },
+      {
+        "file": "TEST-org.bukkit.CropStateTest.xml",
+        "suite_name": "org.bukkit.CropStateTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "1dfbe90e48a2b8f077f3712af4657c41015ee666926b3bf6e2c9bcdac88376ee"
+      },
+      {
+        "file": "TEST-org.bukkit.DeprecatedTest.xml",
+        "suite_name": "org.bukkit.DeprecatedTest",
+        "tests": 1,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "528970d683dd5b310a78f106fc6ec0bf92fad0f01b9741de5d244880f9815c4f"
+      },
+      {
+        "file": "TEST-org.bukkit.DifficultyTest.xml",
+        "suite_name": "org.bukkit.DifficultyTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "b9d597d162980320105248da1c0d66f43f5c3b33baf7196876c68db7b3a01252"
+      },
+      {
+        "file": "TEST-org.bukkit.DyeColorTest.xml",
+        "suite_name": "org.bukkit.DyeColorTest",
+        "tests": 80,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "91695b8be1ae661099308b661d7246d6964d29676a5daf863a8dd4898675fe41"
+      },
+      {
+        "file": "TEST-org.bukkit.GameModeTest.xml",
+        "suite_name": "org.bukkit.GameModeTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "af4d1acfa3de22a88897faa0aa73d48629e8d1cea50299a93c0e1de7d550e397"
+      },
+      {
+        "file": "TEST-org.bukkit.GrassSpeciesTest.xml",
+        "suite_name": "org.bukkit.GrassSpeciesTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "6397fa48f1d2461cc0efe696b329308db27b33671dfcb047d9abc6cdc99a794c"
+      },
+      {
+        "file": "TEST-org.bukkit.LastChatColorTest.xml",
+        "suite_name": "org.bukkit.LastChatColorTest",
+        "tests": 9,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "fdca83820f4e03aa6e5fb3b05f89a0056a352e5ffd3710d5f43c5e28375b280d"
+      },
+      {
+        "file": "TEST-org.bukkit.LocationTest.xml",
+        "suite_name": "org.bukkit.LocationTest",
+        "tests": 90,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "8c5775bb23e81b9a41e8042d134c7341a577b9b90f1e3ec48174fa93b6d2c25f"
+      },
+      {
+        "file": "TEST-org.bukkit.MaterialTest.xml",
+        "suite_name": "org.bukkit.MaterialTest",
+        "tests": 8,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "f510794dbb9d06854ddbe7de1f00bf7a49b34c2069ddff30f1b29c96f235aaa4"
+      },
+      {
+        "file": "TEST-org.bukkit.NamespacedKeyTest.xml",
+        "suite_name": "org.bukkit.NamespacedKeyTest",
+        "tests": 8,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "f59cd440316152a2418dce84b1c298fce9bd148bad975126b12c49b413ae6956"
+      },
+      {
+        "file": "TEST-org.bukkit.NoteTest.xml",
+        "suite_name": "org.bukkit.NoteTest",
+        "tests": 17,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "8e64253b04973660a43e7130183f784dce45320f2baad0007a6e666da4df68ff"
+      },
+      {
+        "file": "TEST-org.bukkit.TreeSpeciesTest.xml",
+        "suite_name": "org.bukkit.TreeSpeciesTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "d95de13c1233f1ff44211f61bdfc63ae829ab9b6932381485fd5fc1b2d60f5fb"
+      },
+      {
+        "file": "TEST-org.bukkit.WorldTypeTest.xml",
+        "suite_name": "org.bukkit.WorldTypeTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "8b9452a4d7793692b9785eeb5ab7639ebcc3ddfd410fe8a855bbe6ae927d4591"
+      },
+      {
+        "file": "TEST-org.bukkit.configuration.MemoryConfigurationTest.xml",
+        "suite_name": "org.bukkit.configuration.MemoryConfigurationTest",
+        "tests": 7,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "94540643fbcdaf99f4350289af983bf1de4f6c3dba7de700b6972f1a1acf14e2"
+      },
+      {
+        "file": "TEST-org.bukkit.configuration.MemorySectionTest.xml",
+        "suite_name": "org.bukkit.configuration.MemorySectionTest",
+        "tests": 42,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "b3abb00c79c2e8eea6eda30a59ac8ed6144701f69d6ce129197abe3809b6e045"
+      },
+      {
+        "file": "TEST-org.bukkit.configuration.file.YamlConfigurationTest.xml",
+        "suite_name": "org.bukkit.configuration.file.YamlConfigurationTest",
+        "tests": 35,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "8db65752b4ea85087445df17802659f7706d58fc2d6d938802ac3d1774e56f81"
+      },
+      {
+        "file": "TEST-org.bukkit.conversations.ConversationContextTest.xml",
+        "suite_name": "org.bukkit.conversations.ConversationContextTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "cd0b1ec0bb49342128441eba97fd161f3c49c5b407c8d90ea9e3a7f1da7611ee"
+      },
+      {
+        "file": "TEST-org.bukkit.conversations.ConversationTest.xml",
+        "suite_name": "org.bukkit.conversations.ConversationTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "d0a1f1bec442ab982e31732ecf819437bd2604f971071bd9eead4806c23ebf8c"
+      },
+      {
+        "file": "TEST-org.bukkit.conversations.ValidatingPromptTest.xml",
+        "suite_name": "org.bukkit.conversations.ValidatingPromptTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "0b35d00acbf11127a985f23162cbe93dc9e87547a85ecdc71f6d96bcd9f774b2"
+      },
+      {
+        "file": "TEST-org.bukkit.event.PlayerChatTabCompleteEventTest.xml",
+        "suite_name": "org.bukkit.event.PlayerChatTabCompleteEventTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "e4e049f4f80ac88e665767457a962bdfe745ff37f88ef7aac2cd72ca7319399c"
+      },
+      {
+        "file": "TEST-org.bukkit.materials.MaterialDataTest.xml",
+        "suite_name": "org.bukkit.materials.MaterialDataTest",
+        "tests": 11,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "45f9900778a3a336045488e767abf1c0b10e9a50e5bc8cf9a69f1d20e3c5e2e3"
+      },
+      {
+        "file": "TEST-org.bukkit.metadata.FixedMetadataValueTest.xml",
+        "suite_name": "org.bukkit.metadata.FixedMetadataValueTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "045abac2131634097070357032b8753f8572f83b785000ff7c28944881e18eeb"
+      },
+      {
+        "file": "TEST-org.bukkit.metadata.LazyMetadataValueTest.xml",
+        "suite_name": "org.bukkit.metadata.LazyMetadataValueTest",
+        "tests": 8,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "009d7e72413f344064bf04a10035d55ad232e1429cc740518fe7fbdd3734502c"
+      },
+      {
+        "file": "TEST-org.bukkit.metadata.MetadataConversionTest.xml",
+        "suite_name": "org.bukkit.metadata.MetadataConversionTest",
+        "tests": 5,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "51e7c6f5545621a61f9a0cbdee64783c40ab4cde0d267cd140442eb1d5682cfd"
+      },
+      {
+        "file": "TEST-org.bukkit.metadata.MetadataStoreTest.xml",
+        "suite_name": "org.bukkit.metadata.MetadataStoreTest",
+        "tests": 9,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "05a9407d623f7122ebe008f96875a12c549105482ae154ec0626e8ed18548ecf"
+      },
+      {
+        "file": "TEST-org.bukkit.metadata.MetadataValueAdapterTest.xml",
+        "suite_name": "org.bukkit.metadata.MetadataValueAdapterTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "cffc5023d015392000b3edceeee5d05b070110e1570ff9404df229c50e8d36f9"
+      },
+      {
+        "file": "TEST-org.bukkit.plugin.messaging.StandardMessengerTest.xml",
+        "suite_name": "org.bukkit.plugin.messaging.StandardMessengerTest",
+        "tests": 19,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "cbf827f6793f77b11df4323aee2521bb101c0744199e7d5a0b5ce006c838ced6"
+      },
+      {
+        "file": "TEST-org.bukkit.scoreboard.CriteriaTest.xml",
+        "suite_name": "org.bukkit.scoreboard.CriteriaTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "0777e4d67078e14b96ebd2138cb4a20d9872f2852414adf065e126ee648ae9e1"
+      },
+      {
+        "file": "TEST-org.bukkit.util.BoundingBoxTest.xml",
+        "suite_name": "org.bukkit.util.BoundingBoxTest",
+        "tests": 10,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "85252a6952c0ee6387b66b591a66ec4cfbbeb62e7e56c1f40f74e757bdd21539"
+      },
+      {
+        "file": "TEST-org.bukkit.util.StringUtilStartsWithTest.xml",
+        "suite_name": "org.bukkit.util.StringUtilStartsWithTest",
+        "tests": 10,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "0b3fa1dd7d1495405ee942b18f96962242e193ce68694087a023b01d3eb08ba6"
+      },
+      {
+        "file": "TEST-org.bukkit.util.StringUtilTest.xml",
+        "suite_name": "org.bukkit.util.StringUtilTest",
+        "tests": 8,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "98859e43b112ccb6985bc45e1f43bd31d07d299788b552b698e21513f6a68f76"
+      },
+      {
+        "file": "TEST-org.bukkit.util.VectorTest.xml",
+        "suite_name": "org.bukkit.util.VectorTest",
+        "tests": 13,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "3b65cf3b3f226ed114f9478038b6b35c62281d2563923167bc8329b34c66d1be"
+      },
+      {
+        "file": "TEST-org.bukkit.util.io.BukkitObjectStreamTest.xml",
+        "suite_name": "org.bukkit.util.io.BukkitObjectStreamTest",
+        "tests": 4,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:27:57Z",
+        "sha256": "8fc3a77691b7e38821b50e59b67bfb854944b09774e5d56d463fe45549d5cb4b"
+      }
+    ],
+    "paper_server_suites": [
+      {
+        "file": "TEST-Gradle-Test-Run--paper-server-test.xml",
+        "suite_name": "Gradle Test Run :paper-server:test",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "728a56dbff033af9f6ee047b799bbbf748fcf507364be3353b70bda93bbbd105"
+      },
+      {
+        "file": "TEST-com.destroystokyo.paper.PaperSkinPartsTest.xml",
+        "suite_name": "com.destroystokyo.paper.PaperSkinPartsTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "17c09c0b088f259ec2ac0b44f1c42558ac2f2c60c2293a740b722bd057cf613c"
+      },
+      {
+        "file": "TEST-io.papermc.paper.advancement.AdvancementFrameTest.xml",
+        "suite_name": "io.papermc.paper.advancement.AdvancementFrameTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "063b24edc21fefe1a374344c21918b2a6269283058c58a128f46831f4db9b31a"
+      },
+      {
+        "file": "TEST-io.papermc.paper.adventure.AdventureCodecsTest.xml",
+        "suite_name": "io.papermc.paper.adventure.AdventureCodecsTest",
+        "tests": 250,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "69a6247b10d9c4197f2f93913794f068392ced1f83aa4457719b4726fe4363a8"
+      },
+      {
+        "file": "TEST-io.papermc.paper.adventure.ComponentServicesTest.xml",
+        "suite_name": "io.papermc.paper.adventure.ComponentServicesTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "10d35684326053c587a245d0325ed2cd9bfdd9c85ed17701edae4914732019fb"
+      },
+      {
+        "file": "TEST-io.papermc.paper.attribute.EntityTypeAttributesTest.xml",
+        "suite_name": "io.papermc.paper.attribute.EntityTypeAttributesTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "b68889a273de2442d2009347d1abf342efed18624903b598824eee53ab58ce10"
+      },
+      {
+        "file": "TEST-io.papermc.paper.block.CraftBlockDataDestroySpeedTest.xml",
+        "suite_name": "io.papermc.paper.block.CraftBlockDataDestroySpeedTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "007df3039cd36798a0e899f6b4cb49d0aeebfa16c49384e161c5ad1e0d653bd2"
+      },
+      {
+        "file": "TEST-io.papermc.paper.block.InstrumentSoundTest.xml",
+        "suite_name": "io.papermc.paper.block.InstrumentSoundTest",
+        "tests": 26,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "d9ba4faa71582b2c15e05cf8256a14050b66923633813a0a605b7908e1231d44"
+      },
+      {
+        "file": "TEST-io.papermc.paper.command.brigadier.BukkitCommandConversionTest.xml",
+        "suite_name": "io.papermc.paper.command.brigadier.BukkitCommandConversionTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "cff9833560cb65e6563c56ff096aaa2f7358d4114f4134ade9a034790b69f873"
+      },
+      {
+        "file": "TEST-io.papermc.paper.command.brigadier.DFUCommandArgumentUpgraderCompatTest.xml",
+        "suite_name": "io.papermc.paper.command.brigadier.DFUCommandArgumentUpgraderCompatTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "7e9f0e6627e13339dfb9f145a07ab587d0aed62daeabd10f42d8e7b5f207bf48"
+      },
+      {
+        "file": "TEST-io.papermc.paper.command.subcommands.MobcapsCommandTest.xml",
+        "suite_name": "io.papermc.paper.command.subcommands.MobcapsCommandTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "99418a2ae5446578bf5cc7d2a7781369f3116167385c525e15d7877b55a3c2c5"
+      },
+      {
+        "file": "TEST-io.papermc.paper.configuration.MemorySectionTest.xml",
+        "suite_name": "io.papermc.paper.configuration.MemorySectionTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "5b169d12c29faab32399a4301abc61804d767008dd6c7f7977e7c91b00a4f471"
+      },
+      {
+        "file": "TEST-io.papermc.paper.contract.StepBasedCollectorRunBeforeTest.xml",
+        "suite_name": "io.papermc.paper.contract.StepBasedCollectorRunBeforeTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "0b557acfb82faff39755d2745f50c75a3eb908b8379d4c73f10c53b66399ec7d"
+      },
+      {
+        "file": "TEST-io.papermc.paper.effects.EffectCategoryTest.xml",
+        "suite_name": "io.papermc.paper.effects.EffectCategoryTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "ef6858e749e1021090c089283cad315d43fca048cb38be160ddf9e22e7c3daa5"
+      },
+      {
+        "file": "TEST-io.papermc.paper.entity.EntitySetItemSlotSilentOverrideTest.xml",
+        "suite_name": "io.papermc.paper.entity.EntitySetItemSlotSilentOverrideTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "1df5e3dcc605db11826b285a7bb1f3d65c718e873942e0172b441dc8c99e8bbe"
+      },
+      {
+        "file": "TEST-io.papermc.paper.entity.ShearableDropsTest.xml",
+        "suite_name": "io.papermc.paper.entity.ShearableDropsTest",
+        "tests": 6,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "4367c706aeebd097799c3fa7a67ff828fa52ed8c2807095fe11e8956e5297240"
+      },
+      {
+        "file": "TEST-io.papermc.paper.entity.ShearableTest.xml",
+        "suite_name": "io.papermc.paper.entity.ShearableTest",
+        "tests": 6,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "c161589311cb753baacca034b636b8435a536c0e816f03da37e3d8b36c277999"
+      },
+      {
+        "file": "TEST-io.papermc.paper.inventory.CraftMetaTropicalFishBucketTest.xml",
+        "suite_name": "io.papermc.paper.inventory.CraftMetaTropicalFishBucketTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "d914d0bc0c3f5749b7ab181bb7b8f323829084269f381eac9ba27e8f19bd1cb3"
+      },
+      {
+        "file": "TEST-io.papermc.paper.inventory.item.ArmorSlotTypeMaterialTest.xml",
+        "suite_name": "io.papermc.paper.inventory.item.ArmorSlotTypeMaterialTest",
+        "tests": 122,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "3908af6c66ba5560e90a4a64c8b0ae8d75fa2f54605c12714b255ce740af1983"
+      },
+      {
+        "file": "TEST-io.papermc.paper.inventory.item.EquipmentSlotGroupTest.xml",
+        "suite_name": "io.papermc.paper.inventory.item.EquipmentSlotGroupTest",
+        "tests": 22,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "9fbf94afe9387b676ab92e156ab318d97cd4e9f6be23afaebd5acabf180c0192"
+      },
+      {
+        "file": "TEST-io.papermc.paper.inventory.recipe.TestRecipeChoice.xml",
+        "suite_name": "io.papermc.paper.inventory.recipe.TestRecipeChoice",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "443c4ed97b688d6eb1156b5a48463cc97738d2dffdb85a339eea598b5c3699a0"
+      },
+      {
+        "file": "TEST-io.papermc.paper.item.ItemStackDataComponentEqualsTest.xml",
+        "suite_name": "io.papermc.paper.item.ItemStackDataComponentEqualsTest",
+        "tests": 7,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "18dc21fe753444c178b4c1db6d54d6ed771153a6e9a97170cfb2b94e5c1cedbd"
+      },
+      {
+        "file": "TEST-io.papermc.paper.item.ItemStackDataComponentTest.xml",
+        "suite_name": "io.papermc.paper.item.ItemStackDataComponentTest",
+        "tests": 27,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "b934f3eead10dc0136b35007f4d57138d75e71296fb5c2944355bacf1a44c5e6"
+      },
+      {
+        "file": "TEST-io.papermc.paper.item.MetaComparisonTest.xml",
+        "suite_name": "io.papermc.paper.item.MetaComparisonTest",
+        "tests": 11,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "2f7845a0a8b98b4b16fa275abe3b900353d69efd6b5f0b2679d0e25d46603d2a"
+      },
+      {
+        "file": "TEST-io.papermc.paper.permissions.MinecraftCommandPermissionsTest.xml",
+        "suite_name": "io.papermc.paper.permissions.MinecraftCommandPermissionsTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "85e4ff6a73f5db67994d78491eeb9b50ef1e8b071395377b1d2add4a6b46b828"
+      },
+      {
+        "file": "TEST-io.papermc.paper.plugin.PluginDependencyValidationTest.xml",
+        "suite_name": "io.papermc.paper.plugin.PluginDependencyValidationTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "509786efdd6d5164de3ff88fe9d1e026642580ce7e61f5710addccab5107addb"
+      },
+      {
+        "file": "TEST-io.papermc.paper.plugin.PluginLoadOrderTest.xml",
+        "suite_name": "io.papermc.paper.plugin.PluginLoadOrderTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "978926c27977d7bf4fba03cab5f67089448781c81b648daea05f58f0ef7edd07"
+      },
+      {
+        "file": "TEST-io.papermc.paper.plugin.PluginManagerTest.xml",
+        "suite_name": "io.papermc.paper.plugin.PluginManagerTest",
+        "tests": 7,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "0637e8bc2760d71e9deefcc041dd4a90e391336c0679cefd2bd041d0ec93251f"
+      },
+      {
+        "file": "TEST-io.papermc.paper.plugin.PluginNamingTest.xml",
+        "suite_name": "io.papermc.paper.plugin.PluginNamingTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "ceae18c298817c76e5ff5ecd75b9947f924e66c3022666397acc131fa6fd837c"
+      },
+      {
+        "file": "TEST-io.papermc.paper.plugin.SyntheticEventTest.xml",
+        "suite_name": "io.papermc.paper.plugin.SyntheticEventTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "8385ad2863efb25d855bda44852788d398bb287fcf85017d063338182c24b03a"
+      },
+      {
+        "file": "TEST-io.papermc.paper.registry.CustomTagsTest.xml",
+        "suite_name": "io.papermc.paper.registry.CustomTagsTest",
+        "tests": 103,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "c431697a277576cf55741a26f52ac5c0af270f9d061c38d69f7fa66b44a1ecbe"
+      },
+      {
+        "file": "TEST-io.papermc.paper.registry.LegacyRegistryIdentifierTest.xml",
+        "suite_name": "io.papermc.paper.registry.LegacyRegistryIdentifierTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "3a38e26e02e9fdd2cab68cde063426ad2a879ecd06233df3933a6826e524f4da"
+      },
+      {
+        "file": "TEST-io.papermc.paper.registry.RegistryBuilderTest.xml",
+        "suite_name": "io.papermc.paper.registry.RegistryBuilderTest",
+        "tests": 19,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "a92af53780c99fe099e9bd85e06226dc543e5860207111f3892cfb0b8baa5f01"
+      },
+      {
+        "file": "TEST-io.papermc.paper.registry.RegistryKeyTest.xml",
+        "suite_name": "io.papermc.paper.registry.RegistryKeyTest",
+        "tests": 86,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "28025214a400e386d62aa1371f36e2f3d252089a66c38c639e2e80ab345f6dbf"
+      },
+      {
+        "file": "TEST-io.papermc.paper.util.ItemStackRepairCheckTest.xml",
+        "suite_name": "io.papermc.paper.util.ItemStackRepairCheckTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "b3149eadbb473e6e88139568a0e0096ff0bcb3ed6fb53bc3e69d438fb5d29f4a"
+      },
+      {
+        "file": "TEST-io.papermc.paper.world.TranslationKeyTest.xml",
+        "suite_name": "io.papermc.paper.world.TranslationKeyTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "7b5373fb27421841d0194fa8cd2c9bfe0538c7e7d667336e553261b9f83eef3a"
+      },
+      {
+        "file": "TEST-io.papermc.paper.world.block.BlockPlayerDestroyOverrideTest.xml",
+        "suite_name": "io.papermc.paper.world.block.BlockPlayerDestroyOverrideTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "d2ceea0709aed9a546c626b4bf88dc9f25392dca1cd95565c3dae6262ca3a94b"
+      },
+      {
+        "file": "TEST-io.papermc.paper.world.flag.FeatureFlagTest.xml",
+        "suite_name": "io.papermc.paper.world.flag.FeatureFlagTest",
+        "tests": 45,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "f5fd9d21b1ef6657087755f37f15af83b2a836e3259bfbe27747998946c0e637"
+      },
+      {
+        "file": "TEST-io.papermc.paper.world.structure.StructureSeedConfigTest.xml",
+        "suite_name": "io.papermc.paper.world.structure.StructureSeedConfigTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "5b6910792579defe3f09fa3ba6100881d5b8464e83a7dd7e945e668ba27bcd9a"
+      },
+      {
+        "file": "TEST-org.bukkit.BlockDataConversionTest.xml",
+        "suite_name": "org.bukkit.BlockDataConversionTest",
+        "tests": 1196,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "c2d23cfcda4034baa6905f922294d2be01282c100687c9a852d00685b5febdc4"
+      },
+      {
+        "file": "TEST-org.bukkit.BlockDataTest.xml",
+        "suite_name": "org.bukkit.BlockDataTest",
+        "tests": 17,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "94e0367a565dee294a4e5190d55d0394671e84562c743f77d6ceb0c8c576ade4"
+      },
+      {
+        "file": "TEST-org.bukkit.ChatTest.xml",
+        "suite_name": "org.bukkit.ChatTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "2f013e12be364926420844f7df2de1777121a8d006a15f22ff14c1f56271031d"
+      },
+      {
+        "file": "TEST-org.bukkit.DyeColorsTest.xml",
+        "suite_name": "org.bukkit.DyeColorsTest",
+        "tests": 32,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "38a11ea7757e90965e37e24b3b27782594d2e076fd3547414f24723c6ec6f2db"
+      },
+      {
+        "file": "TEST-org.bukkit.EffectTest.xml",
+        "suite_name": "org.bukkit.EffectTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "1a172285a17289403f8083b3ba9395330e5ad19a78b4df6b63b2b74c710df273"
+      },
+      {
+        "file": "TEST-org.bukkit.EntityEffectTest.xml",
+        "suite_name": "org.bukkit.EntityEffectTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "995e6fcffc95db0cfd69ac496e74c41e8a29c88c6aabcd58fe53691af6fb8f1a"
+      },
+      {
+        "file": "TEST-org.bukkit.ExplosionResultTest.xml",
+        "suite_name": "org.bukkit.ExplosionResultTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "527ed1e9553e2bb11708089ecf621881f9141dbe6ca1f689e8befa3213a4d1f8"
+      },
+      {
+        "file": "TEST-org.bukkit.GameRuleTest.xml",
+        "suite_name": "org.bukkit.GameRuleTest",
+        "tests": 5,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "17a349f7164d069c8fc7e7cea652f08decf057e0062c617765aedfa3681cb14a"
+      },
+      {
+        "file": "TEST-org.bukkit.InstrumentTest.xml",
+        "suite_name": "org.bukkit.InstrumentTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "fcfcc14ce8eb310e6ece0301538308ba7ac93e00aca6a02b1d8eeb6c04fb39a2"
+      },
+      {
+        "file": "TEST-org.bukkit.LootTablesTest.xml",
+        "suite_name": "org.bukkit.LootTablesTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "74de66a17d42dc38ce46c23e6af3a3d18a85101450131104e28e46e5a6fdba43"
+      },
+      {
+        "file": "TEST-org.bukkit.MaterialTest.xml",
+        "suite_name": "org.bukkit.MaterialTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "3a82a886ad354b5996e949c1f14b59af466d4e82cf2ff8b6cffaeebbda3c5006"
+      },
+      {
+        "file": "TEST-org.bukkit.ParticleTest.xml",
+        "suite_name": "org.bukkit.ParticleTest",
+        "tests": 375,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "8569c5e8194e6aa0da92786ceb4927215ba81a1cd86f64172c402e1190c5ed9c"
+      },
+      {
+        "file": "TEST-org.bukkit.PerMaterialTest.xml",
+        "suite_name": "org.bukkit.PerMaterialTest",
+        "tests": 3383,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "2c82c45edbd50dbbb0b5a6629ff91dfd0a66ada91c2816dad29e3aaa96af7c3a"
+      },
+      {
+        "file": "TEST-org.bukkit.PotionEffectTypeTest.xml",
+        "suite_name": "org.bukkit.PotionEffectTypeTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "2db1f229f5a77fe3137baac2e40c23102c4f5300a8e71ff0fed916e8f4ebd4ef"
+      },
+      {
+        "file": "TEST-org.bukkit.SoundTest.xml",
+        "suite_name": "org.bukkit.SoundTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "60de324081bb2b3f5c639df335a8853dddfab40c39e81e13367932b5ec5432d1"
+      },
+      {
+        "file": "TEST-org.bukkit.StatisticsAndAchievementsTest.xml",
+        "suite_name": "org.bukkit.StatisticsAndAchievementsTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "586b359785f0dcadc45c9f3690a8f21339b36b081ac9439aa29394dc42fc7977"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.HeightMapTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.HeightMapTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "a21fc5cad7f108b09df5c0361b9155ec34d83a982ce5bef959f108570443f9ae"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.block.BlockStateTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.block.BlockStateTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "cb87603574ebcdfd2feb9740106af4f60f0c089e5431bcc1a45f9fac431e4581"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.block.BlockTypeTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.block.BlockTypeTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "72f03b90ef7dfe1c13a5807a5ede9097a88bcacec108cbfd2fb0acd4ebe9e69e"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.entity.EntityTypesTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.entity.EntityTypesTest",
+        "tests": 366,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "f0bf00310d22a3c0a41b6da115e983e93622ac4d544290bc9c1ef124557e88e1"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.generator.ChunkDataTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.generator.ChunkDataTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "f4fd3a03c428a139fec23d31345969630ec261bb8a55f7f4484c5690fb102f48"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.CompositeSerializationTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.CompositeSerializationTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "f4768ca35bf03e854540a9b482f6a8136318ff7a0cca772035d2a23e9c27cee4"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.DeprecatedItemMetaCustomValueTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.DeprecatedItemMetaCustomValueTest",
+        "tests": 12,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "87b8143e7ab5fb928a26f032a60d7623030ad134af30e5ea1ed0211fea74e3fb"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.FactoryItemMaterialTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.FactoryItemMaterialTest",
+        "tests": 4,
+        "skipped": 4,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "db3c5c0a44bc1d03c3a04dfacfad6f7d748ab4cee97fa8d6d5d93a8f81cdc407"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.ItemFlagsTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.ItemFlagsTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "3f840035415898bcd71ce4dc2b265bd7d806377189d55206e4ec0611803e98fa"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.ItemMetaCloneTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.ItemMetaCloneTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "7cc92f3fe4ab8776f8a2c48a76a34081a81120dbeca10c7e790876b275e8e2e4"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.ItemMetaImplementationOverrideTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.ItemMetaImplementationOverrideTest",
+        "tests": 312,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "b4c1b206fb1d3f37ab05361b45c6a581d6aff50b2d41bd157f7047bab20c380d"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.ItemMetaTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.ItemMetaTest",
+        "tests": 15,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "2cbdc51ed3411e6909dbf0fccc59555f751078ff97f749ba5b38d93d7e3b9e35"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.ItemTypeTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.ItemTypeTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "2930a3e42c190c3298c939823fa4ec049d3a27e10ea39cd8b728e3b12253c5b6"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.MetaHandledTagsTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.MetaHandledTagsTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "9373a74e094953444dc2d51f97cc813a1e1f2f8d2091856cea92c1c6832fa64f"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.NMSCraftItemStackTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.NMSCraftItemStackTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "d0342d1724cd1dc30921bc62656e869b3ecae4ba891040991871e2ce9bd3333b"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.PersistentDataContainerTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.PersistentDataContainerTest",
+        "tests": 31,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "181a31185370421b1ff3627c92524c456d3932e395c3bf63999a70cf70382793"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.PlayerInventoryTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.PlayerInventoryTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "aaae6af4df8d9c4e20407b4532706c8ca8905e9049dd21d15fbc1830422bfada"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.inventory.YamlSerializationTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.inventory.YamlSerializationTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "182ca7d0b388975fdc4682c4648e80ef76b9fe5d441a3cc5dc39a2df01bfbc50"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.EvilTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.EvilTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "80dc620fb2c3a73398f49ed7688e5d1a2e04aec33329f2b027dc89dfa34064cf"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.LegacyTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.LegacyTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "0983e5228180acf985319241759181b81ef5d71db87c010664a261fd19a5d6f0"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.MaterialReroutingTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.MaterialReroutingTest",
+        "tests": 2221,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "1436a797ce717b71e6b89ee04a2ae7dded3c54711a1d60e21b11f47ffe720c6a"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.PersistentDataContainerLegacyTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.PersistentDataContainerLegacyTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "cda4403404b1ff50a831fbdcff9e5fa37711b88da4987d07d38ff24646ef32d8"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.DoNotRerouteTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.DoNotRerouteTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "24c594917c322a022e7d87cc0240c2ce61bf560893f81261b05a1d77c6eff74f"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.InjectCompatibilityTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.InjectCompatibilityTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "37362e2fb7cf8f5ae122d3a0abe634e296e9dabf09745f4b62a84a16f37e5825"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.InjectPluginNameTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.InjectPluginNameTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "52acb651b0901ae41a2e285691b5e22d1ba6cf01ff9c5bcdad22f1c5ee569bd7"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.InjectPluginVersionTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.InjectPluginVersionTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "fe4a9f741917c948d7dacfbf6299d6e7dd04ed232e006b779d09de0665b5a1e8"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.NotInBukkitTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.NotInBukkitTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "24110681e6008d1ae3588f61396ce749c52804f7ebb99c9107ba3ced791a73ec"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RequireCompatibilityTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RequireCompatibilityTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "ed23983f0e21642258b49f065afe35907ac6450b4ba54d2ff47e87b09e906bb7"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RequirePluginVersionDataTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RequirePluginVersionDataTest",
+        "tests": 13,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "67a46d7b63c887b70347f47ea6c917352ed09871a50fa0d64d90e98bf6a99037"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RequirePluginVersionTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RequirePluginVersionTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "9d33db7bf61be81a6ddde873f01364dc38b76135d11f2706905a9892a291e5c3"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RerouteArgumentTypeTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RerouteArgumentTypeTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "85617c613df68fc540abca3971ce6c1c7e5e6f14775d559d2e6a271367f378a9"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RerouteBuilderTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RerouteBuilderTest",
+        "tests": 7,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "f5ae3a3112435f9005236b81cc2585d247665b78abee5ba6b470c2d781682ddc"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RerouteMethodNameTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RerouteMethodNameTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "e4bb64f881dce4b924578e73cac33e322e109b76ac42578a1e255140366ee308"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RerouteReturnTypeTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RerouteReturnTypeTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "3a271f6283c05d9e972abe3f06fc64d0e67d3da179f8d96059863195fd7b05d4"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RerouteStaticTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RerouteStaticTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "3b82fb6a64809bace79d7ff34b32ad314fd113989a6ad93fb9b0a91f67868e32"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.legacy.reroute.RerouteValidationTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.legacy.reroute.RerouteValidationTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "472b53125f741ea94425c7730d4fa799d0d7450af29837ed8821eff49821d20b"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.profile.PlayerProfileTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.profile.PlayerProfileTest",
+        "tests": 16,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "b8927c3395d3c5a3ba3feb00b6e837becb377f4d2d042f10942d5a9effe0c25d"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.util.ApiVersionTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.util.ApiVersionTest",
+        "tests": 25,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "722afa91c95149ff48a3b6728b51358fce3893043dc19e5de10f3a31411e4058"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.util.ClassTraverserTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.util.ClassTraverserTest",
+        "tests": 6,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "72431d07b13604546164d9b3c5249e52805aaab0e593b3ea48b2597ba472d5b3"
+      },
+      {
+        "file": "TEST-org.bukkit.craftbukkit.util.CraftChatMessageTest.xml",
+        "suite_name": "org.bukkit.craftbukkit.util.CraftChatMessageTest",
+        "tests": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "544cc7d103962513768af41f79c40d1190defa1060a7f325918585ba8bee64ff"
+      },
+      {
+        "file": "TEST-org.bukkit.damage.DamageTypeTest.xml",
+        "suite_name": "org.bukkit.damage.DamageTypeTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "67cc2d9cbe85f5d3a784400719a1b23efb8b7ed9767005d65a32290ccf19c7e2"
+      },
+      {
+        "file": "TEST-org.bukkit.entity.EnderDragonPhaseTest.xml",
+        "suite_name": "org.bukkit.entity.EnderDragonPhaseTest",
+        "tests": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "f1e188bb9a6f74e49c8f099d20b962a19dcf79f436071d567818df8626abb947"
+      },
+      {
+        "file": "TEST-org.bukkit.entity.EntityPoseTest.xml",
+        "suite_name": "org.bukkit.entity.EntityPoseTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "fa5302c38835b184aaaf8391442c5e9093bf4e87346c72ceddab0ef606095055"
+      },
+      {
+        "file": "TEST-org.bukkit.entity.SpawnCategoryTest.xml",
+        "suite_name": "org.bukkit.entity.SpawnCategoryTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "dea8cf9ec1a01e58a1ab6a4e1a76c1ad77064db855a16ef4688e193f9be3088c"
+      },
+      {
+        "file": "TEST-org.bukkit.entity.TropicalFishTest.xml",
+        "suite_name": "org.bukkit.entity.TropicalFishTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "8fb9c7f2b9a8b1b9445f5ed22e0482805ff1d219eba568c89470d631abf6c1f3"
+      },
+      {
+        "file": "TEST-org.bukkit.event.EntityRemoveEventTest.xml",
+        "suite_name": "org.bukkit.event.EntityRemoveEventTest",
+        "tests": 1,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "1c868b19b61f138a083866d716a4db15dfea91b0e166c0a5282021d67ff304df"
+      },
+      {
+        "file": "TEST-org.bukkit.potion.PotionTest.xml",
+        "suite_name": "org.bukkit.potion.PotionTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "3c72c38ee7f3743df6b17381c2cab8a044a81195ba021eafd8f9b6ba9cba7193"
+      },
+      {
+        "file": "TEST-org.bukkit.registry.PerRegistryTest.xml",
+        "suite_name": "org.bukkit.registry.PerRegistryTest",
+        "tests": 62,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "ff6cc3f645e90af50e97a2b6bd121768d94ffea52c72417d6a9d7a60465bf1af"
+      },
+      {
+        "file": "TEST-org.bukkit.registry.RegistryArgumentAddedTest.xml",
+        "suite_name": "org.bukkit.registry.RegistryArgumentAddedTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "397ae7217a939938e68dac05272fb50d490272f4dfdc7edbf23ce0ebf6e5657e"
+      },
+      {
+        "file": "TEST-org.bukkit.registry.RegistryClassTest.xml",
+        "suite_name": "org.bukkit.registry.RegistryClassTest",
+        "tests": 9,
+        "skipped": 9,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "c4a08e79b4ee3dc2b9f53644de0611a8c2070747ad799aa0d7cabfe446530d07"
+      },
+      {
+        "file": "TEST-org.bukkit.registry.RegistryConstantsTest.xml",
+        "suite_name": "org.bukkit.registry.RegistryConstantsTest",
+        "tests": 39,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "48073dcadc065859c3ebbebab63fa4378e70d16657fee26e9dbfe72743c6aeb6"
+      },
+      {
+        "file": "TEST-org.bukkit.registry.RegistryConversionTest.xml",
+        "suite_name": "org.bukkit.registry.RegistryConversionTest",
+        "tests": 156,
+        "skipped": 6,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "6ad8c4e67bf06467ea2c0560684d8e33eae92a1ea3b605d95019bc050c28626c"
+      },
+      {
+        "file": "TEST-org.bukkit.registry.RegistryLoadOrderTest.xml",
+        "suite_name": "org.bukkit.registry.RegistryLoadOrderTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "mtime_utc": "2026-12-13T04:31:05Z",
+        "sha256": "bf79dab9c9893e098230adacacaefa3ad0f837649149d74a4e6f6e81f81fbd2e"
+      }
+    ]
+  }
+}

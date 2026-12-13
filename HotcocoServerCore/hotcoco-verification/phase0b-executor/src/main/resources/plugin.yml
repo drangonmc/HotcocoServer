@@ -1,0 +1,8 @@
+name: HotcocoPhase0BExecutor
+version: 0.1.0-phase0b
+main: io.hotcoco.verify.executor.Phase0BExecutorPlugin
+api-version: '26.2'
+folia-supported: true
+depend:
+  - HotcocoPhase0BObserver
+description: Phase 0B separate test fixture executor communicating strictly via ReadOnlyObserverPort SPI

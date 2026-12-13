@@ -1,0 +1,94 @@
+{
+  "phase": "Phase 0B-R2",
+  "generated_utc": "2026-12-13T04:35:49Z",
+  "run_id": "phase0b-r2-20261213T0432Z",
+  "prior_phase0b_runs_preserved_untouched": [
+    "phase0b-run-20261212T1544Z",
+    "phase0b-r1-20261212T1639Z"
+  ],
+  "host_environment": {
+    "os": "Linux devbox 6.18.65 x86_64 (Ubuntu 24.04)",
+    "vcpus": 2,
+    "memory": "7.8 GiB RAM + 8.0 GiB Swap",
+    "uid": 1001,
+    "gid": 1001,
+    "cap_eff": "0000000000000000",
+    "jdk_version": "25.0.5.1+2-1-24.04.1-Ubuntu"
+  },
+  "vanilla_26_2_reference_engine": {
+    "outer_server_jar_sha256": "cdacdfb25898de5e4b4b0e5ddcc2722f77067e46605709c2d886c000ebb63ec5",
+    "inner_server_26_2_jar_sha256": "183c0499c5f855570ee487dd38e141a53f0121f83a0b07a3bac2d8b6698823e8",
+    "unchanged_raw_vanilla_xml_reused_from": "phase0b-r1-20261212T1639Z",
+    "datapack_files_sha256": {
+      "pack.mcmeta": "f7198938def131ee3f50bdcb1306ad0998ef955e3dc2c5c10dca4e4c5c6835de",
+      "data/hotcoco/test_instance/repeater_signal.json": "6dd39c5ff734ad1dfac7b27d7e0eec4015b6a1a8fb88203630fcc7d438cb7e3b",
+      "data/hotcoco/test_instance/repeater_broken.json": "02a103537f4ffa94f1ac4b61db8e89b97d43d2b6461cf7bd476bc9692eabb4c1",
+      "data/hotcoco/test_instance/repeater_no_input.json": "d2638cca7a7ac7e1153dbf10f113344bc7f7f4414d9cad3276a0b085642594fe",
+      "data/hotcoco/structure/repeater_signal.nbt": "6eccebb287db3ba95927079f45996bd7dc267e89c09b187d0353632535d0d952",
+      "data/hotcoco/structure/repeater_broken.nbt": "ab446e0e389eeff0c055120d044d3932b9a0e25179142b29f8a07d91c232970f",
+      "data/hotcoco/structure/repeater_no_input.nbt": "f180f4aea0b87d7991c1d7e0668f1d8230b13a4b6b22b8c94f88d0bbb6b4d825"
+    }
+  },
+  "standalone_paper_same_commit_baseline": {
+    "paper_commit": "5d4f9bd0e4f6b1ef70d07feb411580cef7d1a746",
+    "git_status_untracked_all": "",
+    "l2_junit_status": "EXECUTED_INDEPENDENTLY_ON_STANDALONE_PAPER_5d4f9bd0",
+    "l2_run_receipt": {
+      "run_id": "l2-upstream-paper-20261213T042711Z-58678",
+      "exit_code": 0,
+      "gradle_tasks": [
+        ":paper-api:test --rerun",
+        ":paper-server:test --rerun"
+      ],
+      "started_utc": "2026-12-13T04:27:11Z",
+      "finished_utc": "2026-12-13T04:31:05Z",
+      "api_xml_manifest_sha256": "5125f602fd5651ecfa45ac4bd32f05c2e0c7fdae0a1c4351db1d43cb5f8cafe8",
+      "server_xml_manifest_sha256": "85db6a8ae0c41c7c7835468cf96a3d7a06d35713553ac2d4d19d00ae8a4f750d"
+    }
+  },
+  "candidate_t_composition": {
+    "host_core_identical_to_phase0a_baseline_U": true,
+    "upstream_folia_commit": "acf6733ddebcb4b1cd07360d11370c530b8125a2",
+    "upstream_folia_git_status_untracked_all": "",
+    "folia_l2_run_receipt": {
+      "run_id": "l2-upstream-folia-20261213T042327Z-57762",
+      "exit_code": 0,
+      "gradle_tasks": [
+        ":folia-api:test --rerun",
+        ":folia-server:test --rerun"
+      ],
+      "started_utc": "2026-12-13T04:23:27Z",
+      "finished_utc": "2026-12-13T04:27:10Z",
+      "api_xml_manifest_sha256": "0d81da7f330c177c13ef5869947b3316565cc9804f54e37cb4050b5cc151ff83",
+      "server_xml_manifest_sha256": "c9ccd44e99f470693094c43be5d7c300de6a85b418265bf6089aaf3dac8cf73b"
+    },
+    "baseline_U_outer_paperclip_sha256": "0b9026c1dabf8da468c660b7b86901d57699b2772b0bb3ebc84e3ff79a39bdb7",
+    "baseline_U_inner_folia_26_2_sha256": "aa2bb6aedee2ee756f51eb91252cb97e3011b904188996d74051da8e795c2f5d",
+    "built_phase0b_test_artifacts_sha256": {
+      "hotcoco-l1-rules.jar": "1c639444d998e3f7afb2004a2a6a1d042d0edaf09922b6df44c3ec0003eb25b4",
+      "hotcoco-oracle.jar": "dc90f45cc67a00ab8e3c2ca139d75f6da2304322570b92c80694160de8287a53",
+      "hotcoco-phase0b-executor.jar": "8984f424ab62e3ff7c432a70df12836037f72a7cb23ba71996e5c640be722dfb",
+      "hotcoco-phase0b-observer.jar": "7f1f79f596e2b5ec4df76684e03c3a3db5fd06b58479db0c2abc363abb742151",
+      "hotcoco-spi.jar": "701423c5736978debc88d64dcf84f9d7b8a3e06809362e95b2d50bd399861f35"
+    },
+    "physical_separation_note": "hotcoco-phase0b-observer.jar (strictly read-only across ALL 9 packaged classes audited directly from the JAR by R3 explicit allowlist + MethodHandle/InvokeDynamic checks) and hotcoco-phase0b-executor.jar (fixture/single-shot trigger gate audited directly from the JAR by R4 full-descriptor/annotation scan) are test-only plugins built outside Git and loaded ONLY in isolated Phase 0B sandboxes; zero modifications made to baseline U."
+  },
+  "active_vs_deferred_gates": {
+    "active_in_phase_0b_r2": [
+      "L1 full-JAR bytecode architecture rules (JDK 25 java.lang.classfile full-descriptor, annotation class literals, hierarchy-aware R2 blocking incl. FutureTask.get & LinkedBlockingQueue.take, all-package R3 allowlist incl. InvokeDynamic World::setTime & cross-package helper rejection, R4 decoupling)",
+      "L2 provenance-bound JUnit inventory across BOTH upstream Folia acf6733 (9,687/9,663/24/0) AND standalone Paper 5d4f9bd0 (9,687/9,663/24/0) with real Git HEAD/clean checks, distinct Gradle --rerun run receipts, full 296-suite per-XML SHA-256 manifest (l2-xml-manifests.json), nested-failure & mixed-empty-XML rejection, patch 0003 annotation, and live 18/18 Folia disabled-commands audit",
+      "L3 Dual-End Natural-Run controls: Official Vanilla 26.2 (re-judged with R2 fixture-kind, repeater-slot, structure-ID, START-count, 16-tick timeout & failure-reason locks) vs Candidate T across 4 live sessions (positive +2 redstone/+1 logical, 16-tick negative, live unready chunk, and live mid-window missing-ACCEPT immediate abort; strict JSON types, ACCEPT block_id & exact coordinates, run_id binding, and Java judge output-wire guard)",
+      "L4 Layer 1 Oracle replay self-checks (33/33 incl. Domain C reference out-of-hard-range stopping comparison, ACCEPT air/coord tampering, negative output wire lit after AND before START ACK)",
+      "Phase 0B-R2 cross-platform verifier self-controls (83/83 + black-box rc=127 grep fault injection -> 82/83 exit 1 + 11/11 real-artifact adversarial replays rejected)"
+    ],
+    "explicitly_deferred_and_not_claimed": [
+      "Controlled stepping patch (deferred per Astra Round 2; natural-run NEVER mislabeled as controlled stepping)",
+      "Scheduler modifications / global barrier / STATE_TRANSIENT edits",
+      "Phase 0C L5 concurrency models & L6 local performance benchmarks",
+      "Phase 0D offsetTicks() priority fix F1 (still unpatched in U/T)",
+      "CraftPlayer ownership fixes (Iteration 4; raw gap 368/0 recorded only)",
+      "Public production deployment / external DB / business plugins"
+    ]
+  },
+  "offline_verifier_premerge_polish_note": "Preserved all Phase 0A U and Phase 0B-R2 live 4-session Candidate T, 4-case Vanilla, and 296-suite L2 artifacts untouched; re-judged all preserved records after hardening judge_phase0b_run.py (exact test ID, nested XML suite attrs, no_input+LOG fail-closed, geometric START<->LOG pairing, unconditional Stage 1 event/receipt/abort-tick recomputation, pre-START output wire check), NaturalRunPhase0BJudge.java (pre-START output wire check), collect_l2_inventory.py (gradle_tasks validation & mandatory standalone Paper), and run_phase0b_verify.sh (mandatory standalone Paper arg 6)."
+}

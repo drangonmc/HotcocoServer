@@ -1,0 +1,219 @@
+{
+  "run_id": "phase0b-r2-20261213T0432Z",
+  "reused_unchanged_vanilla_raw_artifacts_from": "phase0b-r1-20261212T1639Z",
+  "engine": "Official Mojang Vanilla 26.2 (net.minecraft.gametest.Main)",
+  "outer_server_jar_sha256": "cdacdfb25898de5e4b4b0e5ddcc2722f77067e46605709c2d886c000ebb63ec5",
+  "inner_server_26_2_jar_sha256": "183c0499c5f855570ee487dd38e141a53f0121f83a0b07a3bac2d8b6698823e8",
+  "b1_input_activation_proof_note": "Each structure embeds a TestBlockMode.LOG block at (1,1,2) fed ONLY through input wire (1,1,0) -> tap wire (1,1,1) (diagonally isolated from START (0,1,0)). In Vanilla 26.2, energization logs HOTCOCO_INPUT_WIRE_ACTIVATED twice per test (once synchronously in TestBlock.neighborChanged->logBe.trigger(), and once in BlockBasedTestInstance's LOG tick hook). Removing the input wire in hotcoco:repeater_no_input produces start_log_count=1 and input_wire_activated_log_count=0, which judge_phase0b_run.py classifies as INFRASTRUCTURE_FAILURE (never FAIL_BROKEN_CIRCUIT_REJECTED). In Phase 0B-R2, judge_phase0b_run.py additionally locks exact fixture kind (--expected-fixture-kind signal|broken|no_input verifying slot (2,1,0) is repeater[facing=west,delay=1,locked=false] vs minecraft:air), exact structure ID, START activation count (>= tests), full 16-tick timeout window, and expected failure reason substring.",
+  "positive_single_signal": {
+    "run_name": "signal",
+    "exit_code": 0,
+    "xml_sha256": "898cac8873ddf65c5c4641e9025f6987b4bff47183966cfc36e8c2d1df33abdf",
+    "tests_count": 1,
+    "failures_count": 0,
+    "errors_count": 0,
+    "skipped_count": 0,
+    "sample_testcase_names": [
+      "hotcoco:repeater_signal"
+    ],
+    "failure_messages": [],
+    "judge_decision": {
+      "engine": "VANILLA_26_2_GAMETEST",
+      "xml_basename": "vanilla-signal.xml",
+      "expected_fixture_kind": "signal",
+      "structure_id": "hotcoco:repeater_signal",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "max_ticks": 16,
+      "setup_ticks": 2,
+      "structure_has_start": true,
+      "structure_has_input_wire": true,
+      "structure_repeater_slot_block": "minecraft:repeater",
+      "structure_is_valid_repeater": true,
+      "structure_is_air_at_repeater_slot": false,
+      "structure_has_log_proof_block": true,
+      "start_log_count": 1,
+      "input_wire_activated_log_count": 2,
+      "paired_start_log_instances": 1,
+      "all_failures_are_timeout": false,
+      "expected_verdict": "PASS",
+      "verdict": "PASS",
+      "reason": "Vanilla GameTest passed (1/1) with 1 START, 1/1 paired BlockPos LOG proofs, and 2 total LOG entries (max_ticks=16)"
+    },
+    "sanitized_log_excerpts": [
+      "[16:38:44] [main/INFO]: Included folder pack hotcoco-phase0b",
+      "[16:38:48] [Server thread/INFO]: Each test that matches hotcoco:repeater_signal will be run 1 times (total: 1)",
+      "[16:38:49] [Server thread/INFO]: Test log (at BlockPos{x=-606630, y=-57, z=9493647}): HOTCOCO_INPUT_WIRE_ACTIVATED",
+      "[16:38:49] [Server thread/INFO]: Test start (at BlockPos{x=-606631, y=-57, z=9493645}): HOTCOCO_START_TRIGGERED",
+      "[16:38:49] [Server thread/INFO]: Test log (at BlockPos{x=-606630, y=-57, z=9493647}): HOTCOCO_INPUT_WIRE_ACTIVATED",
+      "[16:38:49] [Server thread/INFO]: ========= 1 GAME TESTS COMPLETE IN 809.4 ms ======================",
+      "[16:38:49] [Server thread/INFO]: All 1 required tests passed :)",
+      "[16:39:02] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved",
+      "[16:39:02] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved",
+      "[16:39:02] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved"
+    ]
+  },
+  "positive_verify_400_rotations": {
+    "run_name": "verify400",
+    "exit_code": 0,
+    "xml_sha256": "e4d6d52e35a5289e2b74e3ffa4403716eaa81d613f1c76aef7dcf55150c1736c",
+    "tests_count": 400,
+    "failures_count": 0,
+    "errors_count": 0,
+    "skipped_count": 0,
+    "sample_testcase_names": [
+      "hotcoco:repeater_signal",
+      "hotcoco:repeater_signal",
+      "hotcoco:repeater_signal"
+    ],
+    "failure_messages": [],
+    "judge_decision": {
+      "engine": "VANILLA_26_2_GAMETEST",
+      "xml_basename": "vanilla-verify400.xml",
+      "expected_fixture_kind": "signal",
+      "structure_id": "hotcoco:repeater_signal",
+      "tests": 400,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "max_ticks": 16,
+      "setup_ticks": 2,
+      "structure_has_start": true,
+      "structure_has_input_wire": true,
+      "structure_repeater_slot_block": "minecraft:repeater",
+      "structure_is_valid_repeater": true,
+      "structure_is_air_at_repeater_slot": false,
+      "structure_has_log_proof_block": true,
+      "start_log_count": 400,
+      "input_wire_activated_log_count": 800,
+      "paired_start_log_instances": 400,
+      "all_failures_are_timeout": false,
+      "expected_verdict": "PASS",
+      "verdict": "PASS",
+      "reason": "Vanilla GameTest passed (400/400) with 400 START, 400/400 paired BlockPos LOG proofs, and 800 total LOG entries (max_ticks=16)"
+    },
+    "sanitized_log_excerpts": [
+      "[16:39:12] [main/INFO]: Included folder pack hotcoco-phase0b",
+      "[16:39:18] [Server thread/INFO]: Test log (at BlockPos{x=5365118, y=-57, z=14100203}): HOTCOCO_INPUT_WIRE_ACTIVATED",
+      "[16:39:18] [Server thread/INFO]: Test start (at BlockPos{x=5365117, y=-57, z=14100201}): HOTCOCO_START_TRIGGERED",
+      "[16:39:18] [Server thread/INFO]: Test log (at BlockPos{x=5365118, y=-57, z=14100203}): HOTCOCO_INPUT_WIRE_ACTIVATED",
+      "[16:39:18] [Server thread/INFO]: Test log (at BlockPos{x=5365128, y=-57, z=14100203}): HOTCOCO_INPUT_WIRE_ACTIVATED",
+      "[16:39:18] [Server thread/INFO]: Test start (at BlockPos{x=5365127, y=-57, z=14100201}): HOTCOCO_START_TRIGGERED",
+      "[16:39:18] [Server thread/INFO]: Test log (at BlockPos{x=5365128, y=-57, z=14100203}): HOTCOCO_INPUT_WIRE_ACTIVATED",
+      "[16:39:18] [Server thread/INFO]: Test log (at BlockPos{x=5365138, y=-57, z=14100203}): HOTCOCO_INPUT_WIRE_ACTIVATED",
+      "[16:39:18] [Server thread/INFO]: Test start (at BlockPos{x=5365137, y=-57, z=14100201}): HOTCOCO_START_TRIGGERED",
+      "[16:39:18] [Server thread/INFO]: Test log (at BlockPos{x=5365138, y=-57, z=14100203}): HOTCOCO_INPUT_WIRE_ACTIVATED"
+    ]
+  },
+  "negative_broken_repeater": {
+    "run_name": "broken",
+    "exit_code": 1,
+    "xml_sha256": "55465eee629e897e9f5fc97b57388035de2576f279c610e0c07d036cd8886f5a",
+    "tests_count": 1,
+    "failures_count": 1,
+    "errors_count": 0,
+    "skipped_count": 0,
+    "sample_testcase_names": [
+      "hotcoco:repeater_broken"
+    ],
+    "failure_messages": [
+      "(-8669690, -59, 233784) Didn't succeed or fail within 16 ticks"
+    ],
+    "judge_decision": {
+      "engine": "VANILLA_26_2_GAMETEST",
+      "xml_basename": "vanilla-broken.xml",
+      "expected_fixture_kind": "broken",
+      "structure_id": "hotcoco:repeater_broken",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "max_ticks": 16,
+      "setup_ticks": 2,
+      "structure_has_start": true,
+      "structure_has_input_wire": true,
+      "structure_repeater_slot_block": "minecraft:air",
+      "structure_is_valid_repeater": false,
+      "structure_is_air_at_repeater_slot": true,
+      "structure_has_log_proof_block": true,
+      "start_log_count": 1,
+      "input_wire_activated_log_count": 2,
+      "paired_start_log_instances": 1,
+      "all_failures_are_timeout": true,
+      "expected_verdict": "FAIL_BROKEN_CIRCUIT_REJECTED",
+      "verdict": "FAIL_BROKEN_CIRCUIT_REJECTED",
+      "reason": "Broken circuit properly rejected across full 16-tick timeout with 1 START, 1/1 paired BlockPos LOG proofs, and 2 total LOG entry(s)"
+    },
+    "sanitized_log_excerpts": [
+      "[16:39:55] [main/INFO]: Included folder pack hotcoco-phase0b",
+      "[16:40:00] [Server thread/INFO]: Each test that matches hotcoco:repeater_broken will be run 1 times (total: 1)",
+      "[16:40:01] [Server thread/INFO]: Test log (at BlockPos{x=-8669689, y=-57, z=233787}): HOTCOCO_INPUT_WIRE_ACTIVATED",
+      "[16:40:01] [Server thread/INFO]: Test start (at BlockPos{x=-8669690, y=-57, z=233785}): HOTCOCO_START_TRIGGERED",
+      "[16:40:01] [Server thread/INFO]: Test log (at BlockPos{x=-8669689, y=-57, z=233787}): HOTCOCO_INPUT_WIRE_ACTIVATED",
+      "[16:40:01] [Server thread/INFO]: ========= 1 GAME TESTS COMPLETE IN 1.539 s ======================",
+      "[16:40:13] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved",
+      "[16:40:13] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved",
+      "[16:40:13] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved",
+      "[16:40:13] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved"
+    ]
+  },
+  "live_b1_adversarial_no_input_wire": {
+    "run_name": "no_input",
+    "exit_code": 1,
+    "xml_sha256": "1750cb6e08586f0d8d9c9fc94c3b56c8269e18363ccbf49ea8becd9192ad3dbe",
+    "tests_count": 1,
+    "failures_count": 1,
+    "errors_count": 0,
+    "skipped_count": 0,
+    "sample_testcase_names": [
+      "hotcoco:repeater_no_input"
+    ],
+    "failure_messages": [
+      "(-8102104, -59, -5342591) Didn't succeed or fail within 16 ticks"
+    ],
+    "judge_decision": {
+      "engine": "VANILLA_26_2_GAMETEST",
+      "xml_basename": "vanilla-no_input.xml",
+      "expected_fixture_kind": "no_input",
+      "structure_id": "hotcoco:repeater_no_input",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "max_ticks": 16,
+      "setup_ticks": 2,
+      "structure_has_start": true,
+      "structure_has_input_wire": false,
+      "structure_repeater_slot_block": "minecraft:air",
+      "structure_is_valid_repeater": false,
+      "structure_is_air_at_repeater_slot": true,
+      "structure_has_log_proof_block": true,
+      "start_log_count": 1,
+      "input_wire_activated_log_count": 0,
+      "paired_start_log_instances": 0,
+      "all_failures_are_timeout": true,
+      "expected_verdict": "INFRASTRUCTURE_FAILURE",
+      "verdict": "INFRASTRUCTURE_FAILURE",
+      "reason": "Structure missing input redstone_wire at (1,1,0) (START activations=1, LOG activations=0)"
+    },
+    "sanitized_log_excerpts": [
+      "[16:40:24] [main/INFO]: Included folder pack hotcoco-phase0b",
+      "[16:40:28] [Server thread/INFO]: Each test that matches hotcoco:repeater_no_input will be run 1 times (total: 1)",
+      "[16:40:30] [Server thread/INFO]: Test start (at BlockPos{x=-8102104, y=-57, z=-5342590}): HOTCOCO_START_TRIGGERED",
+      "[16:40:30] [Server thread/INFO]: ========= 1 GAME TESTS COMPLETE IN 1.616 s ======================",
+      "[16:40:42] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved",
+      "[16:40:42] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved",
+      "[16:40:42] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved",
+      "[16:40:42] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved"
+    ]
+  },
+  "verify_without_tests_cli_guard": {
+    "exit_code": 255,
+    "note": "Confirms Mojang 26.2 --verify=true without --tests exits -1 (255 unsigned)",
+    "sanitized_log_excerpts": [
+      "[16:40:44] [main/ERROR]: Please specify a test selection to run the verify option. For example: --verify --tests example:test_something_*"
+    ]
+  }
+}

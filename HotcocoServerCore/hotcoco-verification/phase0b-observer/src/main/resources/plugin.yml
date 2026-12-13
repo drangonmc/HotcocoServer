@@ -1,0 +1,6 @@
+name: HotcocoPhase0BObserver
+version: 0.1.0-phase0b
+main: io.hotcoco.verify.observer.Phase0BObserverPlugin
+api-version: '26.2'
+folia-supported: true
+description: Phase 0B strictly read-only redstone & region-ownership observer (test-only; never bundled in release core)

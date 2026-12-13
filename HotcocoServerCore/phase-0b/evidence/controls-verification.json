@@ -1,0 +1,734 @@
+{
+  "phase": "Phase 0B-R2 (pre-merge final offline verifier polish)",
+  "run_id": "phase0b-r2-20261213T0432Z",
+  "host_platform": "Linux x86_64 (cross-platform os.pathsep + Win32 CreateFileW dwShareMode=0 portable)",
+  "total_controls": 83,
+  "passed_controls": 83,
+  "all_controls_passed": true,
+  "black_box_tool_failure_injection": {
+    "injected_fault": "Fake grep wrapper in PATH returning exit code 127",
+    "suite_exit_code": 1,
+    "total_controls": 83,
+    "passed_controls": 82,
+    "all_controls_passed": false,
+    "failed_cases": [
+      "66_neg_bash_log_contains_ERROR"
+    ],
+    "diagnostic": "FAIL: grep tool/read error (rc=127) scanning ERROR entries in /tmp/hotcoco-phase0b-r2-controls-f1meybkn/err.console.log"
+  },
+  "real_artifact_adversarial_replays_verified": {
+    "total": 11,
+    "rejected": 11,
+    "cases": [
+      "real_missing_accept_delete_events",
+      "real_missing_accept_real_triggers_0",
+      "real_missing_accept_abort_tick_134",
+      "real_unready_chunk_real_triggers_1",
+      "real_negative_output_wire_lit_before_start",
+      "real_verify400_first_400_logs_only_paired_200_of_400",
+      "real_no_input_contradictory_2_logs",
+      "real_broken_wrong_namespace_other_repeater_broken_copy",
+      "real_l2_folia_receipt_gradle_tasks_help",
+      "real_l2_paper_receipt_gradle_tasks_help",
+      "real_l2_strict_mode_omit_paper"
+    ]
+  },
+  "cases": [
+    {
+      "case": "01_neg_l1_layer1_calls_bukkit",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "references forbidden class/type org/bukkit/Bukkit",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "02_neg_l1_b3_layer1_field_only_world",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "references forbidden class/type org/bukkit/World",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "03_neg_l1_layer1_calls_thread_sleep",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "calls forbidden blocking API java/lang/Thread#sleep",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "04_neg_l1_b3_layer1_calls_future_get",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "calls forbidden blocking API java/util/concurrent/Future#get",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "05_neg_l1_observer_calls_setType",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "non-allowlisted host API org/bukkit/block/Block#setType",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "06_neg_l1_b3_observer_calls_world_setTime",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "non-allowlisted host API org/bukkit/World#setTime",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "07_neg_l1_executor_class_literal_observer",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "references forbidden class/type io/hotcoco/verify/observer/Phase0BObserverPlugin",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "08_neg_l1_b3_executor_field_only_observer",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "references forbidden class/type io/hotcoco/verify/observer/Phase0BObserverPlugin",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "09_neg_l1_r2_observer_other_pkg_helper_calls_setTime",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "non-allowlisted host API org/bukkit/World#setTime",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "10_neg_l1_r2_observer_method_ref_world_setTime",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "org/bukkit/World#setTime",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "11_neg_l1_r2_layer1_futureTask_get",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "calls forbidden blocking API java/util/concurrent/FutureTask#get",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "12_neg_l1_r2_layer1_linkedBlockingQueue_take",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "calls forbidden blocking API java/util/concurrent/LinkedBlockingQueue#take",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "13_neg_l1_r2_layer1_annotation_world_class_param",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "references forbidden class/type org/bukkit/World",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "14_pos_vanilla_valid_signal_with_log",
+      "expected_rc": 0,
+      "actual_rc": 0,
+      "expected_diagnostic_substr": "\"verdict\": \"PASS\"",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "15_pos_vanilla_valid_broken_with_log",
+      "expected_rc": 0,
+      "actual_rc": 0,
+      "expected_diagnostic_substr": "\"verdict\": \"FAIL_BROKEN_CIRCUIT_REJECTED\"",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "16_neg_vanilla_xml_missing_file",
+      "expected_rc": 2,
+      "actual_rc": 2,
+      "expected_diagnostic_substr": "required file missing",
+      "control_ok": true,
+      "diagnostic": "FAIL: required file missing: /tmp/hotcoco-phase0b-r2-controls-oi3_fwwb/nope.xml"
+    },
+    {
+      "case": "17_neg_vanilla_xml_zero_testcases",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "expected 1 testcases",
+      "control_ok": true,
+      "diagnostic": "FAIL: expected 1 testcases in /tmp/hotcoco-phase0b-r2-controls-oi3_fwwb/zero.xml, got tests=0"
+    },
+    {
+      "case": "18_neg_vanilla_xml_wrong_test_name",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "missing expected substring",
+      "control_ok": true,
+      "diagnostic": "FAIL: testcase name 'other:wrong' missing expected substring 'repeater_signal'"
+    },
+    {
+      "case": "19_neg_vanilla_xml_unexpected_failure",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "unexpected Vanilla GameTest failure count",
+      "control_ok": true,
+      "diagnostic": "FAIL: unexpected Vanilla GameTest failure count in /tmp/hotcoco-phase0b-r2-controls-oi3_fwwb/fail.xml: failures=1 (expected 0)"
+    },
+    {
+      "case": "20_neg_vanilla_b1_no_input_structure_rejected_as_broken",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "got INFRASTRUCTURE_FAILURE",
+      "control_ok": true,
+      "diagnostic": "FAIL: Vanilla verdict mismatch: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Structure missing input redstone_wire at (1,1,0) (START activations=1, LOG activations=0))"
+    },
+    {
+      "case": "21_neg_vanilla_b1_intact_nbt_but_zero_log_activations",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "Input wire activation NOT proven",
+      "control_ok": true,
+      "diagnostic": "FAIL: Vanilla verdict mismatch: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Input wire activation NOT proven for every START instance: paired 0/1 START<->LOG BlockPos pairs (raw LOG=0, required tes"
+    },
+    {
+      "case": "22_neg_vanilla_b1_non_timeout_failure_message",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "not a verified 16-tick timeout",
+      "control_ok": true,
+      "diagnostic": "FAIL: Vanilla verdict mismatch: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Failure is not a verified 16-tick timeout (missing 'within 16 ticks'): Structure setup crash)"
+    },
+    {
+      "case": "23_neg_vanilla_b1_max_ticks_below_16",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "max_ticks=15 < 16",
+      "control_ok": true,
+      "diagnostic": "FAIL: Vanilla verdict mismatch: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Observation window too short: test_instance max_ticks=15 < 16)"
+    },
+    {
+      "case": "24_neg_vanilla_r2_broken_reversed_repeater_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "Broken/no-input fixture invalid",
+      "control_ok": true,
+      "diagnostic": "FAIL: Vanilla verdict mismatch: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Broken/no-input fixture invalid: repeater slot (2,1,0) is 'minecraft:repeater' props={'delay': '1', 'facing': 'east', 'lo"
+    },
+    {
+      "case": "25_neg_vanilla_r2_no_input_missing_start_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "START log activation count (0) < required minimum (1)",
+      "control_ok": true,
+      "diagnostic": "FAIL: START log activation count (0) < required minimum (1)"
+    },
+    {
+      "case": "26_pos_candidate_t_valid_positive_delay2_log1",
+      "expected_rc": 0,
+      "actual_rc": 0,
+      "expected_diagnostic_substr": "\"actual_verdict\": \"PASS\"",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "27_pos_candidate_t_valid_negative_16_consecutive_ticks",
+      "expected_rc": 0,
+      "actual_rc": 0,
+      "expected_diagnostic_substr": "\"actual_verdict\": \"FAIL_BROKEN_CIRCUIT_REJECTED\"",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "28_neg_candidate_t_mislabeled_controlled_stepping",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "Invalid mode",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected PASS, got INFRASTRUCTURE_FAILURE (Invalid mode (must be NATURAL_RUN_OBSERVED): CONTROLLED_STEPPING)"
+    },
+    {
+      "case": "29_neg_candidate_t_unready_chunk_not_negative_pass",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "got INFRASTRUCTURE_FAILURE",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Deterministic readiness handshake NOT confirmed)"
+    },
+    {
+      "case": "30_neg_candidate_t_interrupted_15_ticks_not_negative_pass",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "got INFRASTRUCTURE_FAILURE",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Incomplete observation window: recomputed 15 consecutive REGION_TICK_END events (required>=16))"
+    },
+    {
+      "case": "31_neg_candidate_t_unproven_input_not_negative_pass",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "got INFRASTRUCTURE_FAILURE",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (START trigger or input wire activation NOT proven)"
+    },
+    {
+      "case": "32_neg_candidate_t_topology_discontinuity",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "got INFRASTRUCTURE_FAILURE",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Region topology discontinuity detected)"
+    },
+    {
+      "case": "33_neg_candidate_t_region_stall",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "got INFRASTRUCTURE_FAILURE",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Region stall detected)"
+    },
+    {
+      "case": "34_neg_candidate_t_tick_readiness_lost",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "got INFRASTRUCTURE_FAILURE",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Chunk tick readiness lost during window)"
+    },
+    {
+      "case": "35_neg_candidate_t_stale_generation_event",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "got INFRASTRUCTURE_FAILURE",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected PASS, got INFRASTRUCTURE_FAILURE (Stale/cross-generation event at seq=1)"
+    },
+    {
+      "case": "36_neg_candidate_t_nonmonotonic_event_seq",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "got INFRASTRUCTURE_FAILURE",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected PASS, got INFRASTRUCTURE_FAILURE (Non-monotonic seq: expected 3, got 1)"
+    },
+    {
+      "case": "37_neg_candidate_t_trace_jsonl_line_count_mismatch",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "trace JSONL content does not exactly match",
+      "control_ok": true,
+      "diagnostic": "FAIL: trace JSONL content does not exactly match report events (trace_len=17, report_len=18)"
+    },
+    {
+      "case": "38_neg_candidate_t_positive_redstone_delay_shift_3_ticks",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "Positive redstone delay mismatch",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected PASS, got FAIL_MISMATCH (Positive redstone delay mismatch: expected 2, got 3)"
+    },
+    {
+      "case": "39_neg_candidate_t_missing_guard_proofs",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "report.duplicate_trigger_rejected!=true",
+      "control_ok": true,
+      "diagnostic": "FAIL: live single-shot/ACK guard proofs missing: report.duplicate_trigger_rejected!=true, receipt.duplicate_trigger_rejected!=true"
+    },
+    {
+      "case": "40_neg_candidate_t_b2_six_invalid_json_lines_in_trace",
+      "expected_rc": 2,
+      "actual_rc": 2,
+      "expected_diagnostic_substr": "malformed JSON in trace JSONL",
+      "control_ok": true,
+      "diagnostic": "FAIL: malformed JSON in trace JSONL /tmp/hotcoco-phase0b-r2-controls-oi3_fwwb/40_neg_candidate_t_b2_six_invalid_json_lines_in_trace.trace.jsonl: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+    },
+    {
+      "case": "41_neg_candidate_t_b2_deleted_all_events_except_start",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "got INFRASTRUCTURE_FAILURE",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected PASS, got INFRASTRUCTURE_FAILURE (No IN_TICK_REDSTONE_EDGE event proving input wire activation at [33, 100, 32] on T0=100)"
+    },
+    {
+      "case": "42_neg_candidate_t_b2_neg_last_accept_changed_to_15",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "contradicts ACCEPT events",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Summary output_detected=False contradicts ACCEPT events=True)"
+    },
+    {
+      "case": "43_neg_candidate_t_b2_actual_window_1_tick_summary_says_16",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "recomputed 1 consecutive",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Inconsistent observation window: recomputed 1 consecutive REGION_TICK_END events vs summary=16)"
+    },
+    {
+      "case": "44_neg_candidate_t_b2_pos_logical_delay_forged_81",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "contradict recomputed ACCEPT",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected PASS, got INFRASTRUCTURE_FAILURE (Summary output delays (logical=81, redstone=2) contradict recomputed ACCEPT (logical=1, redstone=2))"
+    },
+    {
+      "case": "45_neg_candidate_t_b2_last_event_region_id_changed",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "Event region_id changed",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Event region_id changed at seq=18: 99 != 1)"
+    },
+    {
+      "case": "46_neg_candidate_t_b2_unready_reason_world_not_found_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "missing required diagnostic substring",
+      "control_ok": true,
+      "diagnostic": "FAIL: failure reason 'Observer failure: Readiness handshake failed: World not found: world' missing required diagnostic substring 'isPositionTickingWithEntitiesLoaded=false'"
+    },
+    {
+      "case": "47_neg_candidate_t_b2_receipt_real_trigger_invocations_2",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "receipt.real_trigger_invocations=2!=1",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected PASS, got INFRASTRUCTURE_FAILURE (receipt.real_trigger_invocations=2!=1 (trigger_confirmed=true))"
+    },
+    {
+      "case": "48_neg_candidate_t_r2_neg_16_accept_replaced_with_air",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "observed unexpected block_id='minecraft:air'",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (REGION_TICK_END at seq=3 observed unexpected block_id='minecraft:air' (expected 'minecraft:test_block[mode=acce"
+    },
+    {
+      "case": "49_neg_candidate_t_r2_neg_deleted_signal_fields",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "Event schema violation",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Event schema violation: Event index 2 missing or non-integer field 'old_signal')"
+    },
+    {
+      "case": "50_neg_candidate_t_r2_pos_accept_coords_shifted_80",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "observed wrong ACCEPT pos=[80, 100, 32]",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected PASS, got INFRASTRUCTURE_FAILURE (REGION_TICK_END at seq=3 observed wrong ACCEPT pos=[80, 100, 32] (expected [36, 100, 32]))"
+    },
+    {
+      "case": "51_neg_candidate_t_r2_receipt_string_false_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "executor receipt schema/type violation",
+      "control_ok": true,
+      "diagnostic": "FAIL: executor receipt schema/type violation: Receipt field 'second_trigger_blocked_before_side_effect' missing or non-boolean (got str: 'false')"
+    },
+    {
+      "case": "52_neg_candidate_t_r2_swapped_old_run_id_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "run_id mismatch against current session",
+      "control_ok": true,
+      "diagnostic": "FAIL: run_id mismatch against current session: expected 'current-run-2026', got 'old-run-2026'"
+    },
+    {
+      "case": "53_neg_candidate_t_r2_missing_accept_mid_window_not_negative_pass",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "got INFRASTRUCTURE_FAILURE",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Observer failure: Observed ACCEPT TestBlockEntity missing or wrong mode at [36,100,32] on tick 102)"
+    },
+    {
+      "case": "54_pos_l2_collector_valid_junit_and_18_disabled_cmds",
+      "expected_rc": 0,
+      "actual_rc": 0,
+      "expected_diagnostic_substr": "\"failed\": 0",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "55_neg_l2_b4_two_failed_junit_tests",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "test failures/errors",
+      "control_ok": true,
+      "diagnostic": "FAIL: [folia-server] JUnit suite contains test failures/errors in TEST-srv.xml (failures=2, errors=0)"
+    },
+    {
+      "case": "56_neg_l2_b4_zero_testcases",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "empty JUnit XML suite file",
+      "control_ok": true,
+      "diagnostic": "FAIL: [folia-server] empty JUnit XML suite file (0 testcases) rejected: TEST-srv.xml"
+    },
+    {
+      "case": "57_neg_l2_b4_xml_tests_777_with_1_testcase",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "XML attribute mismatch",
+      "control_ok": true,
+      "diagnostic": "FAIL: [folia-server] XML attribute mismatch in TEST-srv.xml: tests=777 != actual element count 1"
+    },
+    {
+      "case": "58_neg_l2_b4_contradictory_tick_true_in_disabled_cmds",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "disabled-commands summary contradiction",
+      "control_ok": true,
+      "diagnostic": "FAIL: disabled-commands summary contradiction: disabled_absent_count=18 != recomputed 17"
+    },
+    {
+      "case": "59_neg_l2_r2_nested_failure_in_testsuite_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "test failures/errors",
+      "control_ok": true,
+      "diagnostic": "FAIL: [folia-server] JUnit suite contains test failures/errors in TEST-srv.xml (failures=1, errors=0)"
+    },
+    {
+      "case": "60_neg_l2_r2_empty_xml_mixed_into_valid_dir_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "empty JUnit XML suite file",
+      "control_ok": true,
+      "diagnostic": "FAIL: [folia-server] empty JUnit XML suite file (0 testcases) rejected: TEST-empty.xml"
+    },
+    {
+      "case": "61_neg_l2_r2_strict_provenance_rejects_non_git_temp_dir",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "NOT a valid Git working tree",
+      "control_ok": true,
+      "diagnostic": "FAIL: [upstream-folia] directory is NOT a valid Git working tree: /tmp/hotcoco-phase0b-r2-controls-oi3_fwwb/l2_ok"
+    },
+    {
+      "case": "62_neg_l2_r2_strict_provenance_rejects_same_dir_folia_and_paper",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "SAME canonical directory",
+      "control_ok": true,
+      "diagnostic": "FAIL: upstream-folia and upstream-paper resolve to the SAME canonical directory"
+    },
+    {
+      "case": "63_neg_l2_r2_strict_provenance_rejects_wrong_git_commit",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "Git HEAD mismatch",
+      "control_ok": true,
+      "diagnostic": "FAIL: [upstream-folia] Git HEAD mismatch: expected acf6733ddebcb4b1cd07360d11370c530b8125a2, got '974238eda555ffc2808dba117adfc9229bf76c38'"
+    },
+    {
+      "case": "64_neg_l2_r2_strict_provenance_rejects_year2000_xml_mtime",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "stale XML timestamp",
+      "control_ok": true,
+      "diagnostic": "FAIL: [y2k] stale XML timestamp in TEST-y2k.xml: mtime=946684800 < run started_epoch=1700000000"
+    },
+    {
+      "case": "65_neg_l2_r2_strict_provenance_rejects_receipt_manifest_tamper",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "API XML manifest SHA-256 mismatch",
+      "control_ok": true,
+      "diagnostic": "FAIL: [upstream-folia] API XML manifest SHA-256 mismatch between receipt and disk (0000000000000000000000000000000000000000000000000000000000000000 != 1111111111111111111111111111111111111111111111111111111111111111)"
+    },
+    {
+      "case": "66_neg_bash_log_contains_ERROR",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "found ERROR/FATAL entries",
+      "control_ok": true,
+      "diagnostic": "2:[12:00:01 ERROR]: boom"
+    },
+    {
+      "case": "67_neg_bash_log_unreadable_rc2",
+      "expected_rc": 2,
+      "actual_rc": 2,
+      "expected_diagnostic_substr": "required file is not readable",
+      "control_ok": true,
+      "diagnostic": "FAIL: required file is not readable: /tmp/hotcoco-phase0b-r2-controls-oi3_fwwb/unreadable.console.log"
+    },
+    {
+      "case": "68_neg_bash_jar_sha256_mismatch",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "SHA-256 mismatch",
+      "control_ok": true,
+      "diagnostic": "  actual:   b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78"
+    },
+    {
+      "case": "69_neg_bash_refuse_overwrite_nonempty_sandbox",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "already exists and is non-empty",
+      "control_ok": true,
+      "diagnostic": "Please pass a fresh unique directory so prior evidence is preserved."
+    },
+    {
+      "case": "70_pos_layer1_oracle_33_selfchecks",
+      "expected_rc": 0,
+      "actual_rc": 0,
+      "expected_diagnostic_substr": "\"passed_self_checks\": 33",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "71_neg_vanilla_r3_wrong_namespace_substring_copy_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "does not match expected exact test ID",
+      "control_ok": true,
+      "diagnostic": "FAIL: testcase name 'other:repeater_broken_copy' does not match expected exact test ID 'hotcoco:repeater_broken'"
+    },
+    {
+      "case": "72_neg_vanilla_r3_inner_nested_testsuite_tests_777_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "XML tests attribute (777) != actual tests count (1)",
+      "control_ok": true,
+      "diagnostic": "FAIL: XML tests attribute (777) != actual tests count (1) on <testsuite name='inner'>"
+    },
+    {
+      "case": "73_neg_vanilla_r3_no_input_contradictory_log_activations_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "log/fixture contradiction",
+      "control_ok": true,
+      "diagnostic": "FAIL: log/fixture contradiction: structure lacks input redstone_wire at (1,1,0) (fixture_kind='no_input'), yet log contains HOTCOCO_INPUT_WIRE_ACTIVATED entry(s) (parsed=1)"
+    },
+    {
+      "case": "74_neg_vanilla_r3_verify400_half_paired_logs_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "paired 200/400 START<->LOG BlockPos pairs",
+      "control_ok": true,
+      "diagnostic": "FAIL: Vanilla verdict mismatch: expected PASS, got INFRASTRUCTURE_FAILURE (Input wire activation NOT proven for every START instance: paired 200/400 START<->LOG BlockPos pairs (raw LOG=400, required tests=400))"
+    },
+    {
+      "case": "75_pos_candidate_t_r3_valid_missing_accept_recomputes_1_tick",
+      "expected_rc": 0,
+      "actual_rc": 0,
+      "expected_diagnostic_substr": "\"recomputed_valid_logical_ticks\": 1",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "76_neg_candidate_t_r3_missing_accept_deleted_events_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "artifact consistency violation",
+      "control_ok": true,
+      "diagnostic": "FAIL: artifact consistency violation for repeater_case: Expected exactly 1 EXECUTOR_TRIGGER_START event, got 0; Inconsistent observation window: recomputed 0 consecutive REGION_TICK_END events vs summary=1; Missing-ACCEP"
+    },
+    {
+      "case": "77_neg_candidate_t_r3_missing_accept_real_triggers_0_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "receipt.real_trigger_invocations=0!=1",
+      "control_ok": true,
+      "diagnostic": "FAIL: artifact consistency violation for repeater_case: receipt.real_trigger_invocations=0!=1 (trigger_confirmed=true); INFRA_MISSING_ACCEPT scenario requires readiness_confirmed=true, trigger_confirmed=true, and real_tr"
+    },
+    {
+      "case": "78_neg_candidate_t_r3_missing_accept_abort_tick_134_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "abort tick 134 contradicts event timeline",
+      "control_ok": true,
+      "diagnostic": "FAIL: artifact consistency violation for repeater_case: observer_failure_reason abort tick 134 contradicts event timeline (T0=100, last_tick_end=101, expected=[102])"
+    },
+    {
+      "case": "79_neg_candidate_t_r3_unready_chunk_real_triggers_1_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "receipt.real_trigger_invocations=1!=0",
+      "control_ok": true,
+      "diagnostic": "FAIL: artifact consistency violation for repeater_case: receipt.real_trigger_invocations=1!=0 (trigger_confirmed=false); INFRA_UNREADY_CHUNK scenario requires readiness_confirmed=false, trigger_confirmed=false, and real_"
+    },
+    {
+      "case": "80_neg_candidate_t_r3_neg_output_wire_lit_before_start_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "got FAIL_MISMATCH",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got FAIL_MISMATCH (Negative control unexpectedly detected ACCEPT or output wire signal in events)"
+    },
+    {
+      "case": "81_neg_l2_r3_receipt_gradle_tasks_help_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "receipt gradle_tasks invalid",
+      "control_ok": true,
+      "diagnostic": "FAIL: [upstream-folia] receipt gradle_tasks invalid (expected exact api+server test tasks): ['help']"
+    },
+    {
+      "case": "82_neg_l2_r3_strict_provenance_omitting_paper_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "requires --upstream-paper",
+      "control_ok": true,
+      "diagnostic": "FAIL: strict provenance mode requires --upstream-paper and --paper-test-receipt (standalone Paper 5d4f9bd0 cannot be omitted)"
+    },
+    {
+      "case": "83_neg_bash_r3_verify_sh_omitting_paper_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "standalone Paper 5d4f9bd0 cannot be omitted",
+      "control_ok": true,
+      "diagnostic": "Usage: /home/antigravity/drangonmc/HotcocoServer/HotcocoServerCore/phase-0b/scripts/run_phase0b_verify.sh <vanilla-26.2-jar> <baseline-U-jar> <upstream-folia-dir> <fresh-sandbox-root> <port> <upstream-paper-dir> [folia-l"
+    }
+  ],
+  "final_b2_single_file_polish_replays": {
+    "modified_verifier_file": "scripts/judge_phase0b_run.py",
+    "live_4_sessions_rejudge_identical": true,
+    "controls_83_of_83_passed": true,
+    "grep_rc127_fault_injection": {
+      "passed": 82,
+      "total": 83,
+      "exit_code": 1,
+      "failed": [
+        "66_neg_bash_log_contains_ERROR"
+      ]
+    },
+    "total_b2_adversarial_replays": 15,
+    "rejected": 15,
+    "cases": [
+      "01_unready_target_64_64_to_2_2",
+      "02_broken_report_with_positive_receipt",
+      "03_positive_report_with_negative_receipt",
+      "04_jsonl_int_1_to_bool_true",
+      "05_start_signal_zero",
+      "06_redstone_clock_regressed_neg100",
+      "07_entire_circuit_shifted_48",
+      "08_all_records_replaced_with_gen_9",
+      "09_missing_accept_stripped_abort_tick",
+      "10_missing_accept_receipt_note_ticks_16",
+      "11_missing_accept_with_unready_scenario",
+      "12_unready_claiming_post_trigger_guards",
+      "13_positive_forged_output_logical_tick",
+      "14_negative_nonsentinel_output_tick",
+      "15_unknown_receipt_scenario"
+    ]
+  }
+}
