@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Automated 70-case positive & negative controls suite for Phase 0B-R2 verifiers & judges.
+"""Automated 83-case positive & negative controls suite for Phase 0B-R2 (pre-merge final) verifiers & judges.
 
 Cross-platform (Linux + Windows): uses os.pathsep for JVM classpaths and platform-aware
 unreadable-file simulation. Enforces BOTH exact expected exit code (preventing rc=127
 tool errors from masquerading as valid rejections!) AND exact expected diagnostic substring across:
   - L1 JDK 25 bytecode architecture rules (13 controls: R1-R4 incl. cross-package observer helper,
     World::setTime InvokeDynamic, FutureTask.get, LinkedBlockingQueue.take, @Ann(World.class))
-  - Vanilla 26.2 GameTest judge (12 controls: incl. reversed repeater on broken & missing START on no_input)
-  - Candidate T Natural-Run judge (28 controls: incl. ACCEPT->air, deleted signals, ACCEPT coords (80,100,32),
-    receipt string "false", swapped old run_id, mid-window missing ACCEPT abort)
-  - L2 Inventory & Provenance collector (12 controls: incl. nested failure, mixed empty XML, non-Git temp dir,
-    same Folia/Paper dir, wrong Git commit, year-2000 stale XML mtime, receipt manifest tamper)
-  - Bash helper & non-destructive sandbox guards (4 controls)
-  - Layer 1 OracleSelfCheckMain (1 control executing all 32 Domain A/B/C & natural-run Java self-checks)
+  - Vanilla 26.2 GameTest judge (16 controls: incl. reversed repeater, missing START on no_input,
+    wrong namespace copy, inner nested testsuite tests=777, no_input+LOG contradiction, half-paired verify400)
+  - Candidate T Natural-Run judge (34 controls: incl. ACCEPT->air, deleted signals, shifted coords,
+    receipt string "false", swapped old run_id, valid missing-ACCEPT recomputing 1 tick, deleted events,
+    real_trigger_invocations mismatches on missing-ACCEPT & unready, abort tick 134, pre-START output wire lit)
+  - L2 Inventory & Provenance collector (14 controls: incl. nested failure, mixed empty XML, non-Git temp dir,
+    same Folia/Paper dir, wrong Git commit, year-2000 stale XML mtime, receipt manifest tamper, gradle_tasks=["help"],
+    omitting standalone Paper in strict provenance mode)
+  - Bash helper & non-destructive sandbox guards (5 controls: incl. omitting Paper in run_phase0b_verify.sh)
+  - Layer 1 OracleSelfCheckMain (1 control executing all 33 Domain A/B/C & natural-run Java self-checks)
 """
 
 import argparse
@@ -128,50 +131,64 @@ def make_full_report_and_receipt(
     last_event_region_id: int = 1,
     inject_accept15_last_neg: bool = False,
     keep_only_start: bool = False,
-    real_trigger_invocations: int = 1,
+    real_trigger_invocations: int | None = None,
     second_blocked=True,
     stale_gen_blocked: bool = True,
     accept_block_id: str = "minecraft:test_block[mode=accept]",
     accept_x_pos: int = 36,
     delete_signal_fields: bool = False,
+    scenario: str | None = None,
+    inject_output_wire_before_start: bool = False,
+    drop_all_events: bool = False,
 ) -> tuple[dict, dict]:
+    if real_trigger_invocations is None:
+        real_trigger_invocations = 1 if trigger else 0
     events = []
     seq = 1
-    if not keep_only_start and input_sig:
-        events.append({
-            "run_id": run_id, "case_id": case_id, "case_generation": event_gen, "seq": seq,
-            "phase": "IN_TICK_REDSTONE_EDGE", "local_logical_tick": 100, "redstone_game_time": 100,
-            "region_id": 1, "pos": [33, 100, 32], "block_id": "minecraft:redstone_wire",
-            "old_signal": 0, "new_signal": 15, "note": "BlockRedstoneEvent",
-        })
-        seq += 1
-    if trigger:
-        events.append({
-            "run_id": run_id, "case_id": case_id, "case_generation": event_gen, "seq": seq,
-            "phase": "EXECUTOR_TRIGGER_START", "local_logical_tick": 100, "redstone_game_time": 100,
-            "region_id": 1, "pos": [32, 100, 32], "block_id": "minecraft:test_block[mode=start]",
-            "old_signal": 0, "new_signal": 15, "note": "START",
-        })
-        seq += 1
-    if not keep_only_start:
-        for t in range(1, actual_tick_events + 1):
-            reg = last_event_region_id if t == actual_tick_events else 1
-            lit_now = (output_det and t >= output_logical_delay) or (inject_accept15_last_neg and t == actual_tick_events)
-            lit_prev = output_det and t > output_logical_delay
-            ev_seq = 1 if (dup_seq and t == 1) else seq
-            red_time = (100 + output_redstone_delay) if (output_det and t == output_logical_delay) else (101 + t)
-            ev = {
-                "run_id": run_id, "case_id": case_id, "case_generation": event_gen, "seq": ev_seq,
-                "phase": "REGION_TICK_END", "local_logical_tick": 100 + t, "redstone_game_time": red_time,
-                "region_id": reg, "pos": [accept_x_pos, 100, 32], "block_id": accept_block_id,
-                "old_signal": 15 if lit_prev else 0, "new_signal": 15 if lit_now else 0,
-                "note": f"Tick {t}/{actual_tick_events}",
-            }
-            if delete_signal_fields:
-                del ev["old_signal"]
-                del ev["new_signal"]
-            events.append(ev)
+    if not drop_all_events:
+        if not keep_only_start and input_sig:
+            events.append({
+                "run_id": run_id, "case_id": case_id, "case_generation": event_gen, "seq": seq,
+                "phase": "IN_TICK_REDSTONE_EDGE", "local_logical_tick": 100, "redstone_game_time": 100,
+                "region_id": 1, "pos": [33, 100, 32], "block_id": "minecraft:redstone_wire",
+                "old_signal": 0, "new_signal": 15, "note": "BlockRedstoneEvent",
+            })
             seq += 1
+        if inject_output_wire_before_start:
+            events.append({
+                "run_id": run_id, "case_id": case_id, "case_generation": event_gen, "seq": seq,
+                "phase": "IN_TICK_REDSTONE_EDGE", "local_logical_tick": 100, "redstone_game_time": 100,
+                "region_id": 1, "pos": [35, 100, 32], "block_id": "minecraft:redstone_wire",
+                "old_signal": 0, "new_signal": 15, "note": "Synchronous output wire lit BEFORE START ACK",
+            })
+            seq += 1
+        if trigger:
+            events.append({
+                "run_id": run_id, "case_id": case_id, "case_generation": event_gen, "seq": seq,
+                "phase": "EXECUTOR_TRIGGER_START", "local_logical_tick": 100, "redstone_game_time": 100,
+                "region_id": 1, "pos": [32, 100, 32], "block_id": "minecraft:test_block[mode=start]",
+                "old_signal": 0, "new_signal": 15, "note": "START",
+            })
+            seq += 1
+        if not keep_only_start:
+            for t in range(1, actual_tick_events + 1):
+                reg = last_event_region_id if t == actual_tick_events else 1
+                lit_now = (output_det and t >= output_logical_delay) or (inject_accept15_last_neg and t == actual_tick_events)
+                lit_prev = output_det and t > output_logical_delay
+                ev_seq = 1 if (dup_seq and t == 1) else seq
+                red_time = (100 + output_redstone_delay) if (output_det and t == output_logical_delay) else (101 + t)
+                ev = {
+                    "run_id": run_id, "case_id": case_id, "case_generation": event_gen, "seq": ev_seq,
+                    "phase": "REGION_TICK_END", "local_logical_tick": 100 + t, "redstone_game_time": red_time,
+                    "region_id": reg, "pos": [accept_x_pos, 100, 32], "block_id": accept_block_id,
+                    "old_signal": 15 if lit_prev else 0, "new_signal": 15 if lit_now else 0,
+                    "note": f"Tick {t}/{actual_tick_events}",
+                }
+                if delete_signal_fields:
+                    del ev["old_signal"]
+                    del ev["new_signal"]
+                events.append(ev)
+                seq += 1
 
     sum_log_d = output_logical_delay if summary_logical_delay is None else summary_logical_delay
     sum_red_d = output_redstone_delay if summary_redstone_delay is None else summary_redstone_delay
@@ -181,7 +198,7 @@ def make_full_report_and_receipt(
         "case_generation": case_gen, "expected_outcome": expected_outcome,
         "world_uid": "00000000-0000-0000-0000-000000000001", "initial_region_id": 1,
         "readiness_confirmed": readiness, "trigger_confirmed": trigger, "input_signal_observed": input_sig,
-        "trigger_logical_tick_t0": 100, "trigger_redstone_time_t0": 100,
+        "trigger_logical_tick_t0": 100 if trigger else -1, "trigger_redstone_time_t0": 100 if trigger else -1,
         "valid_logical_ticks_observed": summary_valid_ticks, "min_required_logical_ticks": 16,
         "topology_discontinuity_detected": topo_disc, "region_stall_detected": stall,
         "tick_readiness_lost_detected": tick_lost, "duplicate_trigger_rejected": dup_rej,
@@ -194,7 +211,7 @@ def make_full_report_and_receipt(
     }
     receipt = {
         "run_id": run_id, "case_id": case_id, "case_generation": case_gen,
-        "scenario": "POSITIVE_REPEATER" if expected_outcome == "POSITIVE_SIGNAL_PASS" else "NEGATIVE_BROKEN",
+        "scenario": scenario if scenario is not None else ("POSITIVE_REPEATER" if expected_outcome == "POSITIVE_SIGNAL_PASS" else "NEGATIVE_BROKEN"),
         "readiness_confirmed": readiness, "trigger_ack_accepted": trigger,
         "duplicate_trigger_rejected": dup_rej, "stale_ack_rejected": stale_rej,
         "real_trigger_invocations": real_trigger_invocations,
@@ -505,7 +522,7 @@ def main() -> int:
 
         cand_neg_specs = [
             ("28_neg_candidate_t_mislabeled_controlled_stepping", make_full_report_and_receipt(mode="CONTROLLED_STEPPING"), "ctrl-run", "PASS", -1, -1, False, "", False, 0, 1, "Invalid mode"),
-            ("29_neg_candidate_t_unready_chunk_not_negative_pass", make_full_report_and_receipt(expected_outcome="NEGATIVE_BROKEN_REJECT", readiness=False, output_det=False), "ctrl-run", "FAIL_BROKEN_CIRCUIT_REJECTED", -1, -1, False, "", False, 0, 1, "got INFRASTRUCTURE_FAILURE"),
+            ("29_neg_candidate_t_unready_chunk_not_negative_pass", make_full_report_and_receipt(expected_outcome="NEGATIVE_BROKEN_REJECT", readiness=False, trigger=False, input_sig=False, summary_valid_ticks=0, actual_tick_events=0, output_det=False), "ctrl-run", "FAIL_BROKEN_CIRCUIT_REJECTED", -1, -1, False, "", False, 0, 1, "got INFRASTRUCTURE_FAILURE"),
             ("30_neg_candidate_t_interrupted_15_ticks_not_negative_pass", make_full_report_and_receipt(expected_outcome="NEGATIVE_BROKEN_REJECT", summary_valid_ticks=15, actual_tick_events=15, output_det=False), "ctrl-run", "FAIL_BROKEN_CIRCUIT_REJECTED", -1, -1, False, "", False, 0, 1, "got INFRASTRUCTURE_FAILURE"),
             ("31_neg_candidate_t_unproven_input_not_negative_pass", make_full_report_and_receipt(expected_outcome="NEGATIVE_BROKEN_REJECT", input_sig=False, output_det=False), "ctrl-run", "FAIL_BROKEN_CIRCUIT_REJECTED", -1, -1, False, "", False, 0, 1, "got INFRASTRUCTURE_FAILURE"),
             ("32_neg_candidate_t_topology_discontinuity", make_full_report_and_receipt(expected_outcome="NEGATIVE_BROKEN_REJECT", topo_disc=True, output_det=False), "ctrl-run", "FAIL_BROKEN_CIRCUIT_REJECTED", -1, -1, False, "", False, 0, 1, "got INFRASTRUCTURE_FAILURE"),
@@ -603,9 +620,11 @@ def main() -> int:
         )
 
         # Strict provenance mode (DEFAULT ON - NO --allow-synthetic-xml-unit-test!)
+        distinct_dummy_paper = os.path.join(td, "distinct_dummy_paper")
+        os.makedirs(distinct_dummy_paper, exist_ok=True)
         record(
             "61_neg_l2_r2_strict_provenance_rejects_non_git_temp_dir", 1,
-            subprocess.run([sys.executable, COLLECT_L2_PY, "--upstream-folia", l2_root, "--disabled-commands-json", l2_cmds, "--out-json", l2_out], capture_output=True, text=True),
+            subprocess.run([sys.executable, COLLECT_L2_PY, "--upstream-folia", l2_root, "--upstream-paper", distinct_dummy_paper, "--disabled-commands-json", l2_cmds, "--out-json", l2_out], capture_output=True, text=True),
             "NOT a valid Git working tree",
         )
 
@@ -627,7 +646,7 @@ def main() -> int:
         subprocess.run(["git", "-C", fake_git_dir, "commit", "-q", "-m", "fake"], check=True)
         record(
             "63_neg_l2_r2_strict_provenance_rejects_wrong_git_commit", 1,
-            subprocess.run([sys.executable, COLLECT_L2_PY, "--upstream-folia", fake_git_dir, "--disabled-commands-json", l2_cmds, "--out-json", l2_out], capture_output=True, text=True),
+            subprocess.run([sys.executable, COLLECT_L2_PY, "--upstream-folia", fake_git_dir, "--upstream-paper", distinct_dummy_paper, "--disabled-commands-json", l2_cmds, "--out-json", l2_out], capture_output=True, text=True),
             "Git HEAD mismatch",
         )
 
@@ -651,6 +670,7 @@ def main() -> int:
                 "run_id": "tampered-run", "repo_role": "upstream-folia",
                 "actual_git_head": "acf6733ddebcb4b1cd07360d11370c530b8125a2",
                 "git_clean": True, "exit_code": 0, "started_epoch": 1760000000, "finished_epoch": 1760000100,
+                "gradle_tasks": [":folia-api:test --rerun", ":folia-server:test --rerun"],
                 "api_xml_count": 1, "server_xml_count": 1,
                 "api_xml_manifest_sha256": "0" * 64, "server_xml_manifest_sha256": "0" * 64,
             }, f)
@@ -704,16 +724,162 @@ def main() -> int:
             f.write("keep")
         record(
             "69_neg_bash_refuse_overwrite_nonempty_sandbox", 1,
-            subprocess.run(["bash", VERIFY_SH, fake_jar, fake_jar, td, nonempty, "25576"], capture_output=True, text=True),
+            subprocess.run(["bash", VERIFY_SH, fake_jar, fake_jar, td, nonempty, "25576", distinct_dummy_paper], capture_output=True, text=True),
             "already exists and is non-empty",
         )
 
-        # === 70: Layer 1 Oracle 32-case self-check positive control (cross-platform os.pathsep!) ===
+        # === 70: Layer 1 Oracle 33-case self-check positive control (cross-platform os.pathsep!) ===
         oracle_cp = os.pathsep.join([spi_jar, oracle_jar])
         record(
-            "70_pos_layer1_oracle_32_selfchecks", 0,
+            "70_pos_layer1_oracle_33_selfchecks", 0,
             subprocess.run(["java", "-cp", oracle_cp, "io.hotcoco.oracle.OracleSelfCheckMain"], capture_output=True, text=True),
-            '"passed_self_checks": 32',
+            '"passed_self_checks": 33',
+        )
+
+        # === 71-83: Phase 0B-R2 Final Pre-Merge Regression Controls (ALL Astra B1, B2, B4 findings!) ===
+        wrong_ns_copy_xml = os.path.join(td, "wrong_ns_copy.xml")
+        with open(wrong_ns_copy_xml, "w", encoding="utf-8") as f:
+            f.write('<testsuite name="gametest" tests="1" failures="1" errors="0" skipped="0"><testcase name="other:repeater_broken_copy"><failure message="(0,0,0) Didn\'t succeed or fail within 16 ticks"/></testcase></testsuite>\n')
+        record(
+            "71_neg_vanilla_r3_wrong_namespace_substring_copy_rejected", 1,
+            subprocess.run([sys.executable, JUDGE_PY, "vanilla", "--xml", wrong_ns_copy_xml, "--log", good_log, "--structure-nbt", brk_nbt, "--test-instance-json", brk_json, "--expected-tests", "1", "--expected-failures", "1", "--expected-verdict", "FAIL_BROKEN_CIRCUIT_REJECTED", "--expected-test-substr", "repeater_broken", "--expected-fixture-kind", "broken", "--expected-structure-id", "hotcoco:repeater_broken", "--expected-min-start-logs", "1", "--require-timeout-window"], capture_output=True, text=True),
+            "does not match expected exact test ID",
+        )
+
+        nested_777_xml = os.path.join(td, "nested_777.xml")
+        with open(nested_777_xml, "w", encoding="utf-8") as f:
+            f.write('<testsuites><testsuite name="inner" tests="777" failures="0" errors="0" skipped="0"><testcase name="hotcoco:repeater_signal"/></testsuite></testsuites>\n')
+        record(
+            "72_neg_vanilla_r3_inner_nested_testsuite_tests_777_rejected", 1,
+            subprocess.run([sys.executable, JUDGE_PY, "vanilla", "--xml", nested_777_xml, "--log", good_log, "--structure-nbt", sig_nbt, "--test-instance-json", sig_json, "--expected-tests", "1", "--expected-failures", "0", "--expected-verdict", "PASS", "--expected-fixture-kind", "signal", "--expected-structure-id", "hotcoco:repeater_signal"], capture_output=True, text=True),
+            "XML tests attribute (777) != actual tests count (1)",
+        )
+
+        record(
+            "73_neg_vanilla_r3_no_input_contradictory_log_activations_rejected", 1,
+            subprocess.run([sys.executable, JUDGE_PY, "vanilla", "--xml", noin_xml, "--log", good_log, "--structure-nbt", noin_nbt, "--test-instance-json", noin_json, "--expected-tests", "1", "--expected-failures", "1", "--expected-verdict", "INFRASTRUCTURE_FAILURE", "--expected-fixture-kind", "no_input", "--expected-structure-id", "hotcoco:repeater_no_input", "--expected-min-start-logs", "1", "--require-timeout-window", "--expected-failure-substr", "Structure missing input redstone_wire at (1,1,0)"], capture_output=True, text=True),
+            "log/fixture contradiction",
+        )
+
+        half_paired_400_xml = os.path.join(td, "verify400_synth.xml")
+        with open(half_paired_400_xml, "w", encoding="utf-8") as f:
+            tcs_xml = "".join('<testcase name="hotcoco:repeater_signal"/>' for _ in range(400))
+            f.write(f'<testsuite name="gametest" tests="400" failures="0" errors="0" skipped="0">{tcs_xml}</testsuite>\n')
+        half_paired_400_log = os.path.join(td, "verify400_half_paired.log")
+        with open(half_paired_400_log, "w", encoding="utf-8") as f:
+            for i in range(400):
+                sx = i * 10
+                f.write(f"[12:00:00 INFO]: Test start (at BlockPos{{x={sx}, y=1, z=0}}): HOTCOCO_START_TRIGGERED\n")
+                if i < 200:
+                    # Emit 2 LOG proofs for only the first 200 instances (400 raw LOGs total, but 200..399 have 0!)
+                    f.write(f"[12:00:00 INFO]: Test log (at BlockPos{{x={sx + 1}, y=1, z=2}}): HOTCOCO_INPUT_WIRE_ACTIVATED\n")
+                    f.write(f"[12:00:00 INFO]: Test log (at BlockPos{{x={sx + 1}, y=1, z=2}}): HOTCOCO_INPUT_WIRE_ACTIVATED\n")
+        record(
+            "74_neg_vanilla_r3_verify400_half_paired_logs_rejected", 1,
+            subprocess.run([sys.executable, JUDGE_PY, "vanilla", "--xml", half_paired_400_xml, "--log", half_paired_400_log, "--structure-nbt", sig_nbt, "--test-instance-json", sig_json, "--expected-tests", "400", "--expected-failures", "0", "--expected-verdict", "PASS", "--expected-test-id", "hotcoco:repeater_signal", "--expected-fixture-kind", "signal", "--expected-structure-id", "hotcoco:repeater_signal", "--expected-min-start-logs", "400"], capture_output=True, text=True),
+            "paired 200/400 START<->LOG BlockPos pairs",
+        )
+
+        # Candidate T B2 pre-merge controls (valid missing-accept + 5 Astra tampering variants!)
+        rep75, rec75 = make_full_report_and_receipt(
+            expected_outcome="NEGATIVE_BROKEN_REJECT", scenario="INFRA_MISSING_ACCEPT",
+            output_det=False, summary_valid_ticks=1, actual_tick_events=1,
+            fail_reason="Observed ACCEPT TestBlockEntity missing or wrong mode at [36,100,32] on tick 102",
+        )
+        r75, t75, c75 = write_t_artifacts(td, "c75_valid_ma", rep75, rec75)
+        record(
+            "75_pos_candidate_t_r3_valid_missing_accept_recomputes_1_tick", 0,
+            subprocess.run([sys.executable, JUDGE_PY, "candidate-t", "--report", r75, "--trace", t75, "--receipt", c75, "--expected-run-id", "ctrl-run", "--expected-case-id", "repeater_case", "--expected-verdict", "INFRASTRUCTURE_FAILURE", "--expected-failure-substr", "Observed ACCEPT TestBlockEntity missing or wrong mode"], capture_output=True, text=True),
+            '"recomputed_valid_logical_ticks": 1',
+        )
+
+        rep76, rec76 = make_full_report_and_receipt(
+            expected_outcome="NEGATIVE_BROKEN_REJECT", scenario="INFRA_MISSING_ACCEPT",
+            output_det=False, summary_valid_ticks=1, actual_tick_events=1, drop_all_events=True,
+            fail_reason="Observed ACCEPT TestBlockEntity missing or wrong mode at [36,100,32] on tick 102",
+        )
+        r76, t76, c76 = write_t_artifacts(td, "c76_ma_no_events", rep76, rec76)
+        record(
+            "76_neg_candidate_t_r3_missing_accept_deleted_events_rejected", 1,
+            subprocess.run([sys.executable, JUDGE_PY, "candidate-t", "--report", r76, "--trace", t76, "--receipt", c76, "--expected-run-id", "ctrl-run", "--expected-case-id", "repeater_case", "--expected-verdict", "INFRASTRUCTURE_FAILURE"], capture_output=True, text=True),
+            "artifact consistency violation",
+        )
+
+        rep77, rec77 = make_full_report_and_receipt(
+            expected_outcome="NEGATIVE_BROKEN_REJECT", scenario="INFRA_MISSING_ACCEPT",
+            output_det=False, summary_valid_ticks=1, actual_tick_events=1, real_trigger_invocations=0,
+            fail_reason="Observed ACCEPT TestBlockEntity missing or wrong mode at [36,100,32] on tick 102",
+        )
+        r77, t77, c77 = write_t_artifacts(td, "c77_ma_trig0", rep77, rec77)
+        record(
+            "77_neg_candidate_t_r3_missing_accept_real_triggers_0_rejected", 1,
+            subprocess.run([sys.executable, JUDGE_PY, "candidate-t", "--report", r77, "--trace", t77, "--receipt", c77, "--expected-run-id", "ctrl-run", "--expected-case-id", "repeater_case", "--expected-verdict", "INFRASTRUCTURE_FAILURE"], capture_output=True, text=True),
+            "receipt.real_trigger_invocations=0!=1",
+        )
+
+        rep78, rec78 = make_full_report_and_receipt(
+            expected_outcome="NEGATIVE_BROKEN_REJECT", scenario="INFRA_MISSING_ACCEPT",
+            output_det=False, summary_valid_ticks=1, actual_tick_events=1,
+            fail_reason="Observed ACCEPT TestBlockEntity missing or wrong mode at [36,100,32] on tick 134",
+        )
+        r78, t78, c78 = write_t_artifacts(td, "c78_ma_tick134", rep78, rec78)
+        record(
+            "78_neg_candidate_t_r3_missing_accept_abort_tick_134_rejected", 1,
+            subprocess.run([sys.executable, JUDGE_PY, "candidate-t", "--report", r78, "--trace", t78, "--receipt", c78, "--expected-run-id", "ctrl-run", "--expected-case-id", "repeater_case", "--expected-verdict", "INFRASTRUCTURE_FAILURE"], capture_output=True, text=True),
+            "abort tick 134 contradicts event timeline",
+        )
+
+        rep79, rec79 = make_full_report_and_receipt(
+            expected_outcome="NEGATIVE_BROKEN_REJECT", scenario="INFRA_UNREADY_CHUNK",
+            readiness=False, trigger=False, input_sig=False, summary_valid_ticks=0, actual_tick_events=0,
+            output_det=False, real_trigger_invocations=1,
+            fail_reason="Readiness handshake failed: Primary chunk (64,64) not tick-ready (isPositionTickingWithEntitiesLoaded=false)",
+        )
+        r79, t79, c79 = write_t_artifacts(td, "c79_unready_trig1", rep79, rec79)
+        record(
+            "79_neg_candidate_t_r3_unready_chunk_real_triggers_1_rejected", 1,
+            subprocess.run([sys.executable, JUDGE_PY, "candidate-t", "--report", r79, "--trace", t79, "--receipt", c79, "--expected-run-id", "ctrl-run", "--expected-case-id", "repeater_case", "--expected-verdict", "INFRASTRUCTURE_FAILURE", "--expected-failure-substr", "isPositionTickingWithEntitiesLoaded=false"], capture_output=True, text=True),
+            "receipt.real_trigger_invocations=1!=0",
+        )
+
+        rep80, rec80 = make_full_report_and_receipt(
+            expected_outcome="NEGATIVE_BROKEN_REJECT", output_det=False,
+            inject_output_wire_before_start=True,
+        )
+        r80, t80, c80 = write_t_artifacts(td, "c80_prestart_outwire", rep80, rec80)
+        record(
+            "80_neg_candidate_t_r3_neg_output_wire_lit_before_start_rejected", 1,
+            subprocess.run([sys.executable, JUDGE_PY, "candidate-t", "--report", r80, "--trace", t80, "--receipt", c80, "--expected-run-id", "ctrl-run", "--expected-case-id", "repeater_case", "--expected-verdict", "FAIL_BROKEN_CIRCUIT_REJECTED", "--require-guard-proofs"], capture_output=True, text=True),
+            "got FAIL_MISMATCH",
+        )
+
+        # B4 L2 receipt gradle_tasks=["help"] & omitting standalone Paper rejections!
+        help_rec_path = os.path.join(td, "help_l2_receipt.json")
+        with open(help_rec_path, "w", encoding="utf-8") as f:
+            json.dump({
+                "run_id": "help-run", "repo_role": "upstream-folia",
+                "actual_git_head": "acf6733ddebcb4b1cd07360d11370c530b8125a2",
+                "git_clean": True, "exit_code": 0, "started_epoch": 1760000000, "finished_epoch": 1760000100,
+                "gradle_tasks": ["help"],
+                "api_xml_count": 1, "server_xml_count": 1,
+                "api_xml_manifest_sha256": "1" * 64, "server_xml_manifest_sha256": "1" * 64,
+            }, f)
+        record(
+            "81_neg_l2_r3_receipt_gradle_tasks_help_rejected", 1,
+            subprocess.run([sys.executable, "-c", f"import sys; sys.path.insert(0, {SCRIPT_DIR!r}); import collect_l2_inventory as m; m.verify_test_receipt({help_rec_path!r}, 'upstream-folia', 'acf6733ddebcb4b1cd07360d11370c530b8125a2', {{'xml_manifest_sha256':'1'*64,'xml_suite_files':1}}, {{'xml_manifest_sha256':'1'*64,'xml_suite_files':1}})"], capture_output=True, text=True),
+            "receipt gradle_tasks invalid",
+        )
+
+        record(
+            "82_neg_l2_r3_strict_provenance_omitting_paper_rejected", 1,
+            subprocess.run([sys.executable, COLLECT_L2_PY, "--upstream-folia", l2_root, "--disabled-commands-json", l2_cmds, "--out-json", l2_out], capture_output=True, text=True),
+            "requires --upstream-paper",
+        )
+
+        record(
+            "83_neg_bash_r3_verify_sh_omitting_paper_rejected", 1,
+            subprocess.run(["bash", VERIFY_SH, fake_jar, fake_jar, td, os.path.join(td, "fresh_sb"), "25576"], capture_output=True, text=True),
+            "standalone Paper 5d4f9bd0 cannot be omitted",
         )
 
     summary = {

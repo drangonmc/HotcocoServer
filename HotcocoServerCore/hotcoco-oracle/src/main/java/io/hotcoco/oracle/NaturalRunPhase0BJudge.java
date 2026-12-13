@@ -4,15 +4,18 @@ package io.hotcoco.oracle;
 import io.hotcoco.spi.ObservationWindowReport;
 import io.hotcoco.spi.Phase0BProtocol;
 import io.hotcoco.spi.RedstoneObservationEvent;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
- * Strict fail-closed judge for Phase 0B minimal natural-run observation reports (Phase 0B-R1 hardened).
+ * Strict fail-closed judge for Phase 0B minimal natural-run observation reports (Phase 0B-R2 hardened).
  *
  * NEVER trusts summary fields blindly: recomputes trigger T0, input wire activation, continuous 16-tick
- * post-trigger REGION_TICK_END progression, region ID invariance across ALL events, and ACCEPT output
- * state/timing directly from the immutable event log and cross-checks summary consistency.
+ * post-trigger REGION_TICK_END progression, region ID invariance across ALL events, ACCEPT output
+ * state/timing, and ALL redstone wire edges (including synchronous edges occurring BEFORE START ACK)
+ * directly from the immutable event log and cross-checks summary consistency.
  */
 public final class NaturalRunPhase0BJudge {
 
@@ -95,15 +98,10 @@ public final class NaturalRunPhase0BJudge {
         int startX = 0;
         int startY = 0;
         int startZ = 0;
-        boolean recomputedInputWireActivated = false;
-        long inputWireTick = -1L;
-        int inputWireX = Integer.MIN_VALUE;
-        int inputWireY = Integer.MIN_VALUE;
-        int inputWireZ = Integer.MIN_VALUE;
+        final List<RedstoneObservationEvent> redstoneWireEdges = new ArrayList<>();
         long lastTickEndTick = -1L;
         int recomputedValidTicks = 0;
         boolean recomputedAcceptTriggered = false;
-        boolean recomputedOutputWireLit = false;
         long recomputedOutTick = -1L;
         long recomputedOutRedstone = -1L;
 
@@ -151,16 +149,7 @@ public final class NaturalRunPhase0BJudge {
                 startZ = ev.z();
             } else if (ev.phase() == Phase0BProtocol.ObservationPhase.IN_TICK_REDSTONE_EDGE) {
                 if ("minecraft:redstone_wire".equals(ev.blockId()) && ev.newSignal() > 0) {
-                    if (startCount == 0 && !recomputedInputWireActivated) {
-                        recomputedInputWireActivated = true;
-                        inputWireTick = ev.localLogicalTick();
-                        inputWireX = ev.x();
-                        inputWireY = ev.y();
-                        inputWireZ = ev.z();
-                    } else if (startCount == 1
-                        && ev.x() == startX + 3 && ev.y() == startY && ev.z() == startZ) {
-                        recomputedOutputWireLit = true;
-                    }
+                    redstoneWireEdges.add(ev);
                 }
             } else if (ev.phase() == Phase0BProtocol.ObservationPhase.REGION_TICK_END) {
                 if (startCount != 1) {
@@ -218,9 +207,19 @@ public final class NaturalRunPhase0BJudge {
                 "Summary T0/R0 contradicts START event"
             );
         }
-        if (!recomputedInputWireActivated
-            || inputWireTick != recomputedT0
-            || inputWireX != startX + 1 || inputWireY != startY || inputWireZ != startZ) {
+
+        boolean recomputedInputWireActivated = false;
+        boolean recomputedOutputWireLit = false;
+        for (final RedstoneObservationEvent edge : redstoneWireEdges) {
+            if (edge.localLogicalTick() == recomputedT0
+                && edge.x() == startX + 1 && edge.y() == startY && edge.z() == startZ) {
+                recomputedInputWireActivated = true;
+            }
+            if (edge.x() == startX + 3 && edge.y() == startY && edge.z() == startZ) {
+                recomputedOutputWireLit = true;
+            }
+        }
+        if (!recomputedInputWireActivated) {
             return new OracleVerdict.Decision(
                 OracleVerdict.INFRASTRUCTURE_FAILURE,
                 "No IN_TICK_REDSTONE_EDGE event proving input wire activation at [startX+1,startY,startZ] on T0"

@@ -199,6 +199,32 @@ public final class OracleSelfCheckMain {
                 0.0, 100.0, 0.25, 10
             ));
 
+        // Phase 0B-R2 pre-merge Astra counterexample: negative control where output wire [35,100,32] lights up BEFORE EXECUTOR_TRIGGER_START
+        final List<RedstoneObservationEvent> preStartOutLitEvents = new ArrayList<>();
+        long preSeq = 1L;
+        preStartOutLitEvents.add(new RedstoneObservationEvent("run-prestartout", "repeater_broken", 1L, preSeq++,
+            Phase0BProtocol.ObservationPhase.IN_TICK_REDSTONE_EDGE, 100L, 100L, 10L,
+            33, 100, 32, "minecraft:redstone_wire", 0, 15, "Input wire edge"));
+        preStartOutLitEvents.add(new RedstoneObservationEvent("run-prestartout", "repeater_broken", 1L, preSeq++,
+            Phase0BProtocol.ObservationPhase.IN_TICK_REDSTONE_EDGE, 100L, 100L, 10L,
+            35, 100, 32, "minecraft:redstone_wire", 0, 15, "Synchronous output wire lit BEFORE START ACK"));
+        preStartOutLitEvents.add(new RedstoneObservationEvent("run-prestartout", "repeater_broken", 1L, preSeq++,
+            Phase0BProtocol.ObservationPhase.EXECUTOR_TRIGGER_START, 100L, 100L, 10L,
+            32, 100, 32, "minecraft:test_block[mode=start]", 0, 15, "START"));
+        for (int t = 1; t <= 16; t++) {
+            preStartOutLitEvents.add(new RedstoneObservationEvent("run-prestartout", "repeater_broken", 1L, preSeq++,
+                Phase0BProtocol.ObservationPhase.REGION_TICK_END, 100L + t, 101L + t, 10L,
+                36, 100, 32, "minecraft:test_block[mode=accept]", 0, 0, "tick=" + t));
+        }
+        final ObservationWindowReport preStartOutLit = new ObservationWindowReport(
+            Phase0BProtocol.SCHEMA_VERSION, Phase0BProtocol.MODE_NATURAL_RUN_OBSERVED,
+            "run-prestartout", "repeater_broken", 1L, "NEGATIVE_BROKEN_REJECT", "world-uid-1", 10L,
+            true, true, true, 100L, 100L, 16, 16, false, false, false, true, true,
+            false, -1L, -1L, -1, -1, "", preStartOutLitEvents
+        );
+        add(results, "33_natural_run_r3_neg_output_wire_lit_before_start_mismatch", "PHASE0B_NATURAL",
+            OracleVerdict.FAIL_MISMATCH, judge.judge(preStartOutLit));
+
         final long passed = results.stream().filter(CheckResult::passed).count();
         final boolean allPassed = passed == results.size();
         final String json = toJson(results, passed, allPassed);

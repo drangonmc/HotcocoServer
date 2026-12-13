@@ -1,20 +1,37 @@
 {
-  "phase": "Phase 0B-R2",
+  "phase": "Phase 0B-R2 (pre-merge final offline verifier polish)",
   "run_id": "phase0b-r2-20261213T0432Z",
   "host_platform": "Linux x86_64 (cross-platform os.pathsep + Win32 CreateFileW dwShareMode=0 portable)",
-  "total_controls": 70,
-  "passed_controls": 70,
+  "total_controls": 83,
+  "passed_controls": 83,
   "all_controls_passed": true,
   "black_box_tool_failure_injection": {
     "injected_fault": "Fake grep wrapper in PATH returning exit code 127",
     "suite_exit_code": 1,
-    "total_controls": 70,
-    "passed_controls": 69,
+    "total_controls": 83,
+    "passed_controls": 82,
     "all_controls_passed": false,
     "failed_cases": [
       "66_neg_bash_log_contains_ERROR"
     ],
-    "diagnostic": "FAIL: grep tool/read error (rc=127) scanning ERROR entries in /tmp/hotcoco-phase0b-r2-controls-6vjvqv9g/err.console.log"
+    "diagnostic": "FAIL: grep tool/read error (rc=127) scanning ERROR entries in /tmp/hotcoco-phase0b-r2-controls-f1meybkn/err.console.log"
+  },
+  "real_artifact_adversarial_replays_verified": {
+    "total": 11,
+    "rejected": 11,
+    "cases": [
+      "real_missing_accept_delete_events",
+      "real_missing_accept_real_triggers_0",
+      "real_missing_accept_abort_tick_134",
+      "real_unready_chunk_real_triggers_1",
+      "real_negative_output_wire_lit_before_start",
+      "real_verify400_first_400_logs_only_paired_200_of_400",
+      "real_no_input_contradictory_2_logs",
+      "real_broken_wrong_namespace_other_repeater_broken_copy",
+      "real_l2_folia_receipt_gradle_tasks_help",
+      "real_l2_paper_receipt_gradle_tasks_help",
+      "real_l2_strict_mode_omit_paper"
+    ]
   },
   "cases": [
     {
@@ -143,7 +160,7 @@
       "actual_rc": 2,
       "expected_diagnostic_substr": "required file missing",
       "control_ok": true,
-      "diagnostic": "FAIL: required file missing: /tmp/hotcoco-phase0b-r2-controls-bfo5imxm/nope.xml"
+      "diagnostic": "FAIL: required file missing: /tmp/hotcoco-phase0b-r2-controls-oi3_fwwb/nope.xml"
     },
     {
       "case": "17_neg_vanilla_xml_zero_testcases",
@@ -151,7 +168,7 @@
       "actual_rc": 1,
       "expected_diagnostic_substr": "expected 1 testcases",
       "control_ok": true,
-      "diagnostic": "FAIL: expected 1 testcases in /tmp/hotcoco-phase0b-r2-controls-bfo5imxm/zero.xml, got tests=0"
+      "diagnostic": "FAIL: expected 1 testcases in /tmp/hotcoco-phase0b-r2-controls-oi3_fwwb/zero.xml, got tests=0"
     },
     {
       "case": "18_neg_vanilla_xml_wrong_test_name",
@@ -167,7 +184,7 @@
       "actual_rc": 1,
       "expected_diagnostic_substr": "unexpected Vanilla GameTest failure count",
       "control_ok": true,
-      "diagnostic": "FAIL: unexpected Vanilla GameTest failure count in /tmp/hotcoco-phase0b-r2-controls-bfo5imxm/fail.xml: failures=1 (expected 0)"
+      "diagnostic": "FAIL: unexpected Vanilla GameTest failure count in /tmp/hotcoco-phase0b-r2-controls-oi3_fwwb/fail.xml: failures=1 (expected 0)"
     },
     {
       "case": "20_neg_vanilla_b1_no_input_structure_rejected_as_broken",
@@ -183,7 +200,7 @@
       "actual_rc": 1,
       "expected_diagnostic_substr": "Input wire activation NOT proven",
       "control_ok": true,
-      "diagnostic": "FAIL: Vanilla verdict mismatch: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Input wire activation NOT proven in Vanilla log: observed 0 < 1 HOTCOCO_INPUT_WIRE_ACTIVATED entries)"
+      "diagnostic": "FAIL: Vanilla verdict mismatch: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Input wire activation NOT proven for every START instance: paired 0/1 START<->LOG BlockPos pairs (raw LOG=0, required tes"
     },
     {
       "case": "22_neg_vanilla_b1_non_timeout_failure_message",
@@ -255,7 +272,7 @@
       "actual_rc": 1,
       "expected_diagnostic_substr": "got INFRASTRUCTURE_FAILURE",
       "control_ok": true,
-      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Incomplete or inconsistent observation window: recomputed 15 consecutive REGION_TICK_END events vs summary=15 ("
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Incomplete observation window: recomputed 15 consecutive REGION_TICK_END events (required>=16))"
     },
     {
       "case": "31_neg_candidate_t_unproven_input_not_negative_pass",
@@ -335,7 +352,7 @@
       "actual_rc": 2,
       "expected_diagnostic_substr": "malformed JSON in trace JSONL",
       "control_ok": true,
-      "diagnostic": "FAIL: malformed JSON in trace JSONL /tmp/hotcoco-phase0b-r2-controls-bfo5imxm/40_neg_candidate_t_b2_six_invalid_json_lines_in_trace.trace.jsonl: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+      "diagnostic": "FAIL: malformed JSON in trace JSONL /tmp/hotcoco-phase0b-r2-controls-oi3_fwwb/40_neg_candidate_t_b2_six_invalid_json_lines_in_trace.trace.jsonl: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
     },
     {
       "case": "41_neg_candidate_t_b2_deleted_all_events_except_start",
@@ -359,7 +376,7 @@
       "actual_rc": 1,
       "expected_diagnostic_substr": "recomputed 1 consecutive",
       "control_ok": true,
-      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Incomplete or inconsistent observation window: recomputed 1 consecutive REGION_TICK_END events vs summary=16 (r"
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got INFRASTRUCTURE_FAILURE (Inconsistent observation window: recomputed 1 consecutive REGION_TICK_END events vs summary=16)"
     },
     {
       "case": "44_neg_candidate_t_b2_pos_logical_delay_forged_81",
@@ -391,7 +408,7 @@
       "actual_rc": 1,
       "expected_diagnostic_substr": "receipt.real_trigger_invocations=2!=1",
       "control_ok": true,
-      "diagnostic": "FAIL: live single-shot/ACK guard proofs missing: receipt.real_trigger_invocations=2!=1"
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected PASS, got INFRASTRUCTURE_FAILURE (receipt.real_trigger_invocations=2!=1 (trigger_confirmed=true))"
     },
     {
       "case": "48_neg_candidate_t_r2_neg_16_accept_replaced_with_air",
@@ -503,7 +520,7 @@
       "actual_rc": 1,
       "expected_diagnostic_substr": "NOT a valid Git working tree",
       "control_ok": true,
-      "diagnostic": "FAIL: [upstream-folia] directory is NOT a valid Git working tree: /tmp/hotcoco-phase0b-r2-controls-bfo5imxm/l2_ok"
+      "diagnostic": "FAIL: [upstream-folia] directory is NOT a valid Git working tree: /tmp/hotcoco-phase0b-r2-controls-oi3_fwwb/l2_ok"
     },
     {
       "case": "62_neg_l2_r2_strict_provenance_rejects_same_dir_folia_and_paper",
@@ -519,7 +536,7 @@
       "actual_rc": 1,
       "expected_diagnostic_substr": "Git HEAD mismatch",
       "control_ok": true,
-      "diagnostic": "FAIL: [upstream-folia] Git HEAD mismatch: expected acf6733ddebcb4b1cd07360d11370c530b8125a2, got '4f0f39426b8ef47205f4af011647870b250ed6b7'"
+      "diagnostic": "FAIL: [upstream-folia] Git HEAD mismatch: expected acf6733ddebcb4b1cd07360d11370c530b8125a2, got '974238eda555ffc2808dba117adfc9229bf76c38'"
     },
     {
       "case": "64_neg_l2_r2_strict_provenance_rejects_year2000_xml_mtime",
@@ -551,7 +568,7 @@
       "actual_rc": 2,
       "expected_diagnostic_substr": "required file is not readable",
       "control_ok": true,
-      "diagnostic": "FAIL: required file is not readable: /tmp/hotcoco-phase0b-r2-controls-bfo5imxm/unreadable.console.log"
+      "diagnostic": "FAIL: required file is not readable: /tmp/hotcoco-phase0b-r2-controls-oi3_fwwb/unreadable.console.log"
     },
     {
       "case": "68_neg_bash_jar_sha256_mismatch",
@@ -570,12 +587,116 @@
       "diagnostic": "Please pass a fresh unique directory so prior evidence is preserved."
     },
     {
-      "case": "70_pos_layer1_oracle_32_selfchecks",
+      "case": "70_pos_layer1_oracle_33_selfchecks",
       "expected_rc": 0,
       "actual_rc": 0,
-      "expected_diagnostic_substr": "\"passed_self_checks\": 32",
+      "expected_diagnostic_substr": "\"passed_self_checks\": 33",
       "control_ok": true,
       "diagnostic": "}"
+    },
+    {
+      "case": "71_neg_vanilla_r3_wrong_namespace_substring_copy_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "does not match expected exact test ID",
+      "control_ok": true,
+      "diagnostic": "FAIL: testcase name 'other:repeater_broken_copy' does not match expected exact test ID 'hotcoco:repeater_broken'"
+    },
+    {
+      "case": "72_neg_vanilla_r3_inner_nested_testsuite_tests_777_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "XML tests attribute (777) != actual tests count (1)",
+      "control_ok": true,
+      "diagnostic": "FAIL: XML tests attribute (777) != actual tests count (1) on <testsuite name='inner'>"
+    },
+    {
+      "case": "73_neg_vanilla_r3_no_input_contradictory_log_activations_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "log/fixture contradiction",
+      "control_ok": true,
+      "diagnostic": "FAIL: log/fixture contradiction: structure lacks input redstone_wire at (1,1,0) (fixture_kind='no_input'), yet log contains HOTCOCO_INPUT_WIRE_ACTIVATED entry(s) (parsed=1)"
+    },
+    {
+      "case": "74_neg_vanilla_r3_verify400_half_paired_logs_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "paired 200/400 START<->LOG BlockPos pairs",
+      "control_ok": true,
+      "diagnostic": "FAIL: Vanilla verdict mismatch: expected PASS, got INFRASTRUCTURE_FAILURE (Input wire activation NOT proven for every START instance: paired 200/400 START<->LOG BlockPos pairs (raw LOG=400, required tests=400))"
+    },
+    {
+      "case": "75_pos_candidate_t_r3_valid_missing_accept_recomputes_1_tick",
+      "expected_rc": 0,
+      "actual_rc": 0,
+      "expected_diagnostic_substr": "\"recomputed_valid_logical_ticks\": 1",
+      "control_ok": true,
+      "diagnostic": "}"
+    },
+    {
+      "case": "76_neg_candidate_t_r3_missing_accept_deleted_events_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "artifact consistency violation",
+      "control_ok": true,
+      "diagnostic": "FAIL: artifact consistency violation for repeater_case: Expected exactly 1 EXECUTOR_TRIGGER_START event, got 0; Inconsistent observation window: recomputed 0 consecutive REGION_TICK_END events vs summary=1; Missing-ACCEP"
+    },
+    {
+      "case": "77_neg_candidate_t_r3_missing_accept_real_triggers_0_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "receipt.real_trigger_invocations=0!=1",
+      "control_ok": true,
+      "diagnostic": "FAIL: artifact consistency violation for repeater_case: receipt.real_trigger_invocations=0!=1 (trigger_confirmed=true); INFRA_MISSING_ACCEPT scenario requires readiness_confirmed=true, trigger_confirmed=true, and real_tr"
+    },
+    {
+      "case": "78_neg_candidate_t_r3_missing_accept_abort_tick_134_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "abort tick 134 contradicts event timeline",
+      "control_ok": true,
+      "diagnostic": "FAIL: artifact consistency violation for repeater_case: observer_failure_reason abort tick 134 contradicts event timeline (T0=100, last_tick_end=101, expected=[102])"
+    },
+    {
+      "case": "79_neg_candidate_t_r3_unready_chunk_real_triggers_1_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "receipt.real_trigger_invocations=1!=0",
+      "control_ok": true,
+      "diagnostic": "FAIL: artifact consistency violation for repeater_case: receipt.real_trigger_invocations=1!=0 (trigger_confirmed=false); INFRA_UNREADY_CHUNK scenario requires readiness_confirmed=false, trigger_confirmed=false, and real_"
+    },
+    {
+      "case": "80_neg_candidate_t_r3_neg_output_wire_lit_before_start_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "got FAIL_MISMATCH",
+      "control_ok": true,
+      "diagnostic": "FAIL: verdict mismatch for repeater_case: expected FAIL_BROKEN_CIRCUIT_REJECTED, got FAIL_MISMATCH (Negative control unexpectedly detected ACCEPT or output wire signal in events)"
+    },
+    {
+      "case": "81_neg_l2_r3_receipt_gradle_tasks_help_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "receipt gradle_tasks invalid",
+      "control_ok": true,
+      "diagnostic": "FAIL: [upstream-folia] receipt gradle_tasks invalid (expected exact api+server test tasks): ['help']"
+    },
+    {
+      "case": "82_neg_l2_r3_strict_provenance_omitting_paper_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "requires --upstream-paper",
+      "control_ok": true,
+      "diagnostic": "FAIL: strict provenance mode requires --upstream-paper and --paper-test-receipt (standalone Paper 5d4f9bd0 cannot be omitted)"
+    },
+    {
+      "case": "83_neg_bash_r3_verify_sh_omitting_paper_rejected",
+      "expected_rc": 1,
+      "actual_rc": 1,
+      "expected_diagnostic_substr": "standalone Paper 5d4f9bd0 cannot be omitted",
+      "control_ok": true,
+      "diagnostic": "Usage: /home/antigravity/drangonmc/HotcocoServer/HotcocoServerCore/phase-0b/scripts/run_phase0b_verify.sh <vanilla-26.2-jar> <baseline-U-jar> <upstream-folia-dir> <fresh-sandbox-root> <port> <upstream-paper-dir> [folia-l"
     }
   ]
 }

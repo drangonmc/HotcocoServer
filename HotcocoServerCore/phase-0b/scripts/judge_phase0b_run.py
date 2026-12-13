@@ -30,8 +30,20 @@ import sys
 import xml.etree.ElementTree as ET
 
 
-INPUT_LOG_RE = re.compile(r"Test log \(at BlockPos\{[^}]+\}\): HOTCOCO_INPUT_WIRE_ACTIVATED")
-START_LOG_RE = re.compile(r"Test start \(at BlockPos\{[^}]+\}\): HOTCOCO_START_TRIGGERED")
+from collections import Counter
+
+INPUT_LOG_RE = re.compile(r"Test log \(at BlockPos\{x=(-?\d+), y=(-?\d+), z=(-?\d+)\}\): HOTCOCO_INPUT_WIRE_ACTIVATED")
+START_LOG_RE = re.compile(r"Test start \(at BlockPos\{x=(-?\d+), y=(-?\d+), z=(-?\d+)\}\): HOTCOCO_START_TRIGGERED")
+ABORT_TICK_RE = re.compile(r"\b(?:on|at) tick (-?\d+)\b")
+MISSING_ACCEPT_POS_RE = re.compile(r"ACCEPT TestBlockEntity missing or wrong mode at \[(-?\d+),(-?\d+),(-?\d+)\]")
+
+# Exact 4 horizontal 90-degree Y-axis rotations of (LOG(1,1,2) - START(0,1,0)) = (+1, 0, +2)
+VALID_START_TO_LOG_OFFSETS = (
+    (1, 0, 2),
+    (-2, 0, 1),
+    (-1, 0, -2),
+    (2, 0, -1),
+)
 
 VALID_PHASES = {"EXECUTOR_TRIGGER_START", "IN_TICK_REDSTONE_EDGE", "REGION_TICK_END", "REGION_TICK_START"}
 
@@ -210,6 +222,55 @@ def inspect_vanilla_structure(nbt_path: str) -> dict:
     }
 
 
+def _check_vanilla_xml_suites(elem: ET.Element, xml_path: str) -> str | None:
+    """Recursively validate tests/failures/errors/skipped attributes on root AND every nested <testsuite>."""
+    nested_suites = elem.findall("testsuite")
+    tcs = elem.findall(".//testcase") if (elem.tag == "testsuites" or nested_suites) else elem.findall("testcase")
+    actual = {
+        "tests": len(tcs),
+        "failures": sum(1 for tc in tcs if tc.find("failure") is not None),
+        "errors": sum(1 for tc in tcs if tc.find("error") is not None),
+        "skipped": sum(1 for tc in tcs if tc.find("skipped") is not None),
+    }
+    for attr_name, actual_val in actual.items():
+        if attr_name in elem.attrib:
+            try:
+                attr_val = int(elem.attrib[attr_name])
+            except ValueError:
+                return f"non-integer XML {attr_name}='{elem.attrib[attr_name]}' on <{elem.tag}> in {xml_path}"
+            if attr_val != actual_val:
+                return (
+                    f"XML {attr_name} attribute ({attr_val}) != actual {attr_name} count ({actual_val}) "
+                    f"on <{elem.tag} name='{elem.attrib.get('name', '')}'>"
+                )
+    for child in nested_suites:
+        err = _check_vanilla_xml_suites(child, xml_path)
+        if err:
+            return err
+    return None
+
+
+def _count_paired_start_log_instances(
+    start_coords: list[tuple[int, int, int]],
+    log_coords: list[tuple[int, int, int]],
+) -> int:
+    """Pair each START BlockPos with a geometrically valid rotated LOG BlockPos (dy=0, 90-deg rotations of (+1,0,+2))."""
+    log_counts = Counter(log_coords)
+    paired = 0
+    for sx, sy, sz in start_coords:
+        matched_pos = None
+        for dx, dy, dz in VALID_START_TO_LOG_OFFSETS:
+            cand = (sx + dx, sy + dy, sz + dz)
+            if log_counts.get(cand, 0) > 0:
+                matched_pos = cand
+                break
+        if matched_pos is not None:
+            paired += 1
+            # Consume 1 LOG proof credit from this rotated structure's LOG block (Vanilla logs 2x per run, so 1 credit per START)
+            log_counts[matched_pos] -= 1
+    return paired
+
+
 def judge_vanilla(args) -> int:
     require_readable(args.xml)
     require_readable(args.log)
@@ -226,6 +287,11 @@ def judge_vanilla(args) -> int:
     if root.tag not in ("testsuite", "testsuites"):
         print(f"FAIL: unexpected XML root tag '{root.tag}' in {args.xml}", file=sys.stderr)
         return 2
+
+    suite_attr_err = _check_vanilla_xml_suites(root, args.xml)
+    if suite_attr_err:
+        print(f"FAIL: {suite_attr_err}", file=sys.stderr)
+        return 1
 
     try:
         with open(args.test_instance_json, encoding="utf-8") as f:
@@ -253,27 +319,30 @@ def judge_vanilla(args) -> int:
     errors = sum(1 for tc in cases if tc.find("error") is not None)
     skipped = sum(1 for tc in cases if tc.find("skipped") is not None)
 
-    if "tests" in root.attrib and int(root.attrib["tests"]) != tests:
-        print(f"FAIL: XML tests attribute ({root.attrib['tests']}) != testcase count ({tests})", file=sys.stderr)
-        return 1
-    if "failures" in root.attrib and int(root.attrib["failures"]) != failures:
-        print(f"FAIL: XML failures attribute ({root.attrib['failures']}) != failure elements ({failures})", file=sys.stderr)
-        return 1
     if tests != args.expected_tests:
         print(f"FAIL: expected {args.expected_tests} testcases in {args.xml}, got tests={tests}", file=sys.stderr)
         return 1
     if errors != 0 or skipped != 0:
         print(f"FAIL: unexpected Vanilla GameTest errors/skipped in {args.xml}: errors={errors} skipped={skipped}", file=sys.stderr)
         return 1
-    if args.expected_test_substr:
-        for tc in cases:
-            name = tc.attrib.get("name", "")
-            if args.expected_test_substr not in name:
-                print(
-                    f"FAIL: testcase name '{name}' missing expected substring '{args.expected_test_substr}'",
-                    file=sys.stderr,
-                )
-                return 1
+
+    inst_struct = test_inst.get("structure", "")
+    expected_exact_id = args.expected_test_id or args.expected_structure_id or (inst_struct if isinstance(inst_struct, str) else "")
+
+    for tc in cases:
+        name = tc.attrib.get("name", "")
+        if args.expected_test_substr and args.expected_test_substr not in name:
+            print(
+                f"FAIL: testcase name '{name}' missing expected substring '{args.expected_test_substr}'",
+                file=sys.stderr,
+            )
+            return 1
+        if expected_exact_id and name != expected_exact_id:
+            print(
+                f"FAIL: testcase name '{name}' does not match expected exact test ID '{expected_exact_id}'",
+                file=sys.stderr,
+            )
+            return 1
 
     raw_max = test_inst.get("max_ticks")
     raw_setup = test_inst.get("setup_ticks")
@@ -281,10 +350,25 @@ def judge_vanilla(args) -> int:
     setup_ticks = raw_setup if _is_strict_int(raw_setup) else -1
     inst_required = test_inst.get("required") is True
     inst_type_ok = test_inst.get("type") == "minecraft:block_based"
-    inst_struct = test_inst.get("structure", "")
 
-    input_log_count = len(INPUT_LOG_RE.findall(log_text))
-    start_log_count = len(START_LOG_RE.findall(log_text))
+    start_coords = [(int(x), int(y), int(z)) for x, y, z in START_LOG_RE.findall(log_text)]
+    log_coords = [(int(x), int(y), int(z)) for x, y, z in INPUT_LOG_RE.findall(log_text)]
+    start_log_count = len(start_coords)
+    input_log_count = len(log_coords)
+    paired_start_log_instances = _count_paired_start_log_instances(start_coords, log_coords)
+
+    # Hard fail-closed check: a structure missing input wire (or expected_fixture_kind=no_input) MUST NOT be paired
+    # with a log claiming input wire LOG activations!
+    if (args.expected_fixture_kind == "no_input" or not struct_info["has_input_wire"]) and (
+        input_log_count > 0 or "HOTCOCO_INPUT_WIRE_ACTIVATED" in log_text
+    ):
+        print(
+            f"FAIL: log/fixture contradiction: structure lacks input redstone_wire at (1,1,0) "
+            f"(fixture_kind='{args.expected_fixture_kind}'), yet log contains "
+            f"HOTCOCO_INPUT_WIRE_ACTIVATED entry(s) (parsed={input_log_count})",
+            file=sys.stderr,
+        )
+        return 1
 
     # Inspect XML failure messages for verified full-window timeouts
     expected_timeout_phrase = f"within {max_ticks} ticks"
@@ -331,17 +415,19 @@ def judge_vanilla(args) -> int:
             f"Structure missing input redstone_wire at (1,1,0) "
             f"(START activations={start_log_count}, LOG activations={input_log_count})"
         )
-    elif input_log_count < tests:
+    elif input_log_count < tests or paired_start_log_instances < tests or paired_start_log_instances < start_log_count:
         verdict = "INFRASTRUCTURE_FAILURE"
         reason = (
-            f"Input wire activation NOT proven in Vanilla log: observed {input_log_count} < {tests} "
-            f"HOTCOCO_INPUT_WIRE_ACTIVATED entries"
+            f"Input wire activation NOT proven for every START instance: "
+            f"paired {paired_start_log_instances}/{start_log_count} START<->LOG BlockPos pairs "
+            f"(raw LOG={input_log_count}, required tests={tests})"
         )
     elif failures == 0:
         verdict = "PASS"
         reason = (
-            f"Vanilla GameTest passed ({tests}/{tests}) with {start_log_count} START and "
-            f"{input_log_count} LOG input-wire proofs (max_ticks={max_ticks})"
+            f"Vanilla GameTest passed ({tests}/{tests}) with {start_log_count} START, "
+            f"{paired_start_log_instances}/{start_log_count} paired BlockPos LOG proofs, and "
+            f"{input_log_count} total LOG entries (max_ticks={max_ticks})"
         )
     elif failures == tests:
         if not all_failures_are_timeout:
@@ -351,7 +437,8 @@ def judge_vanilla(args) -> int:
             verdict = "FAIL_BROKEN_CIRCUIT_REJECTED"
             reason = (
                 f"Broken circuit properly rejected across full {max_ticks}-tick timeout with "
-                f"{start_log_count} START and {input_log_count} LOG input-wire activation proof(s)"
+                f"{start_log_count} START, {paired_start_log_instances}/{start_log_count} paired BlockPos LOG proofs, "
+                f"and {input_log_count} total LOG entry(s)"
             )
     else:
         verdict = "FAIL_MISMATCH"
@@ -376,6 +463,7 @@ def judge_vanilla(args) -> int:
         "structure_has_log_proof_block": struct_info["has_log_block"],
         "start_log_count": start_log_count,
         "input_wire_activated_log_count": input_log_count,
+        "paired_start_log_instances": paired_start_log_instances,
         "all_failures_are_timeout": all_failures_are_timeout,
         "expected_verdict": args.expected_verdict,
         "verdict": verdict,
@@ -574,29 +662,199 @@ def judge_candidate_t(args) -> int:
         )
         return 1
 
-    # Recompute verdict strictly from events + header + receipt (NEVER blindly trust summary fields!)
+    # Stage 1: ALWAYS parse & recompute events + cross-check report <-> events <-> receipt <-> abort timeline
+    # (NEVER bypass event verification on INFRASTRUCTURE_FAILURE!)
     verdict = None
     reason = ""
+    consistency_errors: list[str] = []
     recomputed_valid_ticks = 0
     recomputed_output_detected = False
     recomputed_logical_delay = -1
     recomputed_redstone_delay = -1
 
+    expected_seq = 1
+    start_events = 0
+    recomputed_t0 = -1
+    recomputed_r0 = -1
+    start_pos = None
+    all_redstone_wire_edges: list[tuple[int, list[int]]] = []
+    last_tick_end = None
+    first_accept_tick = None
+    first_accept_redstone = None
+
+    for idx, ev in enumerate(events):
+        ev_err = _validate_event_schema(ev, idx)
+        if ev_err:
+            consistency_errors.append(f"Event schema violation: {ev_err}")
+            break
+        if ev["run_id"] != rep["run_id"] or ev["case_id"] != rep["case_id"]:
+            consistency_errors.append(f"Event run_id/case_id mismatch at seq={ev['seq']}")
+            break
+        if ev["case_generation"] != rep["case_generation"]:
+            consistency_errors.append(f"Stale/cross-generation event at seq={ev['seq']}")
+            break
+        if not rep["topology_discontinuity_detected"] and ev["region_id"] != rep["initial_region_id"]:
+            consistency_errors.append(
+                f"Event region_id changed at seq={ev['seq']}: {ev['region_id']} != {rep['initial_region_id']}"
+            )
+            break
+        if ev["seq"] != expected_seq:
+            consistency_errors.append(f"Non-monotonic seq: expected {expected_seq}, got {ev['seq']}")
+            break
+        expected_seq += 1
+
+        phase = ev["phase"]
+        ev_tick = ev["local_logical_tick"]
+        ev_red = ev["redstone_game_time"]
+        ev_pos = ev["pos"]
+        if phase == "EXECUTOR_TRIGGER_START":
+            start_events += 1
+            recomputed_t0 = ev_tick
+            recomputed_r0 = ev_red
+            start_pos = ev_pos
+        elif phase == "IN_TICK_REDSTONE_EDGE":
+            if ev["block_id"] == "minecraft:redstone_wire" and ev["new_signal"] > 0:
+                all_redstone_wire_edges.append((ev_tick, ev_pos))
+        elif phase == "REGION_TICK_END":
+            if start_events != 1 or start_pos is None:
+                consistency_errors.append(f"REGION_TICK_END before single START at seq={ev['seq']}")
+                break
+            expected_accept_pos = [start_pos[0] + 4, start_pos[1], start_pos[2]]
+            if ev["block_id"] != "minecraft:test_block[mode=accept]":
+                consistency_errors.append(
+                    f"REGION_TICK_END at seq={ev['seq']} observed unexpected block_id='{ev['block_id']}' "
+                    f"(expected 'minecraft:test_block[mode=accept]')"
+                )
+                break
+            if ev_pos != expected_accept_pos:
+                consistency_errors.append(
+                    f"REGION_TICK_END at seq={ev['seq']} observed wrong ACCEPT pos={ev_pos} "
+                    f"(expected {expected_accept_pos})"
+                )
+                break
+            if ev_tick > recomputed_t0:
+                expected_tick = (recomputed_t0 + 1) if last_tick_end is None else (last_tick_end + 1)
+                if ev_tick != expected_tick and not rep["region_stall_detected"]:
+                    consistency_errors.append(
+                        f"Non-consecutive REGION_TICK_END tick: expected {expected_tick}, got {ev_tick}"
+                    )
+                    break
+                last_tick_end = ev_tick
+                recomputed_valid_ticks += 1
+            if ev["new_signal"] > 0 or ev["old_signal"] > 0:
+                if not recomputed_output_detected:
+                    recomputed_output_detected = True
+                    first_accept_tick = ev_tick
+                    first_accept_redstone = ev_red
+
+    # Cross-check header <-> receipt <-> recomputed events consistency (applies to ALL verdicts including INFRASTRUCTURE_FAILURE!)
     if rep["schema_version"] != "hotcoco-phase0b-v1":
-        verdict, reason = "INFRASTRUCTURE_FAILURE", f"Unexpected schema_version: {rep['schema_version']}"
-    elif rep["mode"] != "NATURAL_RUN_OBSERVED":
-        verdict, reason = "INFRASTRUCTURE_FAILURE", f"Invalid mode (must be NATURAL_RUN_OBSERVED): {rep['mode']}"
-    elif not rep["run_id"].strip() or not rep["case_id"].strip():
-        verdict, reason = "INFRASTRUCTURE_FAILURE", "Blank run_id or case_id"
-    elif receipt is not None and (
-        receipt["run_id"] != rep["run_id"]
-        or receipt["case_id"] != rep["case_id"]
-        or receipt["case_generation"] != rep["case_generation"]
-        or receipt["readiness_confirmed"] is not rep["readiness_confirmed"]
-    ):
-        verdict, reason = "INFRASTRUCTURE_FAILURE", "Executor receipt identity/readiness mismatch against observer report"
-    elif rep["observer_failure_reason"]:
-        verdict, reason = "INFRASTRUCTURE_FAILURE", f"Observer failure: {rep['observer_failure_reason']}"
+        consistency_errors.append(f"Unexpected schema_version: {rep['schema_version']}")
+    if rep["mode"] != "NATURAL_RUN_OBSERVED":
+        consistency_errors.append(f"Invalid mode (must be NATURAL_RUN_OBSERVED): {rep['mode']}")
+    if not rep["run_id"].strip() or not rep["case_id"].strip():
+        consistency_errors.append("Blank run_id or case_id")
+
+    if receipt is not None:
+        if (
+            receipt["run_id"] != rep["run_id"]
+            or receipt["case_id"] != rep["case_id"]
+            or receipt["case_generation"] != rep["case_generation"]
+            or receipt["readiness_confirmed"] is not rep["readiness_confirmed"]
+            or receipt["trigger_ack_accepted"] is not rep["trigger_confirmed"]
+        ):
+            consistency_errors.append("Executor receipt identity/readiness/trigger mismatch against observer report")
+        if rep["trigger_confirmed"] and receipt["real_trigger_invocations"] != 1:
+            consistency_errors.append(
+                f"receipt.real_trigger_invocations={receipt['real_trigger_invocations']}!=1 (trigger_confirmed=true)"
+            )
+        if not rep["trigger_confirmed"] and receipt["real_trigger_invocations"] != 0:
+            consistency_errors.append(
+                f"receipt.real_trigger_invocations={receipt['real_trigger_invocations']}!=0 (trigger_confirmed=false)"
+            )
+        if receipt["scenario"] == "INFRA_MISSING_ACCEPT":
+            if not rep["readiness_confirmed"] or not rep["trigger_confirmed"] or receipt["real_trigger_invocations"] != 1:
+                consistency_errors.append(
+                    "INFRA_MISSING_ACCEPT scenario requires readiness_confirmed=true, trigger_confirmed=true, and real_trigger_invocations=1"
+                )
+        elif receipt["scenario"] == "INFRA_UNREADY_CHUNK":
+            if rep["readiness_confirmed"] or rep["trigger_confirmed"] or receipt["real_trigger_invocations"] != 0:
+                consistency_errors.append(
+                    "INFRA_UNREADY_CHUNK scenario requires readiness_confirmed=false, trigger_confirmed=false, and real_trigger_invocations=0"
+                )
+
+    if not rep["readiness_confirmed"]:
+        if rep["trigger_confirmed"] or rep["input_signal_observed"] or len(events) != 0 or rep["valid_logical_ticks_observed"] != 0:
+            consistency_errors.append(
+                "Unready session (readiness_confirmed=false) contradicts trigger/input/events/valid_logical_ticks_observed"
+            )
+    else:
+        if rep["trigger_confirmed"]:
+            if start_events != 1:
+                consistency_errors.append(f"Expected exactly 1 EXECUTOR_TRIGGER_START event, got {start_events}")
+            elif (
+                recomputed_t0 != rep["trigger_logical_tick_t0"]
+                or recomputed_r0 != rep["trigger_redstone_time_t0"]
+                or start_pos is None
+            ):
+                consistency_errors.append("Summary T0/R0 or START pos contradicts EXECUTOR_TRIGGER_START event")
+            else:
+                expected_in_pos = [start_pos[0] + 1, start_pos[1], start_pos[2]]
+                input_edge_present = any(t == recomputed_t0 and p == expected_in_pos for t, p in all_redstone_wire_edges)
+                if rep["input_signal_observed"] and not input_edge_present:
+                    consistency_errors.append(
+                        f"No IN_TICK_REDSTONE_EDGE event proving input wire activation at {expected_in_pos} on T0={recomputed_t0}"
+                    )
+        else:
+            if start_events != 0:
+                consistency_errors.append(f"trigger_confirmed=false contradicts {start_events} EXECUTOR_TRIGGER_START event(s)")
+
+    if recomputed_valid_ticks != rep["valid_logical_ticks_observed"]:
+        consistency_errors.append(
+            f"Inconsistent observation window: recomputed {recomputed_valid_ticks} consecutive "
+            f"REGION_TICK_END events vs summary={rep['valid_logical_ticks_observed']}"
+        )
+    if recomputed_output_detected is not rep["output_detected"]:
+        consistency_errors.append(
+            f"Summary output_detected={rep['output_detected']} contradicts ACCEPT events={recomputed_output_detected}"
+        )
+
+    # Validate observer_failure_reason abort tick & missing ACCEPT coordinates against recomputed event timeline
+    obs_fail = rep["observer_failure_reason"]
+    if obs_fail:
+        m_pos = MISSING_ACCEPT_POS_RE.search(obs_fail)
+        if m_pos:
+            if not rep["trigger_confirmed"] or start_events != 1 or start_pos is None:
+                consistency_errors.append("Missing-ACCEPT observer failure requires verified trigger_confirmed=true and START event")
+            else:
+                cited_pos = [int(m_pos.group(1)), int(m_pos.group(2)), int(m_pos.group(3))]
+                expected_acc = [start_pos[0] + 4, start_pos[1], start_pos[2]]
+                if cited_pos != expected_acc:
+                    consistency_errors.append(
+                        f"observer_failure_reason missing ACCEPT pos {cited_pos} contradicts expected {expected_acc}"
+                    )
+        m_tick = ABORT_TICK_RE.search(obs_fail)
+        if m_tick and not rep["region_stall_detected"]:
+            abort_tick = int(m_tick.group(1))
+            if not rep["trigger_confirmed"] or start_events != 1:
+                consistency_errors.append(f"observer_failure_reason cites abort tick {abort_tick} without confirmed START event")
+            else:
+                if last_tick_end is not None:
+                    expected_abort_ticks = (last_tick_end + 1,)
+                else:
+                    expected_abort_ticks = (recomputed_t0, recomputed_t0 + 1)
+                if abort_tick not in expected_abort_ticks:
+                    consistency_errors.append(
+                        f"observer_failure_reason abort tick {abort_tick} contradicts event timeline "
+                        f"(T0={recomputed_t0}, last_tick_end={last_tick_end}, expected={list(expected_abort_ticks)})"
+                    )
+
+    # Stage 2: Determine verdict cleanly from verified events & status flags
+    if consistency_errors:
+        verdict = "INFRASTRUCTURE_FAILURE"
+        reason = consistency_errors[0]
+    elif obs_fail:
+        verdict, reason = "INFRASTRUCTURE_FAILURE", f"Observer failure: {obs_fail}"
     elif not rep["readiness_confirmed"]:
         verdict, reason = "INFRASTRUCTURE_FAILURE", "Deterministic readiness handshake NOT confirmed"
     elif rep["topology_discontinuity_detected"]:
@@ -608,169 +866,66 @@ def judge_candidate_t(args) -> int:
     elif not rep["trigger_confirmed"] or not rep["input_signal_observed"]:
         verdict, reason = "INFRASTRUCTURE_FAILURE", "START trigger or input wire activation NOT proven"
     else:
-        expected_seq = 1
-        start_events = 0
-        recomputed_t0 = -1
-        recomputed_r0 = -1
-        start_pos = None
-        input_wire_edges = []
-        output_wire_lit_positions = []
-        last_tick_end = None
-        first_accept_tick = None
-        first_accept_redstone = None
-
-        for idx, ev in enumerate(events):
-            ev_err = _validate_event_schema(ev, idx)
-            if ev_err:
-                verdict, reason = "INFRASTRUCTURE_FAILURE", f"Event schema violation: {ev_err}"
-                break
-            if ev["run_id"] != rep["run_id"] or ev["case_id"] != rep["case_id"]:
-                verdict, reason = "INFRASTRUCTURE_FAILURE", f"Event run_id/case_id mismatch at seq={ev['seq']}"
-                break
-            if ev["case_generation"] != rep["case_generation"]:
-                verdict, reason = "INFRASTRUCTURE_FAILURE", f"Stale/cross-generation event at seq={ev['seq']}"
-                break
-            if ev["region_id"] != rep["initial_region_id"]:
-                verdict, reason = (
-                    "INFRASTRUCTURE_FAILURE",
-                    f"Event region_id changed at seq={ev['seq']}: {ev['region_id']} != {rep['initial_region_id']}",
-                )
-                break
-            if ev["seq"] != expected_seq:
-                verdict, reason = "INFRASTRUCTURE_FAILURE", f"Non-monotonic seq: expected {expected_seq}, got {ev['seq']}"
-                break
-            expected_seq += 1
-
-            phase = ev["phase"]
-            ev_tick = ev["local_logical_tick"]
-            ev_red = ev["redstone_game_time"]
-            ev_pos = ev["pos"]
-            if phase == "EXECUTOR_TRIGGER_START":
-                start_events += 1
-                recomputed_t0 = ev_tick
-                recomputed_r0 = ev_red
-                start_pos = ev_pos
-            elif phase == "IN_TICK_REDSTONE_EDGE":
-                if ev["block_id"] == "minecraft:redstone_wire" and ev["new_signal"] > 0:
-                    if start_events == 0:
-                        input_wire_edges.append((ev_tick, ev_pos))
-                    else:
-                        output_wire_lit_positions.append((ev_tick, ev_pos))
-            elif phase == "REGION_TICK_END":
-                if start_events != 1 or start_pos is None:
-                    verdict, reason = "INFRASTRUCTURE_FAILURE", f"REGION_TICK_END before single START at seq={ev['seq']}"
-                    break
-                expected_accept_pos = [start_pos[0] + 4, start_pos[1], start_pos[2]]
-                if ev["block_id"] != "minecraft:test_block[mode=accept]":
-                    verdict, reason = (
-                        "INFRASTRUCTURE_FAILURE",
-                        f"REGION_TICK_END at seq={ev['seq']} observed unexpected block_id='{ev['block_id']}' "
-                        f"(expected 'minecraft:test_block[mode=accept]')",
-                    )
-                    break
-                if ev_pos != expected_accept_pos:
-                    verdict, reason = (
-                        "INFRASTRUCTURE_FAILURE",
-                        f"REGION_TICK_END at seq={ev['seq']} observed wrong ACCEPT pos={ev_pos} "
-                        f"(expected {expected_accept_pos})",
-                    )
-                    break
-                if ev_tick > recomputed_t0:
-                    expected_tick = (recomputed_t0 + 1) if last_tick_end is None else (last_tick_end + 1)
-                    if ev_tick != expected_tick:
-                        verdict, reason = (
-                            "INFRASTRUCTURE_FAILURE",
-                            f"Non-consecutive REGION_TICK_END tick: expected {expected_tick}, got {ev_tick}",
-                        )
-                        break
-                    last_tick_end = ev_tick
-                    recomputed_valid_ticks += 1
-                if ev["new_signal"] > 0 or ev["old_signal"] > 0:
-                    if not recomputed_output_detected:
-                        recomputed_output_detected = True
-                        first_accept_tick = ev_tick
-                        first_accept_redstone = ev_red
-
         required_ticks = max(16, rep["min_required_logical_ticks"])
-        if verdict is None and start_events != 1:
-            verdict, reason = "INFRASTRUCTURE_FAILURE", f"Expected exactly 1 EXECUTOR_TRIGGER_START event, got {start_events}"
-        elif verdict is None and (
-            recomputed_t0 != rep["trigger_logical_tick_t0"]
-            or recomputed_r0 != rep["trigger_redstone_time_t0"]
-            or start_pos is None
-        ):
-            verdict, reason = "INFRASTRUCTURE_FAILURE", "Summary T0/R0 or START pos contradicts EXECUTOR_TRIGGER_START event"
-        elif verdict is None:
-            expected_in_pos = [start_pos[0] + 1, start_pos[1], start_pos[2]]
-            input_proven = any(t == recomputed_t0 and p == expected_in_pos for t, p in input_wire_edges)
-            if not input_proven:
-                verdict, reason = (
-                    "INFRASTRUCTURE_FAILURE",
-                    f"No IN_TICK_REDSTONE_EDGE event proving input wire activation at {expected_in_pos} on T0={recomputed_t0}",
-                )
-            elif recomputed_valid_ticks < required_ticks or recomputed_valid_ticks != rep["valid_logical_ticks_observed"]:
-                verdict, reason = (
-                    "INFRASTRUCTURE_FAILURE",
-                    f"Incomplete or inconsistent observation window: recomputed {recomputed_valid_ticks} consecutive "
-                    f"REGION_TICK_END events vs summary={rep['valid_logical_ticks_observed']} (required>={required_ticks})",
-                )
-            elif recomputed_output_detected is not rep["output_detected"]:
-                verdict, reason = (
-                    "INFRASTRUCTURE_FAILURE",
-                    f"Summary output_detected={rep['output_detected']} contradicts ACCEPT events={recomputed_output_detected}",
-                )
-            else:
-                exp = rep["expected_outcome"]
-                expected_out_wire_pos = [start_pos[0] + 3, start_pos[1], start_pos[2]]
-                out_wire_lit = any(p == expected_out_wire_pos for _, p in output_wire_lit_positions)
-                if exp == "POSITIVE_SIGNAL_PASS":
-                    if not recomputed_output_detected:
-                        verdict, reason = "FAIL_MISMATCH", "Positive control failed: no ACCEPT output observed in events"
-                    else:
-                        recomputed_logical_delay = first_accept_tick - recomputed_t0
-                        recomputed_redstone_delay = first_accept_redstone - recomputed_r0
-                        if (
-                            recomputed_logical_delay != rep["output_delay_logical_ticks"]
-                            or recomputed_redstone_delay != rep["output_delay_redstone_ticks"]
-                        ):
-                            verdict, reason = (
-                                "INFRASTRUCTURE_FAILURE",
-                                f"Summary output delays (logical={rep['output_delay_logical_ticks']}, "
-                                f"redstone={rep['output_delay_redstone_ticks']}) contradict recomputed ACCEPT "
-                                f"(logical={recomputed_logical_delay}, redstone={recomputed_redstone_delay})",
-                            )
-                        elif not (0 <= recomputed_logical_delay <= required_ticks and 0 <= recomputed_redstone_delay <= required_ticks):
-                            verdict, reason = (
-                                "FAIL_MISMATCH",
-                                f"Recomputed positive delays out of window: logical={recomputed_logical_delay}, redstone={recomputed_redstone_delay}",
-                            )
-                        elif args.expected_redstone_delay_ticks >= 0 and recomputed_redstone_delay != args.expected_redstone_delay_ticks:
-                            verdict, reason = (
-                                "FAIL_MISMATCH",
-                                f"Positive redstone delay mismatch: expected {args.expected_redstone_delay_ticks}, got {recomputed_redstone_delay}",
-                            )
-                        elif args.expected_logical_delay_ticks >= 0 and recomputed_logical_delay != args.expected_logical_delay_ticks:
-                            verdict, reason = (
-                                "FAIL_MISMATCH",
-                                f"Positive logical delay mismatch: expected {args.expected_logical_delay_ticks}, got {recomputed_logical_delay}",
-                            )
-                        else:
-                            verdict = "PASS"
-                            reason = (
-                                f"Positive control passed: recomputed +{recomputed_redstone_delay} redstone ticks "
-                                f"(+{recomputed_logical_delay} region logical ticks) across {recomputed_valid_ticks} consecutive verified ticks"
-                            )
-                elif exp == "NEGATIVE_BROKEN_REJECT":
-                    if recomputed_output_detected or out_wire_lit:
-                        verdict, reason = "FAIL_MISMATCH", "Negative control unexpectedly detected ACCEPT or output wire signal in events"
-                    else:
-                        verdict = "FAIL_BROKEN_CIRCUIT_REJECTED"
-                        reason = (
-                            f"Negative control properly rejected broken circuit: input wire edge confirmed at T0={recomputed_t0}, "
-                            f"full {recomputed_valid_ticks} consecutive REGION_TICK_END events verified with zero output"
-                        )
+        if recomputed_valid_ticks < required_ticks:
+            verdict, reason = (
+                "INFRASTRUCTURE_FAILURE",
+                f"Incomplete observation window: recomputed {recomputed_valid_ticks} consecutive "
+                f"REGION_TICK_END events (required>={required_ticks})",
+            )
+        else:
+            exp = rep["expected_outcome"]
+            expected_out_wire_pos = [start_pos[0] + 3, start_pos[1], start_pos[2]]
+            # Inspect ALL IN_TICK_REDSTONE_EDGE events (including synchronous edges BEFORE START ACK!)
+            out_wire_lit = any(p == expected_out_wire_pos for _, p in all_redstone_wire_edges)
+            if exp == "POSITIVE_SIGNAL_PASS":
+                if not recomputed_output_detected:
+                    verdict, reason = "FAIL_MISMATCH", "Positive control failed: no ACCEPT output observed in events"
                 else:
-                    verdict, reason = "INFRASTRUCTURE_FAILURE", f"Unknown expected_outcome: {exp}"
+                    recomputed_logical_delay = first_accept_tick - recomputed_t0
+                    recomputed_redstone_delay = first_accept_redstone - recomputed_r0
+                    if (
+                        recomputed_logical_delay != rep["output_delay_logical_ticks"]
+                        or recomputed_redstone_delay != rep["output_delay_redstone_ticks"]
+                    ):
+                        consistency_errors.append(
+                            f"Summary output delays (logical={rep['output_delay_logical_ticks']}, "
+                            f"redstone={rep['output_delay_redstone_ticks']}) contradict recomputed ACCEPT "
+                            f"(logical={recomputed_logical_delay}, redstone={recomputed_redstone_delay})"
+                        )
+                        verdict, reason = "INFRASTRUCTURE_FAILURE", consistency_errors[-1]
+                    elif not (0 <= recomputed_logical_delay <= required_ticks and 0 <= recomputed_redstone_delay <= required_ticks):
+                        verdict, reason = (
+                            "FAIL_MISMATCH",
+                            f"Recomputed positive delays out of window: logical={recomputed_logical_delay}, redstone={recomputed_redstone_delay}",
+                        )
+                    elif args.expected_redstone_delay_ticks >= 0 and recomputed_redstone_delay != args.expected_redstone_delay_ticks:
+                        verdict, reason = (
+                            "FAIL_MISMATCH",
+                            f"Positive redstone delay mismatch: expected {args.expected_redstone_delay_ticks}, got {recomputed_redstone_delay}",
+                        )
+                    elif args.expected_logical_delay_ticks >= 0 and recomputed_logical_delay != args.expected_logical_delay_ticks:
+                        verdict, reason = (
+                            "FAIL_MISMATCH",
+                            f"Positive logical delay mismatch: expected {args.expected_logical_delay_ticks}, got {recomputed_logical_delay}",
+                        )
+                    else:
+                        verdict = "PASS"
+                        reason = (
+                            f"Positive control passed: recomputed +{recomputed_redstone_delay} redstone ticks "
+                            f"(+{recomputed_logical_delay} region logical ticks) across {recomputed_valid_ticks} consecutive verified ticks"
+                        )
+            elif exp == "NEGATIVE_BROKEN_REJECT":
+                if recomputed_output_detected or out_wire_lit:
+                    verdict, reason = "FAIL_MISMATCH", "Negative control unexpectedly detected ACCEPT or output wire signal in events"
+                else:
+                    verdict = "FAIL_BROKEN_CIRCUIT_REJECTED"
+                    reason = (
+                        f"Negative control properly rejected broken circuit: input wire edge confirmed at T0={recomputed_t0}, "
+                        f"full {recomputed_valid_ticks} consecutive REGION_TICK_END events verified with zero output"
+                    )
+            else:
+                verdict, reason = "INFRASTRUCTURE_FAILURE", f"Unknown expected_outcome: {exp}"
 
     if args.require_guard_proofs and verdict in ("PASS", "FAIL_BROKEN_CIRCUIT_REJECTED"):
         guard_failures = []
@@ -807,6 +962,7 @@ def judge_candidate_t(args) -> int:
         "recomputed_output_delay_redstone_ticks": recomputed_redstone_delay,
         "receipt_bound": receipt is not None,
         "real_trigger_invocations": receipt["real_trigger_invocations"] if receipt else None,
+        "consistency_errors": consistency_errors,
         "reason": reason,
     }
     print(json.dumps(out, indent=2, ensure_ascii=False))
@@ -814,6 +970,12 @@ def judge_candidate_t(args) -> int:
     if verdict != args.expected_verdict:
         print(
             f"FAIL: verdict mismatch for {rep['case_id']}: expected {args.expected_verdict}, got {verdict} ({reason})",
+            file=sys.stderr,
+        )
+        return 1
+    if consistency_errors:
+        print(
+            f"FAIL: artifact consistency violation for {rep['case_id']}: {'; '.join(consistency_errors)}",
             file=sys.stderr,
         )
         return 1
@@ -838,6 +1000,7 @@ def main() -> int:
     pv.add_argument("--expected-tests", type=int, required=True)
     pv.add_argument("--expected-failures", type=int, required=True)
     pv.add_argument("--expected-verdict", required=True)
+    pv.add_argument("--expected-test-id", default="")
     pv.add_argument("--expected-test-substr", default="")
     pv.add_argument("--expected-fixture-kind", choices=("", "signal", "broken", "no_input"), default="")
     pv.add_argument("--expected-structure-id", default="")

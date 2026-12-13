@@ -36,10 +36,11 @@
       "structure_has_log_proof_block": true,
       "start_log_count": 1,
       "input_wire_activated_log_count": 2,
+      "paired_start_log_instances": 1,
       "all_failures_are_timeout": false,
       "expected_verdict": "PASS",
       "verdict": "PASS",
-      "reason": "Vanilla GameTest passed (1/1) with 1 START and 2 LOG input-wire proofs (max_ticks=16)"
+      "reason": "Vanilla GameTest passed (1/1) with 1 START, 1/1 paired BlockPos LOG proofs, and 2 total LOG entries (max_ticks=16)"
     },
     "sanitized_log_excerpts": [
       "[16:38:44] [main/INFO]: Included folder pack hotcoco-phase0b",
@@ -87,10 +88,11 @@
       "structure_has_log_proof_block": true,
       "start_log_count": 400,
       "input_wire_activated_log_count": 800,
+      "paired_start_log_instances": 400,
       "all_failures_are_timeout": false,
       "expected_verdict": "PASS",
       "verdict": "PASS",
-      "reason": "Vanilla GameTest passed (400/400) with 400 START and 800 LOG input-wire proofs (max_ticks=16)"
+      "reason": "Vanilla GameTest passed (400/400) with 400 START, 400/400 paired BlockPos LOG proofs, and 800 total LOG entries (max_ticks=16)"
     },
     "sanitized_log_excerpts": [
       "[16:39:12] [main/INFO]: Included folder pack hotcoco-phase0b",
@@ -138,10 +140,11 @@
       "structure_has_log_proof_block": true,
       "start_log_count": 1,
       "input_wire_activated_log_count": 2,
+      "paired_start_log_instances": 1,
       "all_failures_are_timeout": true,
       "expected_verdict": "FAIL_BROKEN_CIRCUIT_REJECTED",
       "verdict": "FAIL_BROKEN_CIRCUIT_REJECTED",
-      "reason": "Broken circuit properly rejected across full 16-tick timeout with 1 START and 2 LOG input-wire activation proof(s)"
+      "reason": "Broken circuit properly rejected across full 16-tick timeout with 1 START, 1/1 paired BlockPos LOG proofs, and 2 total LOG entry(s)"
     },
     "sanitized_log_excerpts": [
       "[16:39:55] [main/INFO]: Included folder pack hotcoco-phase0b",
@@ -189,6 +192,7 @@
       "structure_has_log_proof_block": true,
       "start_log_count": 1,
       "input_wire_activated_log_count": 0,
+      "paired_start_log_instances": 0,
       "all_failures_are_timeout": true,
       "expected_verdict": "INFRASTRUCTURE_FAILURE",
       "verdict": "INFRASTRUCTURE_FAILURE",

@@ -466,6 +466,7 @@
         "recomputed_output_delay_redstone_ticks": 2,
         "receipt_bound": true,
         "real_trigger_invocations": 1,
+        "consistency_errors": [],
         "reason": "Positive control passed: recomputed +2 redstone ticks (+1 region logical ticks) across 16 consecutive verified ticks"
       }
     },
@@ -892,6 +893,7 @@
         "recomputed_output_delay_redstone_ticks": -1,
         "receipt_bound": true,
         "real_trigger_invocations": 1,
+        "consistency_errors": [],
         "reason": "Negative control properly rejected broken circuit: input wire edge confirmed at T0=34, full 16 consecutive REGION_TICK_END events verified with zero output"
       }
     },
@@ -973,6 +975,7 @@
         "recomputed_output_delay_redstone_ticks": -1,
         "receipt_bound": true,
         "real_trigger_invocations": 0,
+        "consistency_errors": [],
         "reason": "Observer failure: Readiness handshake failed: Primary chunk (64,64) not tick-ready (loaded=false, isPositionTickingWithEntitiesLoaded=false, loadLevel=UNLOADED, owned=false); Neighbor (63,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (63,64) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (63,65) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (64,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (64,65) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,63) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,64) ready=false regionId=-1 loadLevel=UNLOADED; Neighbor (65,65) ready=false regionId=-1 loadLevel=UNLOADED"
       }
     },
@@ -1108,12 +1111,13 @@
         "case_id": "missing_accept_control",
         "expected_verdict": "INFRASTRUCTURE_FAILURE",
         "actual_verdict": "INFRASTRUCTURE_FAILURE",
-        "recomputed_valid_logical_ticks": 0,
+        "recomputed_valid_logical_ticks": 1,
         "recomputed_output_detected": false,
         "recomputed_output_delay_logical_ticks": -1,
         "recomputed_output_delay_redstone_ticks": -1,
         "receipt_bound": true,
         "real_trigger_invocations": 1,
+        "consistency_errors": [],
         "reason": "Observer failure: Observed ACCEPT TestBlockEntity missing or wrong mode at [36,100,32] on tick 36"
       }
     }

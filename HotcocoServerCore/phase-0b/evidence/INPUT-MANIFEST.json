@@ -78,8 +78,8 @@
       "L1 full-JAR bytecode architecture rules (JDK 25 java.lang.classfile full-descriptor, annotation class literals, hierarchy-aware R2 blocking incl. FutureTask.get & LinkedBlockingQueue.take, all-package R3 allowlist incl. InvokeDynamic World::setTime & cross-package helper rejection, R4 decoupling)",
       "L2 provenance-bound JUnit inventory across BOTH upstream Folia acf6733 (9,687/9,663/24/0) AND standalone Paper 5d4f9bd0 (9,687/9,663/24/0) with real Git HEAD/clean checks, distinct Gradle --rerun run receipts, full 296-suite per-XML SHA-256 manifest (l2-xml-manifests.json), nested-failure & mixed-empty-XML rejection, patch 0003 annotation, and live 18/18 Folia disabled-commands audit",
       "L3 Dual-End Natural-Run controls: Official Vanilla 26.2 (re-judged with R2 fixture-kind, repeater-slot, structure-ID, START-count, 16-tick timeout & failure-reason locks) vs Candidate T across 4 live sessions (positive +2 redstone/+1 logical, 16-tick negative, live unready chunk, and live mid-window missing-ACCEPT immediate abort; strict JSON types, ACCEPT block_id & exact coordinates, run_id binding, and Java judge output-wire guard)",
-      "L4 Layer 1 Oracle replay self-checks (32/32 incl. Domain C reference out-of-hard-range stopping comparison, ACCEPT air/coord tampering, and negative output wire lit rejection)",
-      "Phase 0B-R2 cross-platform verifier self-controls (70/70 + black-box rc=127 grep fault injection -> 69/70 exit 1)"
+      "L4 Layer 1 Oracle replay self-checks (33/33 incl. Domain C reference out-of-hard-range stopping comparison, ACCEPT air/coord tampering, negative output wire lit after AND before START ACK)",
+      "Phase 0B-R2 cross-platform verifier self-controls (83/83 + black-box rc=127 grep fault injection -> 82/83 exit 1 + 11/11 real-artifact adversarial replays rejected)"
     ],
     "explicitly_deferred_and_not_claimed": [
       "Controlled stepping patch (deferred per Astra Round 2; natural-run NEVER mislabeled as controlled stepping)",
@@ -89,5 +89,6 @@
       "CraftPlayer ownership fixes (Iteration 4; raw gap 368/0 recorded only)",
       "Public production deployment / external DB / business plugins"
     ]
-  }
+  },
+  "offline_verifier_premerge_polish_note": "Preserved all Phase 0A U and Phase 0B-R2 live 4-session Candidate T, 4-case Vanilla, and 296-suite L2 artifacts untouched; re-judged all preserved records after hardening judge_phase0b_run.py (exact test ID, nested XML suite attrs, no_input+LOG fail-closed, geometric START<->LOG pairing, unconditional Stage 1 event/receipt/abort-tick recomputation, pre-START output wire check), NaturalRunPhase0BJudge.java (pre-START output wire check), collect_l2_inventory.py (gradle_tasks validation & mandatory standalone Paper), and run_phase0b_verify.sh (mandatory standalone Paper arg 6)."
 }

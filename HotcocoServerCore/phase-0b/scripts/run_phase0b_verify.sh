@@ -84,8 +84,9 @@ if [ "${HOTCOCO_PHASE0B_LIB_ONLY:-0}" = "1" ]; then
   return 0
 fi
 
-if [ "$#" -lt 4 ]; then
-  echo "Usage: $0 <vanilla-26.2-jar> <baseline-U-jar> <upstream-folia-dir> <fresh-sandbox-root> [port] [upstream-paper-dir] [folia-l2-receipt] [paper-l2-receipt]" >&2
+if [ "$#" -lt 6 ]; then
+  echo "FAIL: full Phase 0B acceptance requires <upstream-paper-dir> (arg 6); standalone Paper 5d4f9bd0 cannot be omitted." >&2
+  echo "Usage: $0 <vanilla-26.2-jar> <baseline-U-jar> <upstream-folia-dir> <fresh-sandbox-root> <port> <upstream-paper-dir> [folia-l2-receipt] [paper-l2-receipt]" >&2
   exit 1
 fi
 
@@ -94,10 +95,11 @@ BASE_U_JAR="$(realpath "$2")"
 UPSTREAM_FOLIA="$(realpath "$3")"
 SANDBOX="$(realpath -m "$4")"
 PORT="${5:-25576}"
-UPSTREAM_PAPER=""
-if [ "$#" -ge 6 ] && [ -n "${6:-}" ]; then
-  UPSTREAM_PAPER="$(realpath "$6")"
+if [ -z "${6:-}" ] || [ ! -d "${6:-}" ]; then
+  echo "FAIL: required <upstream-paper-dir> is missing or not a directory: '${6:-}'" >&2
+  exit 1
 fi
+UPSTREAM_PAPER="$(realpath "$6")"
 FOLIA_L2_RECEIPT=""
 if [ "$#" -ge 7 ] && [ -n "${7:-}" ]; then
   FOLIA_L2_RECEIPT="$(realpath "$7")"
@@ -201,15 +203,16 @@ else
   echo "=== [Vanilla:verify-no-tests] Properly rejected missing --tests with rc=$MISS_RC ==="
 fi
 
-# 4a-4d. Strictly judge ALL 4 Vanilla outputs with Phase 0B-R2 fixture-kind, structure-ID, START-count, timeout & failure-reason locks
+# 4a-4d. Strictly judge ALL 4 Vanilla outputs with Phase 0B-R2 exact test-ID, fixture-kind, structure-ID, START<->LOG geometric pairing, timeout & failure-reason locks
 python3 "$SCRIPT_DIR/judge_phase0b_run.py" vanilla \
   --xml "$EV/vanilla-signal.xml" \
   --log "$EV/vanilla-signal.log" \
   --structure-nbt "$PACK_BASE/structure/repeater_signal.nbt" \
   --test-instance-json "$PACK_BASE/test_instance/repeater_signal.json" \
   --expected-tests 1 --expected-failures 0 --expected-verdict "PASS" \
-  --expected-test-substr "repeater_signal" --expected-fixture-kind "signal" \
-  --expected-structure-id "hotcoco:repeater_signal" --expected-min-start-logs 1 \
+  --expected-test-id "hotcoco:repeater_signal" --expected-test-substr "repeater_signal" \
+  --expected-fixture-kind "signal" --expected-structure-id "hotcoco:repeater_signal" \
+  --expected-min-start-logs 1 \
   | tee "$EV/vanilla-signal-judge.json"
 
 python3 "$SCRIPT_DIR/judge_phase0b_run.py" vanilla \
@@ -218,8 +221,9 @@ python3 "$SCRIPT_DIR/judge_phase0b_run.py" vanilla \
   --structure-nbt "$PACK_BASE/structure/repeater_signal.nbt" \
   --test-instance-json "$PACK_BASE/test_instance/repeater_signal.json" \
   --expected-tests 400 --expected-failures 0 --expected-verdict "PASS" \
-  --expected-test-substr "repeater_signal" --expected-fixture-kind "signal" \
-  --expected-structure-id "hotcoco:repeater_signal" --expected-min-start-logs 400 \
+  --expected-test-id "hotcoco:repeater_signal" --expected-test-substr "repeater_signal" \
+  --expected-fixture-kind "signal" --expected-structure-id "hotcoco:repeater_signal" \
+  --expected-min-start-logs 400 \
   | tee "$EV/vanilla-verify400-judge.json"
 
 python3 "$SCRIPT_DIR/judge_phase0b_run.py" vanilla \
@@ -228,9 +232,9 @@ python3 "$SCRIPT_DIR/judge_phase0b_run.py" vanilla \
   --structure-nbt "$PACK_BASE/structure/repeater_broken.nbt" \
   --test-instance-json "$PACK_BASE/test_instance/repeater_broken.json" \
   --expected-tests 1 --expected-failures 1 --expected-verdict "FAIL_BROKEN_CIRCUIT_REJECTED" \
-  --expected-test-substr "repeater_broken" --expected-fixture-kind "broken" \
-  --expected-structure-id "hotcoco:repeater_broken" --expected-min-start-logs 1 \
-  --require-timeout-window \
+  --expected-test-id "hotcoco:repeater_broken" --expected-test-substr "repeater_broken" \
+  --expected-fixture-kind "broken" --expected-structure-id "hotcoco:repeater_broken" \
+  --expected-min-start-logs 1 --require-timeout-window \
   | tee "$EV/vanilla-broken-judge.json"
 
 python3 "$SCRIPT_DIR/judge_phase0b_run.py" vanilla \
@@ -239,9 +243,10 @@ python3 "$SCRIPT_DIR/judge_phase0b_run.py" vanilla \
   --structure-nbt "$PACK_BASE/structure/repeater_no_input.nbt" \
   --test-instance-json "$PACK_BASE/test_instance/repeater_no_input.json" \
   --expected-tests 1 --expected-failures 1 --expected-verdict "INFRASTRUCTURE_FAILURE" \
-  --expected-test-substr "repeater_no_input" --expected-fixture-kind "no_input" \
-  --expected-structure-id "hotcoco:repeater_no_input" --expected-min-start-logs 1 \
-  --require-timeout-window --expected-failure-substr "Structure missing input redstone_wire at (1,1,0)" \
+  --expected-test-id "hotcoco:repeater_no_input" --expected-test-substr "repeater_no_input" \
+  --expected-fixture-kind "no_input" --expected-structure-id "hotcoco:repeater_no_input" \
+  --expected-min-start-logs 1 --require-timeout-window \
+  --expected-failure-substr "Structure missing input redstone_wire at (1,1,0)" \
   | tee "$EV/vanilla-no_input-judge.json"
 
 # 5. Run Candidate T (Unmodified U + Separated Read-Only Observer + Executor) across 4 isolated sessions
@@ -360,26 +365,23 @@ run_candidate_t_session "infra-unready" "unready_chunk_control" "INFRA_UNREADY_C
 # 5d. Candidate T Live Infrastructure Failure Control #2 (observed ACCEPT target removed mid-window at T0+2 -> immediate abort!)
 run_candidate_t_session "infra-missing-accept" "missing_accept_control" "INFRA_MISSING_ACCEPT" "INFRASTRUCTURE_FAILURE" "-1" "-1" "false" "false" "Observed ACCEPT TestBlockEntity missing or wrong mode"
 
-# 6. Collect Provenance-Bound L2 JUnit Inventory + Full Per-Suite XML Manifest + Live Disabled-Commands Audit
+# 6. Collect Provenance-Bound L2 JUnit Inventory + Full Per-Suite XML Manifest + Live Disabled-Commands Audit (BOTH Folia & standalone Paper REQUIRED)
 echo "=== [L2 Inventory] Collecting provenance-bound Folia + Paper JUnit counts & XML manifest ==="
 if [ -z "$FOLIA_L2_RECEIPT" ]; then
   FOLIA_L2_RECEIPT="$EV/folia-l2-receipt.json"
   bash "$SCRIPT_DIR/run_l2_gradle_suite.sh" "upstream-folia" "$UPSTREAM_FOLIA" "$FOLIA_L2_RECEIPT"
 fi
-L2_ARGS=(
-  --upstream-folia "$UPSTREAM_FOLIA"
-  --folia-test-receipt "$FOLIA_L2_RECEIPT"
-  --disabled-commands-json "$EV/candidate-t-positive/disabled-commands-audit.json"
-  --out-json "$EV/l2-test-inventory.json"
-  --out-xml-manifest-json "$EV/l2-xml-manifests.json"
-)
-if [ -n "$UPSTREAM_PAPER" ]; then
-  if [ -z "$PAPER_L2_RECEIPT" ]; then
-    PAPER_L2_RECEIPT="$EV/paper-l2-receipt.json"
-    bash "$SCRIPT_DIR/run_l2_gradle_suite.sh" "upstream-paper" "$UPSTREAM_PAPER" "$PAPER_L2_RECEIPT"
-  fi
-  L2_ARGS+=(--upstream-paper "$UPSTREAM_PAPER" --paper-test-receipt "$PAPER_L2_RECEIPT")
+if [ -z "$PAPER_L2_RECEIPT" ]; then
+  PAPER_L2_RECEIPT="$EV/paper-l2-receipt.json"
+  bash "$SCRIPT_DIR/run_l2_gradle_suite.sh" "upstream-paper" "$UPSTREAM_PAPER" "$PAPER_L2_RECEIPT"
 fi
-python3 "$SCRIPT_DIR/collect_l2_inventory.py" "${L2_ARGS[@]}" >/dev/null
+python3 "$SCRIPT_DIR/collect_l2_inventory.py" \
+  --upstream-folia "$UPSTREAM_FOLIA" \
+  --folia-test-receipt "$FOLIA_L2_RECEIPT" \
+  --upstream-paper "$UPSTREAM_PAPER" \
+  --paper-test-receipt "$PAPER_L2_RECEIPT" \
+  --disabled-commands-json "$EV/candidate-t-positive/disabled-commands-audit.json" \
+  --out-json "$EV/l2-test-inventory.json" \
+  --out-xml-manifest-json "$EV/l2-xml-manifests.json" >/dev/null
 
 echo "=== PHASE 0B-R2 FULL DUAL-END VERIFICATION PASSED ==="

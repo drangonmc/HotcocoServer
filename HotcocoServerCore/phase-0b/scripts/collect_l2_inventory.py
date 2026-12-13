@@ -318,6 +318,31 @@ def verify_test_receipt(
         _fail(f"[{role}] receipt timestamps invalid/stale: start={rec['started_epoch']}, end={rec['finished_epoch']}")
     if not isinstance(rec.get("run_id"), str) or not rec["run_id"].strip():
         _fail(f"[{role}] receipt missing non-empty run_id")
+    expected_tasks = {
+        "upstream-folia": {":folia-api:test", ":folia-server:test"},
+        "upstream-paper": {":paper-api:test", ":paper-server:test"},
+    }.get(role)
+    if expected_tasks is None:
+        _fail(f"[{role}] unsupported receipt role for gradle_tasks verification")
+    raw_tasks = rec.get("gradle_tasks")
+    if not isinstance(raw_tasks, list) or len(raw_tasks) != len(expected_tasks):
+        _fail(f"[{role}] receipt gradle_tasks invalid (expected exact api+server test tasks): {raw_tasks!r}")
+    normalized_tasks = set()
+    for t in raw_tasks:
+        if not isinstance(t, str) or not t.strip():
+            _fail(f"[{role}] receipt gradle_tasks contains non-string/blank entry: {t!r}")
+        parts = t.strip().split()
+        if len(parts) == 1:
+            base_task = parts[0]
+        elif len(parts) == 2 and parts[1] == "--rerun":
+            base_task = parts[0]
+        else:
+            _fail(f"[{role}] receipt gradle_tasks entry has forbidden flags/tokens: {t!r}")
+        if base_task not in expected_tasks or base_task in normalized_tasks:
+            _fail(f"[{role}] receipt gradle_tasks invalid/unexpected task '{t}' (expected {sorted(expected_tasks)})")
+        normalized_tasks.add(base_task)
+    if normalized_tasks != expected_tasks:
+        _fail(f"[{role}] receipt gradle_tasks missing required test tasks: got {sorted(normalized_tasks)}, expected {sorted(expected_tasks)}")
     if rec.get("api_xml_manifest_sha256") != api_stats["xml_manifest_sha256"]:
         _fail(
             f"[{role}] API XML manifest SHA-256 mismatch between receipt and disk "
@@ -406,7 +431,9 @@ def main() -> int:
 
     strict_prov = not args.allow_synthetic_xml_unit_test
 
-    if strict_prov and args.upstream_paper:
+    if strict_prov:
+        if not args.upstream_paper:
+            _fail("strict provenance mode requires --upstream-paper and --paper-test-receipt (standalone Paper 5d4f9bd0 cannot be omitted)")
         if os.path.realpath(args.upstream_folia) == os.path.realpath(args.upstream_paper):
             _fail("upstream-folia and upstream-paper resolve to the SAME canonical directory")
 

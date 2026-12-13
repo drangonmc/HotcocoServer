@@ -6,8 +6,8 @@
     "domain_b_causal_conservation": "REPLAY_SELF_CHECK_ONLY (multi-region handoff live tests deferred to 0D)",
     "domain_c_statistical_equivalence": "REPLAY_SELF_CHECK_ONLY (multi-seed stochastic tests deferred)"
   },
-  "total_self_checks": 32,
-  "passed_self_checks": 32,
+  "total_self_checks": 33,
+  "passed_self_checks": 33,
   "all_passed": true,
   "checks": [
     {"id": "01_natural_run_valid_positive", "domain": "PHASE0B_NATURAL", "expected": "PASS", "actual": "PASS", "passed": true, "reason": "Positive control passed: output recomputed at +2 redstone ticks (+1 logical ticks) across 16 consecutive verified ticks"},
@@ -41,6 +41,7 @@
     {"id": "29_domainC_underpowered_inconclusive", "domain": "DOMAIN_C", "expected": "INCONCLUSIVE", "actual": "INCONCLUSIVE", "passed": true, "reason": "Domain C underpowered sample size: n=3 < minRequiredSamples=10"},
     {"id": "30_domainC_hard_range_violation_fail", "domain": "DOMAIN_C", "expected": "FAIL_MISMATCH", "actual": "FAIL_MISMATCH", "passed": true, "reason": "Domain C hard range/conservation violation at index 0: -1.0 outside [0.0, 100.0]"},
     {"id": "31_domainC_df1_nist_t_12_706_prevents_false_pass", "domain": "DOMAIN_C", "expected": "INCONCLUSIVE", "actual": "INCONCLUSIVE", "passed": true, "reason": "Domain C inconclusive (CI crosses equivalence margin): [-0.5853, 0.6853] (t=12.7062, df=1) vs +/-0.2500 (n=2)"},
-    {"id": "32_domainC_r2_reference_out_of_hard_range_stops_comparison", "domain": "DOMAIN_C", "expected": "INFRASTRUCTURE_FAILURE", "actual": "INFRASTRUCTURE_FAILURE", "passed": true, "reason": "Domain C illegal reference sample at index 0: -0.1 outside hard range [0.0, 100.0]"}
+    {"id": "32_domainC_r2_reference_out_of_hard_range_stops_comparison", "domain": "DOMAIN_C", "expected": "INFRASTRUCTURE_FAILURE", "actual": "INFRASTRUCTURE_FAILURE", "passed": true, "reason": "Domain C illegal reference sample at index 0: -0.1 outside hard range [0.0, 100.0]"},
+    {"id": "33_natural_run_r3_neg_output_wire_lit_before_start_mismatch", "domain": "PHASE0B_NATURAL", "expected": "FAIL_MISMATCH", "actual": "FAIL_MISMATCH", "passed": true, "reason": "Negative control unexpectedly observed ACCEPT or output wire signal"}
   ]
 }
