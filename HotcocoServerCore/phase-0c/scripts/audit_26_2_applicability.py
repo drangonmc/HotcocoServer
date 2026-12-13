@@ -87,10 +87,13 @@ def require_absent(lines: list[str], pattern: str, rel_file: str) -> dict[str, A
 
 
 def main() -> None:
+    script_dir = pathlib.Path(__file__).resolve().parent
+    default_snapshot = script_dir.parent / "evidence" / "folia-upstream-metadata-snapshot.json"
+
     p = argparse.ArgumentParser()
     p.add_argument("--folia-dir", default="/home/antigravity/hotcoco-phase0a-sandbox/upstream-folia")
     p.add_argument("--paper-dir", default="/home/antigravity/hotcoco-phase0b-sandbox/upstream-paper-5d4f9bd0")
-    p.add_argument("--live-github-json", default="/home/antigravity/hotcoco-phase0c-sandbox/tools/folia_upstream_live_audit.json")
+    p.add_argument("--live-github-json", default=str(default_snapshot))
     p.add_argument("--offset-ticks-probe-json", required=True)
     p.add_argument("--out", required=True)
     args = p.parse_args()
@@ -109,10 +112,36 @@ def main() -> None:
     craft_player_rel = "paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java"
     craft_player_lines = (paper_dir / craft_player_rel).read_text(encoding="utf-8", errors="replace").splitlines()
 
-    # Load live GitHub issue/commit snapshot (if available)
-    live_meta = json.loads(pathlib.Path(args.live_github_json).read_text(encoding="utf-8"))
-    gh_issues = live_meta.get("issues", {})
-    gh_commits = live_meta.get("commits", {})
+    # Load and strictly validate frozen GitHub metadata snapshot (fail-closed: reject {} or unknown states!)
+    snap_path = pathlib.Path(args.live_github_json)
+    snap_bytes = snap_path.read_bytes()
+    snap_sha256 = hashlib.sha256(snap_bytes).hexdigest()
+    live_meta = json.loads(snap_bytes.decode("utf-8"))
+    if not isinstance(live_meta, dict):
+        raise RuntimeError(f"GitHub metadata snapshot must be JSON object: {snap_path}")
+    gh_issues = live_meta.get("issues")
+    gh_commits = live_meta.get("commits")
+    if not isinstance(gh_issues, dict) or not isinstance(gh_commits, dict):
+        raise RuntimeError(f"GitHub metadata snapshot missing 'issues' or 'commits' dicts: {snap_path}")
+    required_issue_nums = [
+        "372", "393", "497", "536", "495", "540",
+        "454", "520", "470", "531", "554", "546", "490", "545", "453", "441",
+        "353", "474", "469", "530", "291", "327",
+    ]
+    for num in required_issue_nums:
+        it = gh_issues.get(num)
+        if not isinstance(it, dict):
+            raise RuntimeError(f"GitHub metadata snapshot missing required issue #{num}")
+        if it.get("state") not in ("open", "closed"):
+            raise RuntimeError(f"GitHub metadata snapshot issue #{num} has invalid state {it.get('state')!r}")
+        if not isinstance(it.get("title"), str) or not it["title"].strip():
+            raise RuntimeError(f"GitHub metadata snapshot issue #{num} missing title")
+        if not isinstance(it.get("html_url"), str) or not it["html_url"].startswith("https://github.com/PaperMC/Folia/"):
+            raise RuntimeError(f"GitHub metadata snapshot issue #{num} has invalid html_url")
+    for short_sha in ("dbae184", "58176ea", "3c50e3d", "466e9cb"):
+        c = gh_commits.get(short_sha)
+        if not isinstance(c, dict) or not isinstance(c.get("sha"), str) or len(c["sha"]) != 40:
+            raise RuntimeError(f"GitHub metadata snapshot missing valid commit {short_sha}")
 
     # Load pre-0D offsetTicks runtime probe evidence
     offset_probe = json.loads(pathlib.Path(args.offset_ticks_probe_json).read_text(encoding="utf-8"))
@@ -120,13 +149,13 @@ def main() -> None:
         raise RuntimeError(f"Unexpected pre-0D offsetTicks baseline probe output: {offset_probe}")
 
     def gh_state(num: str) -> dict[str, Any]:
-        it = gh_issues.get(num, {})
+        it = gh_issues[num]
         return {
-            "upstream_state": it.get("state", "unknown"),
+            "upstream_state": it["state"],
             "upstream_state_reason": it.get("state_reason"),
             "upstream_closed_at": it.get("closed_at"),
-            "upstream_title": it.get("title", ""),
-            "upstream_url": it.get("html_url", f"https://github.com/PaperMC/Folia/issues/{num}"),
+            "upstream_title": it["title"],
+            "upstream_url": it["html_url"],
         }
 
     # Check #327 via exact Git DAG ancestry: PaperMC/Paper#13616 (8021488ef48a4aae5246cd3d2f97b8573bffdad9) in 5d4f9bd0
@@ -315,9 +344,10 @@ def main() -> None:
             "phase_0c_action": "DOCUMENTED_IN_BACKLOG",
             "target_phase": "ITERATION_3_SCHEDULER_AND_IO",
             "source_evidence": [
-                require_match(mc0001_lines, r"private final CopyOnWriteArrayList<Connection> connections", mc0001_rel),
+                require_match(mc0001_lines, r"public boolean drainOnePacket\(\)", mc0001_rel),
+                require_match(mc0001_lines, r"if \(packetProcessor\.executeSinglePacket\(\)\)", mc0001_rel),
             ],
-            "rationale": "Still OPEN upstream; acf6733 RegionizedWorldData stores per-region connections in CopyOnWriteArrayList iterated by list/join order rather than packet arrival timestamp.",
+            "rationale": "Still OPEN upstream; acf6733 drainOnePacket() (L5949-5968) iterates worldData.getLocalPlayers() in region player-list order and executes packetProcessor.executeSinglePacket() per player rather than by packet arrival order.",
         },
         {
             "id": "FOLIA-554",
@@ -419,9 +449,9 @@ def main() -> None:
             "phase_0c_action": "DOCUMENTED_IN_BACKLOG",
             "target_phase": "ITERATION_2_PORTAL_MATRIX",
             "source_evidence": [
-                require_match(mc0001_lines, r"ServerPlayer\.this\.setDeltaMovement\(Vec3\.ZERO\)", mc0001_rel),
+                require_match(pp0001_lines, r"locationClone\.getYaw\(\), locationClone\.getPitch\(\), net\.minecraft\.world\.phys\.Vec3\.ZERO,", pp0001_rel),
             ],
-            "rationale": "Still OPEN upstream; acf6733 async teleport path explicitly zeroes delta movement on ServerPlayer instead of preserving relative motion.",
+            "rationale": "Still OPEN upstream; acf6733 CraftEntity.teleportAsync() (paper-patches 0001 L2289-2300) hardcodes net.minecraft.world.phys.Vec3.ZERO as the velocity argument instead of preserving entity motion.",
         },
         {
             "id": "FOLIA-353",
@@ -574,6 +604,13 @@ def main() -> None:
         "inspected_repositories": {
             "upstream_folia": folia_git,
             "upstream_paper": paper_git,
+        },
+        "github_metadata_snapshot": {
+            "file": "evidence/folia-upstream-metadata-snapshot.json",
+            "captured_utc": live_meta.get("captured_utc", ""),
+            "sha256": snap_sha256,
+            "issue_count": len(required_issue_nums),
+            "commit_count": 4,
         },
         "total_items": len(items),
         "counts_by_classification": counts_by_class,

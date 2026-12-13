@@ -212,6 +212,7 @@ def parse_jfr(jfr_path: pathlib.Path) -> dict[str, Any]:
     exec_events = load_jfr_events(jfr_path, "jdk.ExecutionSample")
     alloc_events = load_jfr_events(jfr_path, "jdk.ObjectAllocationSample")
     mon_events = load_jfr_events(jfr_path, "jdk.JavaMonitorEnter")
+    park_events = load_jfr_events(jfr_path, "jdk.ThreadPark")
     gc_events = load_jfr_events(jfr_path, "jdk.GarbageCollection")
     gc_pause_events = load_jfr_events(jfr_path, "jdk.GCPhasePause")
 
@@ -257,7 +258,7 @@ def parse_jfr(jfr_path: pathlib.Path) -> dict[str, Any]:
         for m, c in region_thread_methods.most_common(10)
     ]
 
-    # ObjectAllocationSample analysis
+    # ObjectAllocationSample analysis (sampled thread-cumulative weight; may include pre-recording allocation in first sample)
     alloc_by_class: collections.Counter[str] = collections.Counter()
     total_alloc_weight = 0
     for ev in alloc_events:
@@ -277,7 +278,7 @@ def parse_jfr(jfr_path: pathlib.Path) -> dict[str, Any]:
         for c, b in alloc_by_class.most_common(10)
     ]
 
-    # JavaMonitorEnter contention analysis (specifically tracking #530 PoiManager, #291 ThreadedRegionizer, RegionFileStorage)
+    # JavaMonitorEnter contention analysis (synchronized monitors: #530 PoiManager, RegionFileStorage)
     mon_by_class: collections.Counter[str] = collections.Counter()
     mon_ms_by_class: dict[str, float] = collections.defaultdict(float)
     total_mon_ms = 0.0
@@ -317,6 +318,36 @@ def parse_jfr(jfr_path: pathlib.Path) -> dict[str, Any]:
         for c, n in mon_by_class.most_common(10)
     ]
 
+    # ThreadPark analysis (AQS / StampedLock parks such as ThreadedRegionizer #291 — NOT captured by JavaMonitorEnter!)
+    park_by_class: collections.Counter[str] = collections.Counter()
+    park_ms_by_class: dict[str, float] = collections.defaultdict(float)
+    total_park_ms = 0.0
+    tracked_park_hotspots = {
+        "ThreadedRegionizer_StampedLock_291": {"events": 0, "total_ms": 0.0},
+    }
+    for ev in park_events:
+        vals = ev.get("values", {})
+        pcls = (vals.get("parkedClass") or {}).get("name", "unknown").replace("/", ".")
+        dur_ms = parse_iso_duration_ms(vals.get("duration"))
+        park_by_class[pcls] += 1
+        park_ms_by_class[pcls] += dur_ms
+        total_park_ms += dur_ms
+        stack_text = " ".join(
+            ((fr.get("method") or {}).get("type") or {}).get("name", "")
+            for fr in ((vals.get("stackTrace") or {}).get("frames") or [])
+        )
+        if "ThreadedRegionizer" in (pcls + " " + stack_text):
+            tracked_park_hotspots["ThreadedRegionizer_StampedLock_291"]["events"] += 1
+            tracked_park_hotspots["ThreadedRegionizer_StampedLock_291"]["total_ms"] += dur_ms
+
+    for v in tracked_park_hotspots.values():
+        v["total_ms"] = round(v["total_ms"], 3)
+
+    top_park_list = [
+        {"parked_class": c, "events": n, "total_ms": round(park_ms_by_class[c], 3)}
+        for c, n in park_by_class.most_common(10)
+    ]
+
     # GC summary
     gc_pause_sum_ms = 0.0
     gc_longest_ms = 0.0
@@ -339,11 +370,16 @@ def parse_jfr(jfr_path: pathlib.Path) -> dict[str, Any]:
         "top_region_thread_methods": top_region_cpu_list,
         "allocation_samples_total": len(alloc_events),
         "allocation_sampled_mib_total": round(total_alloc_weight / (1024.0 * 1024.0), 3),
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
         "top_allocated_classes": top_alloc_list,
         "monitor_enter_events_total": len(mon_events),
         "monitor_enter_total_ms": round(total_mon_ms, 3),
         "top_contended_monitors": top_mon_list,
         "tracked_upstream_monitor_hotspots": tracked_hotspots,
+        "thread_park_events_total": len(park_events),
+        "thread_park_total_ms": round(total_park_ms, 3),
+        "top_parked_classes": top_park_list,
+        "tracked_upstream_park_hotspots": tracked_park_hotspots,
         "gc_events_count": len(gc_events),
         "gc_sum_of_pauses_ms": round(gc_pause_sum_ms, 3),
         "gc_longest_pause_ms": round(gc_longest_ms, 3),
@@ -379,6 +415,7 @@ def cmd_parse_session(args: argparse.Namespace) -> None:
           f"tps_mean={console_data['steady_state_lowest_tps_mean']} "
           f"jfr_exec={jfr_data['execution_samples_total']} "
           f"hotcoco_samples={jfr_data['hotcoco_verify_frame_samples']} "
+          f"parks={jfr_data['thread_park_events_total']} "
           f"rss_peak_mib={rss_data['rss_mib_peak']}")
 
 
@@ -410,6 +447,7 @@ def summarize_group(sessions: list[dict[str, Any]]) -> dict[str, Any]:
         "jfr_hotcoco_frame_samples_total": sum(s["jfr_steady_state"]["hotcoco_verify_frame_samples"] for s in sessions),
         "jfr_alloc_sampled_mib_mean": mean_or_none([s["jfr_steady_state"]["allocation_sampled_mib_total"] for s in sessions]),
         "jfr_monitor_enter_events_total": sum(s["jfr_steady_state"]["monitor_enter_events_total"] for s in sessions),
+        "jfr_thread_park_events_total": sum(s["jfr_steady_state"]["thread_park_events_total"] for s in sessions),
         "jfr_gc_sum_of_pauses_ms_mean": mean_or_none([s["jfr_steady_state"]["gc_sum_of_pauses_ms"] for s in sessions]),
         "jfr_gc_longest_pause_ms_max": max(s["jfr_steady_state"]["gc_longest_pause_ms"] for s in sessions),
         "error_lines_total": sum(s["console"]["error_lines"] for s in sessions),
@@ -443,7 +481,7 @@ def cmd_aggregate(args: argparse.Namespace) -> None:
     for wl in ("idle", "load"):
         u = summaries[f"U_{wl}"]
         t = summaries[f"T_{wl}"]
-        comparisons[wl] = {
+        entry: dict[str, Any] = {
             "u_summary": u,
             "t_summary": t,
             "t_minus_u_boot_seconds": delta(t["boot_seconds_mean"], u["boot_seconds_mean"]),
@@ -451,17 +489,41 @@ def cmd_aggregate(args: argparse.Namespace) -> None:
             "t_minus_u_mspt_mean": delta(t["steady_state_mspt_mean"], u["steady_state_mspt_mean"]),
             "t_minus_u_lowest_tps_mean": delta(t["steady_state_lowest_tps_mean"], u["steady_state_lowest_tps_mean"]),
             "t_minus_u_rss_peak_mib": delta(t["rss_mib_peak_mean"], u["rss_mib_peak_mean"]),
-            "t_minus_u_alloc_sampled_mib": delta(t["jfr_alloc_sampled_mib_mean"], u["jfr_alloc_sampled_mib_mean"]),
+            "t_minus_u_alloc_sampled_weight_mib": delta(t["jfr_alloc_sampled_mib_mean"], u["jfr_alloc_sampled_mib_mean"]),
             "t_minus_u_gc_pause_ms": delta(t["jfr_gc_sum_of_pauses_ms_mean"], u["jfr_gc_sum_of_pauses_ms_mean"]),
             "t_hotcoco_verify_frame_samples_total": t["jfr_hotcoco_frame_samples_total"],
             "u_hotcoco_verify_frame_samples_total": u["jfr_hotcoco_frame_samples_total"],
         }
+        if wl == "load":
+            u_polls = [s["console"]["steady_state_mspt_samples"] for s in by_bucket["U_load"]]
+            t_polls = [s["console"]["steady_state_mspt_samples"] for s in by_bucket["T_load"]]
+            if u_polls and t_polls and len(u_polls[0]) == len(t_polls[0]):
+                n_polls = len(u_polls[0])
+                u_trend = [round(statistics.mean(p[i] for p in u_polls), 3) for i in range(n_polls)]
+                t_trend = [round(statistics.mean(p[i] for p in t_polls), 3) for i in range(n_polls)]
+                d_trend = [round(t_trend[i] - u_trend[i], 3) for i in range(n_polls)]
+                entry["short_window_per_poll_mspt_trend"] = {
+                    "poll_offsets_seconds": [6, 12, 18][:n_polls],
+                    "u_per_poll_mean_ms": u_trend,
+                    "t_per_poll_mean_ms": t_trend,
+                    "t_minus_u_per_poll_ms": d_trend,
+                    "overlapping_15s_tps_window_note": (
+                        "Folia /tps reports a 15-second rolling window polled at 6s/12s/18s after a 6s settle; "
+                        "the downward MSPT curve reflects post-setup decay across overlapping windows with both "
+                        "test plugins loaded (hotcoco.phase0b.config unset). Treat as short-window observation "
+                        "delta rather than converged steady-state or active fixture overhead."
+                    ),
+                }
+        comparisons[wl] = entry
 
-    # Aggregate tracked upstream monitor hotspots across all sessions
+    # Aggregate tracked upstream monitor & park hotspots across all sessions
     upstream_hotspots_total = {
         "PoiManager_villageDistanceTracker_530": {"events": 0, "total_ms": 0.0},
         "ThreadedRegionizer_291": {"events": 0, "total_ms": 0.0},
         "RegionFileStorage": {"events": 0, "total_ms": 0.0},
+    }
+    upstream_park_hotspots_total = {
+        "ThreadedRegionizer_StampedLock_291": {"events": 0, "total_ms": 0.0},
     }
     for s in sessions:
         th = s["jfr_steady_state"]["tracked_upstream_monitor_hotspots"]
@@ -469,6 +531,12 @@ def cmd_aggregate(args: argparse.Namespace) -> None:
             upstream_hotspots_total[k]["events"] += th[k]["events"]
             upstream_hotspots_total[k]["total_ms"] = round(
                 upstream_hotspots_total[k]["total_ms"] + th[k]["total_ms"], 3
+            )
+        tp = s["jfr_steady_state"]["tracked_upstream_park_hotspots"]
+        for k in upstream_park_hotspots_total:
+            upstream_park_hotspots_total[k]["events"] += tp[k]["events"]
+            upstream_park_hotspots_total[k]["total_ms"] = round(
+                upstream_park_hotspots_total[k]["total_ms"] + tp[k]["total_ms"], 3
             )
 
     u_outer_set = sorted({s["u_outer_sha256"] for s in sessions})
@@ -486,16 +554,36 @@ def cmd_aggregate(args: argparse.Namespace) -> None:
         },
         "capacity_disclaimer": (
             "Measured on a 2-vCPU / 7.8 GiB single-sandbox Linux VM where Folia's default "
-            "TickRegions.getTickThreads() selects 1 tick thread. Quantifies local U vs T "
-            "observer overhead and single-sandbox hotspots ONLY; MUST NOT be used as a substitute "
-            "for 100/200/300-player multi-region capacity or 44-thread PoiManager contention claims."
+            "TickRegions.getTickThreads() selects 1 tick thread. Reports short-window U vs T "
+            "observation deltas (with both test plugins loaded and hotcoco.phase0b.config unset) "
+            "and single-sandbox hotspots ONLY; MUST NOT be used as a substitute for 100/200/300-player "
+            "multi-region capacity or 44-thread PoiManager/StampedLock contention claims."
         ),
+        "measurement_methodology_notes": {
+            "short_window_tps_overlap": (
+                "Folia /tps computes a 15-second rolling window (0001-Region-Threading-Base.patch L6394-6403) "
+                "polled every 6 seconds (t=6s, 12s, 18s after 6s settle), causing overlapping windows and "
+                "downward post-setup decay; T sessions load both test plugins with hotcoco.phase0b.config unset."
+            ),
+            "jfr_allocation_sample_weight_caveat": (
+                "OpenJDK 25u jdk.ObjectAllocationSample weight uses per-thread cumulative allocation delta "
+                "(jfrObjectAllocationSample.cpp), so pre-recording allocations can enter the first sample weight. "
+                "Recorded deltas reflect JFR sampled allocation weight only, NOT exact steady-state allocation growth."
+            ),
+            "monitor_vs_stampedlock_park_caveat": (
+                "jdk.JavaMonitorEnter only captures synchronized monitors (e.g. PoiManager #530), whereas "
+                "StampedLock (ThreadedRegionizer #291) parks via Unsafe.park (jdk.ThreadPark). Both events are "
+                "parsed, and 0 JavaMonitorEnter events NEVER proves StampedLock contention is zero; furthermore, "
+                "a 1-tick-thread 2-vCPU host cannot reproduce multi-thread contention."
+            ),
+        },
         "alternating_execution_order": [s["session_id"] for s in sessions],
         "session_count": len(sessions),
         "u_outer_sha256_unique": u_outer_set,
         "u_inner_sha256_unique": u_inner_set,
         "comparisons": comparisons,
         "tracked_upstream_monitor_hotspots_total": upstream_hotspots_total,
+        "tracked_upstream_park_hotspots_total": upstream_park_hotspots_total,
         "sessions": sessions,
     }
 

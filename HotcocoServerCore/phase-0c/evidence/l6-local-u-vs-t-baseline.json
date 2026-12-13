@@ -8,7 +8,12 @@
     "jvm_flags": "-Xms1024m -Xmx1024m -XX:+UseG1GC",
     "folia_default_tick_threads_on_host": 1
   },
-  "capacity_disclaimer": "Measured on a 2-vCPU / 7.8 GiB single-sandbox Linux VM where Folia's default TickRegions.getTickThreads() selects 1 tick thread. Quantifies local U vs T observer overhead and single-sandbox hotspots ONLY; MUST NOT be used as a substitute for 100/200/300-player multi-region capacity or 44-thread PoiManager contention claims.",
+  "capacity_disclaimer": "Measured on a 2-vCPU / 7.8 GiB single-sandbox Linux VM where Folia's default TickRegions.getTickThreads() selects 1 tick thread. Reports short-window U vs T observation deltas (with both test plugins loaded and hotcoco.phase0b.config unset) and single-sandbox hotspots ONLY; MUST NOT be used as a substitute for 100/200/300-player multi-region capacity or 44-thread PoiManager/StampedLock contention claims.",
+  "measurement_methodology_notes": {
+    "short_window_tps_overlap": "Folia /tps computes a 15-second rolling window (0001-Region-Threading-Base.patch L6394-6403) polled every 6 seconds (t=6s, 12s, 18s after 6s settle), causing overlapping windows and downward post-setup decay; T sessions load both test plugins with hotcoco.phase0b.config unset.",
+    "jfr_allocation_sample_weight_caveat": "OpenJDK 25u jdk.ObjectAllocationSample weight uses per-thread cumulative allocation delta (jfrObjectAllocationSample.cpp), so pre-recording allocations can enter the first sample weight. Recorded deltas reflect JFR sampled allocation weight only, NOT exact steady-state allocation growth.",
+    "monitor_vs_stampedlock_park_caveat": "jdk.JavaMonitorEnter only captures synchronized monitors (e.g. PoiManager #530), whereas StampedLock (ThreadedRegionizer #291) parks via Unsafe.park (jdk.ThreadPark). Both events are parsed, and 0 JavaMonitorEnter events NEVER proves StampedLock contention is zero; furthermore, a 1-tick-thread 2-vCPU host cannot reproduce multi-thread contention."
+  },
   "alternating_execution_order": [
     "U_idle_1",
     "T_idle_1",
@@ -47,6 +52,7 @@
         "jfr_hotcoco_frame_samples_total": 0,
         "jfr_alloc_sampled_mib_mean": 74.927,
         "jfr_monitor_enter_events_total": 0,
+        "jfr_thread_park_events_total": 1502,
         "jfr_gc_sum_of_pauses_ms_mean": 0.0,
         "jfr_gc_longest_pause_ms_max": 0.0,
         "error_lines_total": 0,
@@ -72,6 +78,7 @@
         "jfr_hotcoco_frame_samples_total": 0,
         "jfr_alloc_sampled_mib_mean": 74.407,
         "jfr_monitor_enter_events_total": 0,
+        "jfr_thread_park_events_total": 1509,
         "jfr_gc_sum_of_pauses_ms_mean": 0.0,
         "jfr_gc_longest_pause_ms_max": 0.0,
         "error_lines_total": 0,
@@ -83,7 +90,7 @@
       "t_minus_u_mspt_mean": null,
       "t_minus_u_lowest_tps_mean": 0.0,
       "t_minus_u_rss_peak_mib": 0.945,
-      "t_minus_u_alloc_sampled_mib": -0.52,
+      "t_minus_u_alloc_sampled_weight_mib": -0.52,
       "t_minus_u_gc_pause_ms": 0.0,
       "t_hotcoco_verify_frame_samples_total": 0,
       "u_hotcoco_verify_frame_samples_total": 0
@@ -108,6 +115,7 @@
         "jfr_hotcoco_frame_samples_total": 0,
         "jfr_alloc_sampled_mib_mean": 502.705,
         "jfr_monitor_enter_events_total": 0,
+        "jfr_thread_park_events_total": 1497,
         "jfr_gc_sum_of_pauses_ms_mean": 0.0,
         "jfr_gc_longest_pause_ms_max": 0.0,
         "error_lines_total": 0,
@@ -133,6 +141,7 @@
         "jfr_hotcoco_frame_samples_total": 2,
         "jfr_alloc_sampled_mib_mean": 507.957,
         "jfr_monitor_enter_events_total": 2,
+        "jfr_thread_park_events_total": 2254,
         "jfr_gc_sum_of_pauses_ms_mean": 0.0,
         "jfr_gc_longest_pause_ms_max": 0.0,
         "error_lines_total": 0,
@@ -144,10 +153,33 @@
       "t_minus_u_mspt_mean": 0.253,
       "t_minus_u_lowest_tps_mean": 0.015,
       "t_minus_u_rss_peak_mib": -33.42,
-      "t_minus_u_alloc_sampled_mib": 5.252,
+      "t_minus_u_alloc_sampled_weight_mib": 5.252,
       "t_minus_u_gc_pause_ms": 0.0,
       "t_hotcoco_verify_frame_samples_total": 2,
-      "u_hotcoco_verify_frame_samples_total": 0
+      "u_hotcoco_verify_frame_samples_total": 0,
+      "short_window_per_poll_mspt_trend": {
+        "poll_offsets_seconds": [
+          6,
+          12,
+          18
+        ],
+        "u_per_poll_mean_ms": [
+          8.485,
+          4.355,
+          2.715
+        ],
+        "t_per_poll_mean_ms": [
+          8.84,
+          4.55,
+          2.925
+        ],
+        "t_minus_u_per_poll_ms": [
+          0.355,
+          0.195,
+          0.21
+        ],
+        "overlapping_15s_tps_window_note": "Folia /tps reports a 15-second rolling window polled at 6s/12s/18s after a 6s settle; the downward MSPT curve reflects post-setup decay across overlapping windows with both test plugins loaded (hotcoco.phase0b.config unset). Treat as short-window observation delta rather than converged steady-state or active fixture overhead."
+      }
     }
   },
   "tracked_upstream_monitor_hotspots_total": {
@@ -160,6 +192,12 @@
       "total_ms": 0.0
     },
     "RegionFileStorage": {
+      "events": 0,
+      "total_ms": 0.0
+    }
+  },
+  "tracked_upstream_park_hotspots_total": {
+    "ThreadedRegionizer_StampedLock_291": {
       "events": 0,
       "total_ms": 0.0
     }
@@ -317,6 +355,7 @@
         ],
         "allocation_samples_total": 21,
         "allocation_sampled_mib_total": 75.017,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
         "top_allocated_classes": [
           {
             "class": "java.lang.Integer",
@@ -380,6 +419,26 @@
             "total_ms": 0.0
           },
           "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 753,
+        "thread_park_total_ms": 61416.309,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 749,
+            "total_ms": 37166.423
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24249.886
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
             "events": 0,
             "total_ms": 0.0
           }
@@ -533,6 +592,7 @@
         ],
         "allocation_samples_total": 15,
         "allocation_sampled_mib_total": 74.3,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
         "top_allocated_classes": [
           {
             "class": "[B",
@@ -584,6 +644,26 @@
             "total_ms": 0.0
           },
           "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 753,
+        "thread_park_total_ms": 61474.783,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 749,
+            "total_ms": 37235.82
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24238.963
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
             "events": 0,
             "total_ms": 0.0
           }
@@ -752,6 +832,7 @@
         ],
         "allocation_samples_total": 21,
         "allocation_sampled_mib_total": 74.514,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
         "top_allocated_classes": [
           {
             "class": "io.papermc.paper.threadedregions.FoliaWatchdogThread$RunningTick",
@@ -821,6 +902,26 @@
             "total_ms": 0.0
           },
           "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 756,
+        "thread_park_total_ms": 61704.684,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 752,
+            "total_ms": 37367.375
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24337.308
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
             "events": 0,
             "total_ms": 0.0
           }
@@ -969,6 +1070,7 @@
         ],
         "allocation_samples_total": 17,
         "allocation_sampled_mib_total": 74.836,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
         "top_allocated_classes": [
           {
             "class": "[I",
@@ -1014,6 +1116,26 @@
             "total_ms": 0.0
           },
           "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 749,
+        "thread_park_total_ms": 61156.199,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 745,
+            "total_ms": 36932.17
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24224.029
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
             "events": 0,
             "total_ms": 0.0
           }
@@ -1233,6 +1355,7 @@
         ],
         "allocation_samples_total": 172,
         "allocation_sampled_mib_total": 504.807,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
         "top_allocated_classes": [
           {
             "class": "java.util.HashMap$Node",
@@ -1308,6 +1431,26 @@
             "total_ms": 0.0
           },
           "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 747,
+        "thread_park_total_ms": 53757.478,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 743,
+            "total_ms": 29520.623
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24236.854
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
             "events": 0,
             "total_ms": 0.0
           }
@@ -1527,6 +1670,7 @@
         ],
         "allocation_samples_total": 330,
         "allocation_sampled_mib_total": 511.455,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
         "top_allocated_classes": [
           {
             "class": "[Ljava.lang.Object;",
@@ -1608,6 +1752,26 @@
             "total_ms": 0.0
           },
           "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 754,
+        "thread_park_total_ms": 55526.045,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 750,
+            "total_ms": 31278.588
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24247.458
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
             "events": 0,
             "total_ms": 0.0
           }
@@ -1827,6 +1991,7 @@
         ],
         "allocation_samples_total": 173,
         "allocation_sampled_mib_total": 504.46,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
         "top_allocated_classes": [
           {
             "class": "[J",
@@ -1902,6 +2067,26 @@
             "total_ms": 0.0
           },
           "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 1500,
+        "thread_park_total_ms": 59210.17,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 1496,
+            "total_ms": 34948.527
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24261.643
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
             "events": 0,
             "total_ms": 0.0
           }
@@ -2121,6 +2306,7 @@
         ],
         "allocation_samples_total": 162,
         "allocation_sampled_mib_total": 500.603,
+        "allocation_weight_semantics_note": "Sum of jdk.ObjectAllocationSample weight (OpenJDK thread-cumulative delta; pre-recording allocation can enter first sample weight).",
         "top_allocated_classes": [
           {
             "class": "net.minecraft.core.BlockPos",
@@ -2196,6 +2382,26 @@
             "total_ms": 0.0
           },
           "RegionFileStorage": {
+            "events": 0,
+            "total_ms": 0.0
+          }
+        },
+        "thread_park_events_total": 750,
+        "thread_park_total_ms": 59350.647,
+        "top_parked_classes": [
+          {
+            "parked_class": "ca.spottedleaf.concurrentutil.scheduler.EDFSchedulerThreadPool$TickThreadRunner$TickThreadRunnerState",
+            "events": 746,
+            "total_ms": 35094.631
+          },
+          {
+            "parked_class": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+            "events": 4,
+            "total_ms": 24256.017
+          }
+        ],
+        "tracked_upstream_park_hotspots": {
+          "ThreadedRegionizer_StampedLock_291": {
             "events": 0,
             "total_ms": 0.0
           }

@@ -341,114 +341,288 @@ public final class Phase0CL5ConcurrencySuite {
     private enum RegionLifecycleState { READY, STATE_TRANSIENT }
 
     private static final class TopologyChunkCell {
+        private final ReentrantLock topologyCommitLock = new ReentrantLock();
         private volatile RegionLifecycleState state = RegionLifecycleState.READY;
         private volatile String ownerRegion = "R1";
         private volatile long generation = 1L;
         private final AtomicInteger committedValue = new AtomicInteger(0);
         private final AtomicInteger staleWrites = new AtomicInteger(0);
-        private final AtomicInteger staleRejections = new AtomicInteger(0);
         private final AtomicInteger transientRejections = new AtomicInteger(0);
+        private final AtomicInteger wrongOwnerRejections = new AtomicInteger(0);
+        private final AtomicInteger staleGenRejections = new AtomicInteger(0);
+        private final AtomicInteger crossGenCommits = new AtomicInteger(0);
+
+        long currentGeneration() {
+            topologyCommitLock.lock();
+            try {
+                return generation;
+            } finally {
+                topologyCommitLock.unlock();
+            }
+        }
+
+        String currentOwner() {
+            topologyCommitLock.lock();
+            try {
+                return ownerRegion;
+            } finally {
+                topologyCommitLock.unlock();
+            }
+        }
 
         void beginHandoff() {
-            state = RegionLifecycleState.STATE_TRANSIENT;
+            topologyCommitLock.lock();
+            try {
+                state = RegionLifecycleState.STATE_TRANSIENT;
+            } finally {
+                topologyCommitLock.unlock();
+            }
         }
 
         void completeHandoff(String newOwner) {
-            ownerRegion = newOwner;
-            generation++;
-            state = RegionLifecycleState.READY;
-        }
-
-        void writeUnfenced(int delta, long capturedGen, String capturedOwner) {
-            if (capturedGen != generation || !Objects.equals(capturedOwner, ownerRegion)
-                || state == RegionLifecycleState.STATE_TRANSIENT) {
-                staleWrites.incrementAndGet();
+            topologyCommitLock.lock();
+            try {
+                ownerRegion = newOwner;
+                generation++;
+                state = RegionLifecycleState.READY;
+            } finally {
+                topologyCommitLock.unlock();
             }
-            committedValue.addAndGet(delta);
         }
 
-        boolean writeFenced(int delta, long capturedGen, String callerRegion) {
+        /** Non-atomic check-then-commit (broken): allows pause/resume TOCTOU cross-generation write! */
+        boolean writeNonAtomicToctou(
+            int delta, long capturedGen, String callerRegion,
+            CountDownLatch pausedAfterCheck, CountDownLatch resumeBeforeCommit
+        ) {
             if (state == RegionLifecycleState.STATE_TRANSIENT) {
-                transientRejections.incrementAndGet();
                 return false;
             }
             if (capturedGen != generation || !Objects.equals(callerRegion, ownerRegion)) {
-                staleRejections.incrementAndGet();
                 return false;
             }
-            committedValue.addAndGet(delta);
-            return true;
+            if (pausedAfterCheck != null) {
+                pausedAfterCheck.countDown();
+            }
+            if (resumeBeforeCommit != null) {
+                awaitQuietly(resumeBeforeCommit);
+            }
+            // Observe actual state at commit instant (under lock for exact audit)
+            topologyCommitLock.lock();
+            try {
+                if (state == RegionLifecycleState.STATE_TRANSIENT
+                    || capturedGen != generation
+                    || !Objects.equals(callerRegion, ownerRegion)) {
+                    crossGenCommits.incrementAndGet();
+                    staleWrites.incrementAndGet();
+                }
+                committedValue.addAndGet(delta);
+                return true;
+            } finally {
+                topologyCommitLock.unlock();
+            }
+        }
+
+        void writeUnfenced(int delta, long capturedGen, String capturedOwner) {
+            topologyCommitLock.lock();
+            try {
+                if (capturedGen != generation || !Objects.equals(capturedOwner, ownerRegion)
+                    || state == RegionLifecycleState.STATE_TRANSIENT) {
+                    staleWrites.incrementAndGet();
+                }
+                committedValue.addAndGet(delta);
+            } finally {
+                topologyCommitLock.unlock();
+            }
+        }
+
+        /**
+         * Atomic serialized check + commit under topologyCommitLock:
+         * handoff (beginHandoff/completeHandoff) CANNOT interleave between guard and commit.
+         */
+        boolean writeFenced(int delta, long capturedGen, String callerRegion) {
+            topologyCommitLock.lock();
+            try {
+                if (state == RegionLifecycleState.STATE_TRANSIENT) {
+                    transientRejections.incrementAndGet();
+                    return false;
+                }
+                if (!Objects.equals(callerRegion, ownerRegion)) {
+                    wrongOwnerRejections.incrementAndGet();
+                    return false;
+                }
+                if (capturedGen != generation) {
+                    staleGenRejections.incrementAndGet();
+                    return false;
+                }
+                // Guaranteed atomic with guard: generation & owner cannot have shifted here.
+                committedValue.addAndGet(delta);
+                return true;
+            } finally {
+                topologyCommitLock.unlock();
+            }
         }
     }
 
-    private static ScenarioOutcome runL502(boolean sabotage) {
-        // Broken negative control: unfenced callback writes during STATE_TRANSIENT and after gen+1 handoff
+    private static ScenarioOutcome runL502(boolean sabotage) throws Exception {
+        // Broken negative control:
+        // (a) Unfenced writes during STATE_TRANSIENT and after handoff
         TopologyChunkCell brokenCell = new TopologyChunkCell();
-        long capturedGen = brokenCell.generation;
-        String capturedOwner = brokenCell.ownerRegion;
+        long capturedGen = brokenCell.currentGeneration();
+        String capturedOwner = brokenCell.currentOwner();
         brokenCell.beginHandoff();
         brokenCell.writeUnfenced(10, capturedGen, capturedOwner); // during STATE_TRANSIENT
         brokenCell.completeHandoff("R2");
         brokenCell.writeUnfenced(20, capturedGen, capturedOwner); // stale gen=1 on R1 after move to R2
-        boolean brokenCaught = brokenCell.staleWrites.get() == 2 && brokenCell.committedValue.get() == 30;
+
+        // (b) Real two-thread TOCTOU cross-generation commit window on non-atomic check-then-commit
+        TopologyChunkCell toctouCell = new TopologyChunkCell();
+        CountDownLatch pausedAfterCheck = new CountDownLatch(1);
+        CountDownLatch resumeBeforeCommit = new CountDownLatch(1);
+        AtomicBoolean toctouAccepted = new AtomicBoolean(false);
+        Thread staleWriter = new Thread(() -> {
+            toctouAccepted.set(toctouCell.writeNonAtomicToctou(
+                7, 1L, "R1", pausedAfterCheck, resumeBeforeCommit));
+        }, "l502-toctou-stale");
+        staleWriter.start();
+        pausedAfterCheck.await(2, TimeUnit.SECONDS);
+        toctouCell.beginHandoff();
+        toctouCell.completeHandoff("R2"); // now gen=2, owner=R2!
+        resumeBeforeCommit.countDown();
+        staleWriter.join(2000);
+
+        boolean toctouReproduced =
+            toctouAccepted.get()
+                && toctouCell.committedValue.get() == 7
+                && toctouCell.crossGenCommits.get() == 1;
+        boolean brokenCaught =
+            brokenCell.staleWrites.get() == 2
+                && brokenCell.committedValue.get() == 30
+                && toctouReproduced;
         Map<String, Object> broken = new LinkedHashMap<>();
         broken.put("caught", brokenCaught);
         broken.put("stale_or_transient_writes_observed", brokenCell.staleWrites.get());
         broken.put("corrupted_committed_value", brokenCell.committedValue.get());
+        broken.put("toctou_cross_gen_commit_reproduced", toctouReproduced);
+        broken.put("toctou_corrupted_value", toctouCell.committedValue.get());
 
-        // Safe positive contract: 50 split/merge handoff cycles with strict STATE_TRANSIENT + gen fencing
+        // Safe positive contract:
+        // 1. Orthogonal single-guard rejections (STATE_TRANSIENT only, wrong-owner only with valid gen,
+        //    and R1->R2->R1 ABA same-owner stale-generation only)
+        // 2. Concurrent handoff-vs-commit race proving atomic serialization (0 cross-gen commits)
         TopologyChunkCell safeCell = new TopologyChunkCell();
-        int cycles = 50;
+        int cycles = 25;
         int freshCommits = 0;
+        int abaRejectionsVerified = 0;
+        int wrongOwnerVerified = 0;
+        int transientVerified = 0;
+
         for (int c = 0; c < cycles; c++) {
-            long oldGen = safeCell.generation;
-            String oldOwner = safeCell.ownerRegion;
-            String nextOwner = oldOwner.equals("R1") ? "R2" : "R1";
+            long genBeforeR1 = safeCell.currentGeneration();
+            String ownerBefore = safeCell.currentOwner(); // "R1"
 
+            // Step 1: Enter STATE_TRANSIENT; valid owner & valid gen, ONLY state is transient -> MUST reject
             safeCell.beginHandoff();
-            // Attempt during STATE_TRANSIENT MUST be blocked
-            boolean duringTransientAccepted = sabotage
-                ? acceptUnfenced(safeCell, 5, oldGen, oldOwner)
-                : safeCell.writeFenced(5, oldGen, oldOwner);
-            if (duringTransientAccepted) {
-                break;
+            if (!safeCell.writeFenced(5, genBeforeR1, ownerBefore)) {
+                transientVerified++;
             }
 
-            safeCell.completeHandoff(nextOwner);
-            // Attempt with stale generation MUST be rejected
-            boolean staleAccepted = sabotage
-                ? acceptUnfenced(safeCell, 5, oldGen, oldOwner)
-                : safeCell.writeFenced(5, oldGen, oldOwner);
-            if (staleAccepted) {
-                break;
+            // Step 2: Complete handoff R1 -> R2 (gen = genBeforeR1 + 1)
+            safeCell.completeHandoff("R2");
+            long genAtR2 = safeCell.currentGeneration();
+            // Wrong-owner-ONLY test: state==READY AND generation==genAtR2 (valid!), ONLY callerRegion=="R1" != "R2"
+            if (!safeCell.writeFenced(5, genAtR2, "R1")) {
+                wrongOwnerVerified++;
+            }
+            // Valid R2 commit succeeds
+            if (safeCell.writeFenced(1, genAtR2, "R2")) {
+                freshCommits++;
             }
 
-            // Fresh generation on new owner MUST succeed
-            if (safeCell.writeFenced(1, safeCell.generation, nextOwner)) {
+            // Step 3: Complete ABA handoff R2 -> R1 (gen = genBeforeR1 + 2, owner BACK to "R1"!)
+            safeCell.beginHandoff();
+            safeCell.completeHandoff("R1");
+            long genBackAtR1 = safeCell.currentGeneration();
+            // Stale-gen-ONLY ABA test: state==READY AND callerRegion=="R1" (matches current owner!),
+            // ONLY capturedGen==genBeforeR1 != genBackAtR1 -> MUST reject!
+            if (!safeCell.writeFenced(5, genBeforeR1, "R1")) {
+                abaRejectionsVerified++;
+            }
+            // Valid R1 commit at new generation succeeds
+            if (safeCell.writeFenced(1, genBackAtR1, "R1")) {
                 freshCommits++;
             }
         }
+
+        // Step 4: Concurrent handoff vs commit race (sabotage switches to non-atomic TOCTOU!)
+        TopologyChunkCell raceCell = new TopologyChunkCell();
+        int expectedRaceCommits;
+        if (sabotage) {
+            CountDownLatch p = new CountDownLatch(1);
+            CountDownLatch r = new CountDownLatch(1);
+            Thread sabT = new Thread(() -> raceCell.writeNonAtomicToctou(7, 1L, "R1", p, r), "l502-sab");
+            sabT.start();
+            p.await(2, TimeUnit.SECONDS);
+            raceCell.beginHandoff();
+            raceCell.completeHandoff("R2");
+            r.countDown();
+            sabT.join(2000);
+            expectedRaceCommits = 0;
+        } else {
+            AtomicInteger raceAccepted = new AtomicInteger(0);
+            AtomicBoolean stopRacer = new AtomicBoolean(false);
+            Thread handoffThread = new Thread(() -> {
+                for (int i = 0; i < 60; i++) {
+                    raceCell.beginHandoff();
+                    raceCell.completeHandoff((i % 2 == 0) ? "R2" : "R1");
+                    Thread.yield();
+                }
+                stopRacer.set(true);
+            }, "l502-race-handoff");
+            Thread writerThread = new Thread(() -> {
+                while (!stopRacer.get()) {
+                    long g = raceCell.currentGeneration();
+                    String o = raceCell.currentOwner();
+                    if (raceCell.writeFenced(1, g, o)) {
+                        raceAccepted.incrementAndGet();
+                    }
+                }
+            }, "l502-race-writer");
+            handoffThread.start();
+            writerThread.start();
+            handoffThread.join(3000);
+            writerThread.join(3000);
+            expectedRaceCommits = raceAccepted.get();
+        }
+
+        boolean raceOk =
+            raceCell.crossGenCommits.get() == 0
+                && raceCell.staleWrites.get() == 0
+                && raceCell.committedValue.get() == expectedRaceCommits;
+
         boolean safePassed =
-            freshCommits == cycles
-                && safeCell.committedValue.get() == cycles
-                && safeCell.staleWrites.get() == 0
+            freshCommits == cycles * 2
+                && safeCell.committedValue.get() == cycles * 2
+                && transientVerified == cycles
+                && wrongOwnerVerified == cycles
+                && abaRejectionsVerified == cycles
                 && safeCell.transientRejections.get() == cycles
-                && safeCell.staleRejections.get() == cycles;
+                && safeCell.wrongOwnerRejections.get() == cycles
+                && safeCell.staleGenRejections.get() == cycles
+                && safeCell.staleWrites.get() == 0
+                && raceOk;
 
         Map<String, Object> safe = new LinkedHashMap<>();
         safe.put("passed", safePassed);
-        safe.put("handoff_cycles", cycles);
+        safe.put("aba_handoff_cycles", cycles);
         safe.put("fresh_commits", freshCommits);
         safe.put("transient_rejections", safeCell.transientRejections.get());
-        safe.put("stale_generation_rejections", safeCell.staleRejections.get());
-        safe.put("stale_writes", safeCell.staleWrites.get());
+        safe.put("wrong_owner_only_rejections", safeCell.wrongOwnerRejections.get());
+        safe.put("aba_same_owner_stale_generation_rejections", safeCell.staleGenRejections.get());
+        safe.put("concurrent_race_cross_gen_commits", raceCell.crossGenCommits.get());
+        safe.put("stale_writes", safeCell.staleWrites.get() + raceCell.staleWrites.get());
         safe.put("final_value", safeCell.committedValue.get());
         return new ScenarioOutcome(brokenCaught, broken, safePassed, safe);
-    }
-
-    private static boolean acceptUnfenced(TopologyChunkCell cell, int delta, long gen, String owner) {
-        cell.writeUnfenced(delta, gen, owner);
-        return true;
     }
 
     // =========================================================================
@@ -938,9 +1112,13 @@ public final class Phase0CL5ConcurrencySuite {
         broken.put("cleanly_interrupted_and_joined", dl.cleanlyCleanedUp);
 
         // Safe positive contract: Plan -> Dispatch -> Cancel coordinator (zero cross-region lock nesting!)
+        // Verifies BOTH per-region net balances (R1 == +10, R2 == -10 for fixed 200-plan schedule)
+        // AND per-token terminal state (190 COMMITTED_AT_DST + 10 COMPENSATED_AT_SRC, 0 invalid).
         // Explicitly documents that multi-owner independent acks do NOT claim cross-region atomicity.
         RegionRuntime rt = new RegionRuntime("R1", "R2");
         Set<String> appliedTokens = ConcurrentHashMap.newKeySet();
+        Map<String, String> tokenFinalState = new ConcurrentHashMap<>();
+        Map<String, String> tokenCreditedRegion = new ConcurrentHashMap<>();
         AtomicInteger r1Net = new AtomicInteger(0);
         AtomicInteger r2Net = new AtomicInteger(0);
         AtomicInteger compensatedCancels = new AtomicInteger(0);
@@ -949,7 +1127,8 @@ public final class Phase0CL5ConcurrencySuite {
 
         try {
             if (sabotage) {
-                // Sabotage: try nesting two plugin locks in reverse order without Plan-Dispatch!
+                // Sabotage: credit back to src instead of dst (preserves total sum==0, violates R1=+10/R2=-10 & token dst!)
+                // AND test reverse AB-BA guard failure
                 ReentrantLock a = new ReentrantLock();
                 ReentrantLock b = new ReentrantLock();
                 DeadlockResult sabDl = reproduceTwoThreadAbBa("l507-sab-1", "l507-sab-2", a, b);
@@ -978,6 +1157,8 @@ public final class Phase0CL5ConcurrencySuite {
                         }
                         if (appliedTokens.add(token + ":credit")) {
                             (dst.equals("R1") ? r1Net : r2Net).addAndGet(1);
+                            tokenCreditedRegion.put(token, dst);
+                            tokenFinalState.put(token, "COMMITTED_AT_DST");
                         }
                     })).handle((v, ex) -> {
                         if (ex != null) {
@@ -985,6 +1166,7 @@ public final class Phase0CL5ConcurrencySuite {
                                 if (appliedTokens.add(token + ":compensate")) {
                                     (src.equals("R1") ? r1Net : r2Net).addAndGet(1);
                                     compensatedCancels.incrementAndGet();
+                                    tokenFinalState.put(token, "COMPENSATED_AT_SRC");
                                 }
                             });
                         }
@@ -998,17 +1180,68 @@ public final class Phase0CL5ConcurrencySuite {
             rt.close();
         }
 
+        // Audit every single token's final state & credited region against the exact fixed schedule
+        int committedTokens = 0;
+        int compensatedTokens = 0;
+        int invalidTokenStates = 0;
+        for (int i = 0; i < transfers; i++) {
+            String src = (i % 2 == 0) ? "R1" : "R2";
+            String dst = (i % 2 == 0) ? "R2" : "R1";
+            String token = "plan-" + i;
+            boolean expectCancel = (i % 20 == 0);
+            String st = tokenFinalState.get(token);
+            String credited = tokenCreditedRegion.get(token);
+            if (expectCancel) {
+                if ("COMPENSATED_AT_SRC".equals(st) && credited == null
+                    && appliedTokens.contains(token + ":debit")
+                    && appliedTokens.contains(token + ":compensate")
+                    && !appliedTokens.contains(token + ":credit")) {
+                    compensatedTokens++;
+                } else {
+                    invalidTokenStates++;
+                }
+            } else {
+                if ("COMMITTED_AT_DST".equals(st) && dst.equals(credited) && !src.equals(credited)
+                    && appliedTokens.contains(token + ":debit")
+                    && appliedTokens.contains(token + ":credit")
+                    && !appliedTokens.contains(token + ":compensate")) {
+                    committedTokens++;
+                } else {
+                    invalidTokenStates++;
+                }
+            }
+        }
+
+        // Fixed schedule math: 100 R1->R2 (10 cancelled, 90 committed) + 100 R2->R1 (100 committed)
+        // => R1 net = -90 + 100 = +10; R2 net = +90 - 100 = -10.
         int expectedCancels = transfers / 20;
-        boolean conserved = (r1Net.get() + r2Net.get() == 0);
+        int expectedCommitted = transfers - expectedCancels;
+        int expectedR1Net = 10;
+        int expectedR2Net = -10;
+        boolean perRegionBalancesOk =
+            r1Net.get() == expectedR1Net
+                && r2Net.get() == expectedR2Net
+                && (r1Net.get() + r2Net.get() == 0);
+        boolean perTokenStatesOk =
+            committedTokens == expectedCommitted
+                && compensatedTokens == expectedCancels
+                && invalidTokenStates == 0;
         boolean safePassed =
             !sabotageFailed.get()
-                && conserved
+                && perRegionBalancesOk
+                && perTokenStatesOk
                 && compensatedCancels.get() == expectedCancels;
 
         Map<String, Object> safe = new LinkedHashMap<>();
         safe.put("passed", safePassed);
         safe.put("bidirectional_plans", transfers);
+        safe.put("committed_tokens", committedTokens);
         safe.put("compensated_cancels", compensatedCancels.get());
+        safe.put("invalid_token_states", invalidTokenStates);
+        safe.put("r1_final_net", r1Net.get());
+        safe.put("r2_final_net", r2Net.get());
+        safe.put("expected_r1_net", expectedR1Net);
+        safe.put("expected_r2_net", expectedR2Net);
         safe.put("net_conservation_sum", r1Net.get() + r2Net.get());
         safe.put("claims_cross_region_atomicity", false);
         return new ScenarioOutcome(dl.deadlockDetected && dl.cleanlyCleanedUp, broken, safePassed, safe);
@@ -1017,6 +1250,90 @@ public final class Phase0CL5ConcurrencySuite {
     // =========================================================================
     // L5_08: Shutdown drain vs dependent region executor (#353) & dirty-timeout isolation
     // =========================================================================
+    private static final class ShutdownAdmissionController {
+        private final ReentrantLock gateLock = new ReentrantLock();
+        private final ExecutorService regionExecutor;
+        private boolean sealed = false;
+        private boolean diskCommitFenced = false;
+        private final AtomicInteger inFlight = new AtomicInteger(0);
+        private final AtomicInteger postSealRejections = new AtomicInteger(0);
+        private final AtomicInteger fencedCommitDenials = new AtomicInteger(0);
+        private final CountDownLatch drainedLatch = new CountDownLatch(1);
+
+        ShutdownAdmissionController(ExecutorService regionExecutor) {
+            this.regionExecutor = regionExecutor;
+        }
+
+        /** Real admission entry point: atomically checks sealed flag before enqueueing to regionExecutor. */
+        boolean admitCleanupTask(Runnable body) {
+            gateLock.lock();
+            try {
+                if (sealed) {
+                    postSealRejections.incrementAndGet();
+                    return false;
+                }
+                inFlight.incrementAndGet();
+                try {
+                    regionExecutor.submit(() -> {
+                        try {
+                            body.run();
+                        } finally {
+                            if (inFlight.decrementAndGet() == 0 && sealed) {
+                                drainedLatch.countDown();
+                            }
+                        }
+                    });
+                    return true;
+                } catch (RejectedExecutionException ex) {
+                    inFlight.decrementAndGet();
+                    return false;
+                }
+            } finally {
+                gateLock.unlock();
+            }
+        }
+
+        void sealAdmissions() {
+            gateLock.lock();
+            try {
+                sealed = true;
+                if (inFlight.get() == 0) {
+                    drainedLatch.countDown();
+                }
+            } finally {
+                gateLock.unlock();
+            }
+        }
+
+        boolean awaitDrain(long timeoutMs) throws InterruptedException {
+            return drainedLatch.await(timeoutMs, TimeUnit.MILLISECONDS);
+        }
+
+        void fenceDiskCommits() {
+            gateLock.lock();
+            try {
+                diskCommitFenced = true;
+            } finally {
+                gateLock.unlock();
+            }
+        }
+
+        /** Real disk commit gate: refuses to mutate diskStore once fenced after dirty shutdown timeout. */
+        boolean tryCommitDiskWrite(AtomicInteger diskStore, int delta) {
+            gateLock.lock();
+            try {
+                if (diskCommitFenced) {
+                    fencedCommitDenials.incrementAndGet();
+                    return false;
+                }
+                diskStore.addAndGet(delta);
+                return true;
+            } finally {
+                gateLock.unlock();
+            }
+        }
+    }
+
     private static ScenarioOutcome runL508(boolean sabotage) throws Exception {
         // Broken negative control:
         // (a) #353 pattern: region ticker stops BEFORE plugin onDisable() runs -> cleanup write rejected/lost!
@@ -1025,9 +1342,7 @@ public final class Phase0CL5ConcurrencySuite {
         brokenRegionExec.shutdownNow(); // region ticker disabled BEFORE plugins!
         brokenRegionExec.awaitTermination(1, TimeUnit.SECONDS);
         try {
-            brokenRegionExec.submit(() -> {
-                // plugin cleanup flush that never runs
-            });
+            brokenRegionExec.submit(() -> {});
         } catch (RejectedExecutionException ex) {
             lostCleanupWrites.incrementAndGet();
         }
@@ -1062,15 +1377,14 @@ public final class Phase0CL5ConcurrencySuite {
         broken.put("drain_timed_out_but_masked_as_clean", brokenTimedOut && "CLEAN_SHUTDOWN".equals(brokenTimeoutStatus));
 
         // Safe positive contract:
-        // Part A: Seal new admissions -> keep dependent region executor alive until inFlight==0 ->
-        //         revoke plugin generation -> stop region executor.
+        // Part A: Real ShutdownAdmissionController admits pre-seal cleanup -> seals admissions ->
+        //         rejects post-seal call through real admitCleanupTask() -> drains while executor stays alive ->
+        //         revokes plugin generation -> shuts down executor.
         ExecutorService safeRegionExec = Executors.newSingleThreadExecutor(namedFactory("l508-safe-region"));
-        AtomicBoolean sealed = new AtomicBoolean(false);
-        AtomicInteger inFlight = new AtomicInteger(0);
+        ShutdownAdmissionController cleanCtrl = new ShutdownAdmissionController(safeRegionExec);
         AtomicInteger flushedWrites = new AtomicInteger(0);
-        AtomicInteger postSealRejections = new AtomicInteger(0);
+        AtomicInteger postSealExecuted = new AtomicInteger(0);
         AtomicLong pluginGeneration = new AtomicLong(1L);
-        CountDownLatch drainedLatch = new CountDownLatch(1);
         boolean partAOk;
 
         try {
@@ -1078,68 +1392,64 @@ public final class Phase0CL5ConcurrencySuite {
                 // Sabotage: stop region executor before onDisable flush!
                 safeRegionExec.shutdownNow();
             }
-            // Start an in-flight cleanup write BEFORE sealing (e.g. plugin onDisable flush)
-            inFlight.incrementAndGet();
-            try {
-                safeRegionExec.submit(() -> {
-                    try {
-                        Thread.sleep(25);
-                        flushedWrites.incrementAndGet();
-                    } catch (InterruptedException ignored) {
-                        Thread.currentThread().interrupt();
-                    } finally {
-                        if (inFlight.decrementAndGet() == 0) {
-                            drainedLatch.countDown();
-                        }
-                    }
-                });
-            } catch (RejectedExecutionException ex) {
-                inFlight.decrementAndGet();
-            }
+            boolean preSealAdmitted = cleanCtrl.admitCleanupTask(() -> {
+                try {
+                    Thread.sleep(25);
+                    flushedWrites.incrementAndGet();
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+            // Seal new admissions through real controller
+            cleanCtrl.sealAdmissions();
+            // Attempt post-seal admission through the EXACT same admission interface!
+            boolean postSealAdmitted = cleanCtrl.admitCleanupTask(postSealExecuted::incrementAndGet);
 
-            // Seal new admissions
-            sealed.set(true);
-            // Any new admission after seal MUST be rejected cleanly
-            if (sealed.get()) {
-                postSealRejections.incrementAndGet();
-            }
             // Wait for in-flight operations to drain while dependent region executor stays alive
-            boolean drained = drainedLatch.await(2, TimeUnit.SECONDS);
-            // Revoke generation and then shut down region executor
+            boolean drained = cleanCtrl.awaitDrain(2000);
             pluginGeneration.incrementAndGet();
             safeRegionExec.shutdown();
             boolean execStopped = safeRegionExec.awaitTermination(2, TimeUnit.SECONDS);
-            partAOk = drained && execStopped && flushedWrites.get() == 1 && postSealRejections.get() == 1
-                && pluginGeneration.get() == 2L;
+            partAOk =
+                preSealAdmitted
+                    && !postSealAdmitted
+                    && drained
+                    && execStopped
+                    && flushedWrites.get() == 1
+                    && postSealExecuted.get() == 0
+                    && cleanCtrl.postSealRejections.get() == 1
+                    && pluginGeneration.get() == 2L;
         } finally {
             safeRegionExec.shutdownNow();
         }
 
-        // Part B: Timeout with stuck task -> MUST declare DIRTY_SHUTDOWN_ISOLATED & fence further disk commits!
+        // Part B: Real drain timeout -> MUST declare DIRTY_SHUTDOWN_ISOLATED & deny commit via tryCommitDiskWrite!
         ExecutorService stuckExec = Executors.newSingleThreadExecutor(namedFactory("l508-stuck-region"));
+        ShutdownAdmissionController dirtyCtrl = new ShutdownAdmissionController(stuckExec);
         CountDownLatch stuckStarted = new CountDownLatch(1);
         CountDownLatch releaseStuck = new CountDownLatch(1);
-        AtomicBoolean diskWriteFenced = new AtomicBoolean(false);
-        AtomicInteger fencedPostTimeoutWritesBlocked = new AtomicInteger(0);
+        AtomicInteger dirtyDiskStore = new AtomicInteger(0);
         String timeoutStatus;
         try {
-            stuckExec.submit(() -> {
+            dirtyCtrl.admitCleanupTask(() -> {
                 stuckStarted.countDown();
                 awaitQuietly(releaseStuck);
-                if (diskWriteFenced.get()) {
-                    fencedPostTimeoutWritesBlocked.incrementAndGet();
-                }
+                // Attempts to commit into disk store AFTER timeout woke it -> MUST be denied by fence!
+                dirtyCtrl.tryCommitDiskWrite(dirtyDiskStore, 42);
             });
             stuckStarted.await(2, TimeUnit.SECONDS);
-            stuckExec.shutdown();
-            boolean finishedInTime = stuckExec.awaitTermination(80, TimeUnit.MILLISECONDS);
-            if (!finishedInTime) {
-                diskWriteFenced.set(true);
+            dirtyCtrl.sealAdmissions();
+            boolean drainedInTime = dirtyCtrl.awaitDrain(80);
+            if (!drainedInTime) {
+                if (!sabotage) {
+                    dirtyCtrl.fenceDiskCommits();
+                }
                 timeoutStatus = sabotage ? "CLEAN_SHUTDOWN" : "DIRTY_SHUTDOWN_ISOLATED";
             } else {
                 timeoutStatus = "CLEAN_SHUTDOWN";
             }
             releaseStuck.countDown();
+            stuckExec.shutdown();
             stuckExec.awaitTermination(1, TimeUnit.SECONDS);
         } finally {
             releaseStuck.countDown();
@@ -1148,16 +1458,19 @@ public final class Phase0CL5ConcurrencySuite {
 
         boolean partBOk =
             "DIRTY_SHUTDOWN_ISOLATED".equals(timeoutStatus)
-                && fencedPostTimeoutWritesBlocked.get() == 1;
+                && dirtyDiskStore.get() == 0
+                && dirtyCtrl.fencedCommitDenials.get() == 1;
         boolean safePassed = partAOk && partBOk;
 
         Map<String, Object> safe = new LinkedHashMap<>();
         safe.put("passed", safePassed);
         safe.put("clean_drain_flushed_writes", flushedWrites.get());
-        safe.put("post_seal_admissions_rejected", postSealRejections.get());
+        safe.put("post_seal_admissions_rejected", cleanCtrl.postSealRejections.get());
+        safe.put("post_seal_executed", postSealExecuted.get());
         safe.put("plugin_generation_revoked", pluginGeneration.get() == 2L);
         safe.put("timeout_status", timeoutStatus);
-        safe.put("post_timeout_fenced_writes_blocked", fencedPostTimeoutWritesBlocked.get());
+        safe.put("dirty_disk_store_after_timeout", dirtyDiskStore.get());
+        safe.put("post_timeout_fenced_writes_blocked", dirtyCtrl.fencedCommitDenials.get());
         return new ScenarioOutcome(brokenCaught, broken, safePassed, safe);
     }
 

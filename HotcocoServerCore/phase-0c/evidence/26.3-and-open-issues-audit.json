@@ -1,6 +1,6 @@
 {
   "schema_version": "hotcoco.phase0c.26_3_audit_ledger.v1",
-  "generated_utc": "2026-12-13T07:14:07Z",
+  "generated_utc": "2026-12-13T08:03:02Z",
   "phase_0c_policy": "AUDIT_ONLY_ZERO_UPSTREAM_PATCHES_APPLIED",
   "inspected_repositories": {
     "upstream_folia": {
@@ -11,6 +11,13 @@
       "head": "5d4f9bd0e4f6b1ef70d07feb411580cef7d1a746",
       "clean": true
     }
+  },
+  "github_metadata_snapshot": {
+    "file": "evidence/folia-upstream-metadata-snapshot.json",
+    "captured_utc": "2026-12-13T06:52:41Z",
+    "sha256": "58f01edcb485ccccfa356339a0ca957d2ca498cfdf385edb6093b1e977db3dab",
+    "issue_count": 22,
+    "commit_count": 4
   },
   "total_items": 23,
   "counts_by_classification": {
@@ -373,18 +380,30 @@
       "source_evidence": [
         {
           "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
-          "pattern": "private final CopyOnWriteArrayList<Connection> connections",
+          "pattern": "public boolean drainOnePacket\\(\\)",
           "match_count_shown": 1,
           "matches": [
             {
-              "line": 1610,
-              "snippet_sha256": "f92efb595dc8b22d",
-              "excerpt": "+    private final CopyOnWriteArrayList<Connection> connections = new CopyOnWriteArrayList<>();"
+              "line": 5949,
+              "snippet_sha256": "9ad4e484f6708d53",
+              "excerpt": "+        public boolean drainOnePacket() {"
+            }
+          ]
+        },
+        {
+          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "if \\(packetProcessor\\.executeSinglePacket\\(\\)\\)",
+          "match_count_shown": 1,
+          "matches": [
+            {
+              "line": 5965,
+              "snippet_sha256": "dd598f41bfc8a0a7",
+              "excerpt": "+                if (packetProcessor.executeSinglePacket()) {"
             }
           ]
         }
       ],
-      "rationale": "Still OPEN upstream; acf6733 RegionizedWorldData stores per-region connections in CopyOnWriteArrayList iterated by list/join order rather than packet arrival timestamp."
+      "rationale": "Still OPEN upstream; acf6733 drainOnePacket() (L5949-5968) iterates worldData.getLocalPlayers() in region player-list order and executes packetProcessor.executeSinglePacket() per player rather than by packet arrival order."
     },
     {
       "id": "FOLIA-554",
@@ -576,19 +595,19 @@
       "target_phase": "ITERATION_2_PORTAL_MATRIX",
       "source_evidence": [
         {
-          "file": "folia-server/minecraft-patches/features/0001-Region-Threading-Base.patch",
-          "pattern": "ServerPlayer\\.this\\.setDeltaMovement\\(Vec3\\.ZERO\\)",
+          "file": "folia-server/paper-patches/features/0001-Region-Threading-Base.patch",
+          "pattern": "locationClone\\.getYaw\\(\\), locationClone\\.getPitch\\(\\), net\\.minecraft\\.world\\.phys\\.Vec3\\.ZERO,",
           "match_count_shown": 1,
           "matches": [
             {
-              "line": 12571,
-              "snippet_sha256": "3ba669eab0fd42bd",
-              "excerpt": "+            ServerPlayer.this.setDeltaMovement(Vec3.ZERO);"
+              "line": 2295,
+              "snippet_sha256": "1d57f535d6eef0e1",
+              "excerpt": "+                locationClone.getYaw(), locationClone.getPitch(), net.minecraft.world.phys.Vec3.ZERO,"
             }
           ]
         }
       ],
-      "rationale": "Still OPEN upstream; acf6733 async teleport path explicitly zeroes delta movement on ServerPlayer instead of preserving relative motion."
+      "rationale": "Still OPEN upstream; acf6733 CraftEntity.teleportAsync() (paper-patches 0001 L2289-2300) hardcodes net.minecraft.world.phys.Vec3.ZERO as the velocity argument instead of preserving entity motion."
     },
     {
       "id": "FOLIA-353",
