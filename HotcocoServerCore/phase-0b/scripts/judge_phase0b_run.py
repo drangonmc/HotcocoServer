@@ -585,6 +585,45 @@ def _validate_event_schema(ev: dict, idx: int) -> str | None:
     return None
 
 
+VALID_SCENARIOS = {
+    "POSITIVE_REPEATER",
+    "NEGATIVE_BROKEN",
+    "INFRA_UNREADY_CHUNK",
+    "INFRA_MISSING_ACCEPT",
+}
+
+CANONICAL_CASE_SCENARIOS = {
+    "repeater_signal": "POSITIVE_REPEATER",
+    "repeater_broken": "NEGATIVE_BROKEN",
+    "unready_chunk_control": "INFRA_UNREADY_CHUNK",
+    "missing_accept_control": "INFRA_MISSING_ACCEPT",
+}
+
+COMPLETED_TICKS_NOTE_RE = re.compile(r"^COMPLETED validTicks=(\d+)$")
+
+
+def _strict_json_equal(a, b) -> bool:
+    """Type-aware deep equality for decoded JSON (rejects Python's True == 1 / False == 0 coercion)."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        if a.keys() != b.keys():
+            return False
+        return all(_strict_json_equal(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        if len(a) != len(b):
+            return False
+        return all(_strict_json_equal(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+def _parse_expected_pos(raw: str) -> list[int]:
+    parts = [p.strip() for p in raw.split(",")]
+    if len(parts) != 3:
+        raise ValueError(f"Expected 'x,y,z' coordinates, got {raw!r}")
+    return [int(p) for p in parts]
+
+
 def judge_candidate_t(args) -> int:
     require_readable(args.report)
     try:
@@ -603,9 +642,17 @@ def judge_candidate_t(args) -> int:
         print(f"FAIL: report schema/type violation: {rep_type_err}", file=sys.stderr)
         return 1
 
+    expected_start_pos = None
+    if args.expected_start_pos:
+        try:
+            expected_start_pos = _parse_expected_pos(args.expected_start_pos)
+        except Exception as exc:
+            print(f"FAIL: invalid --expected-start-pos '{args.expected_start_pos}': {exc}", file=sys.stderr)
+            return 2
+
     events = rep["events"]
 
-    # Strictly parse EVERY line of trace JSONL and enforce deep equality with report["events"]
+    # Strictly parse EVERY line of trace JSONL and enforce TYPE-AWARE deep equality with report["events"]
     if args.trace:
         require_readable(args.trace, allow_empty=(len(events) == 0))
         parsed_trace = []
@@ -619,9 +666,9 @@ def judge_candidate_t(args) -> int:
         except Exception as exc:
             print(f"FAIL: malformed JSON in trace JSONL {args.trace}: {exc}", file=sys.stderr)
             return 2
-        if parsed_trace != events:
+        if not _strict_json_equal(parsed_trace, events):
             print(
-                f"FAIL: trace JSONL content does not exactly match report events "
+                f"FAIL: trace JSONL content does not exactly match report events (strict JSON value/type check) "
                 f"(trace_len={len(parsed_trace)}, report_len={len(events)})",
                 file=sys.stderr,
             )
@@ -679,6 +726,9 @@ def judge_candidate_t(args) -> int:
     start_pos = None
     all_redstone_wire_edges: list[tuple[int, list[int]]] = []
     last_tick_end = None
+    prev_ev_tick = None
+    prev_ev_red = None
+    prev_tick_end_red = None
     first_accept_tick = None
     first_accept_redstone = None
 
@@ -707,7 +757,42 @@ def judge_candidate_t(args) -> int:
         ev_tick = ev["local_logical_tick"]
         ev_red = ev["redstone_game_time"]
         ev_pos = ev["pos"]
+        if ev_tick < 0 or ev_red < 0:
+            consistency_errors.append(
+                f"Negative logical tick or redstone clock at seq={ev['seq']}: tick={ev_tick}, redstone={ev_red}"
+            )
+            break
+        if prev_ev_tick is not None and ev_tick < prev_ev_tick:
+            consistency_errors.append(
+                f"Logical tick regressed at seq={ev['seq']}: {ev_tick} < {prev_ev_tick}"
+            )
+            break
+        if prev_ev_red is not None and ev_red < prev_ev_red:
+            consistency_errors.append(
+                f"Redstone clock regressed at seq={ev['seq']}: {ev_red} < {prev_ev_red}"
+            )
+            break
+        prev_ev_tick = ev_tick
+        prev_ev_red = ev_red
+
         if phase == "EXECUTOR_TRIGGER_START":
+            if ev["block_id"] != "minecraft:test_block[mode=start]":
+                consistency_errors.append(
+                    f"EXECUTOR_TRIGGER_START at seq={ev['seq']} has unexpected block_id='{ev['block_id']}' "
+                    f"(expected 'minecraft:test_block[mode=start]')"
+                )
+                break
+            if ev["old_signal"] != 0 or ev["new_signal"] != 15:
+                consistency_errors.append(
+                    f"EXECUTOR_TRIGGER_START at seq={ev['seq']} invalid signal transition "
+                    f"{ev['old_signal']}->{ev['new_signal']} (expected 0->15)"
+                )
+                break
+            if expected_start_pos is not None and ev_pos != expected_start_pos:
+                consistency_errors.append(
+                    f"EXECUTOR_TRIGGER_START at seq={ev['seq']} pos={ev_pos} does not match expected fixture origin {expected_start_pos}"
+                )
+                break
             start_events += 1
             recomputed_t0 = ev_tick
             recomputed_r0 = ev_red
@@ -739,7 +824,14 @@ def judge_candidate_t(args) -> int:
                         f"Non-consecutive REGION_TICK_END tick: expected {expected_tick}, got {ev_tick}"
                     )
                     break
+                if ev_red <= recomputed_r0 or (prev_tick_end_red is not None and ev_red < prev_tick_end_red):
+                    consistency_errors.append(
+                        f"REGION_TICK_END redstone clock did not advance cleanly at seq={ev['seq']}: "
+                        f"redstone={ev_red}, R0={recomputed_r0}, prev={prev_tick_end_red}"
+                    )
+                    break
                 last_tick_end = ev_tick
+                prev_tick_end_red = ev_red
                 recomputed_valid_ticks += 1
             if ev["new_signal"] > 0 or ev["old_signal"] > 0:
                 if not recomputed_output_detected:
@@ -747,13 +839,21 @@ def judge_candidate_t(args) -> int:
                     first_accept_tick = ev_tick
                     first_accept_redstone = ev_red
 
-    # Cross-check header <-> receipt <-> recomputed events consistency (applies to ALL verdicts including INFRASTRUCTURE_FAILURE!)
+    # Cross-check header <-> receipt <-> scenario <-> recomputed events consistency
+    # (applies to ALL verdicts including INFRASTRUCTURE_FAILURE!)
     if rep["schema_version"] != "hotcoco-phase0b-v1":
         consistency_errors.append(f"Unexpected schema_version: {rep['schema_version']}")
     if rep["mode"] != "NATURAL_RUN_OBSERVED":
         consistency_errors.append(f"Invalid mode (must be NATURAL_RUN_OBSERVED): {rep['mode']}")
     if not rep["run_id"].strip() or not rep["case_id"].strip():
         consistency_errors.append("Blank run_id or case_id")
+    if args.expected_case_generation > 0 and rep["case_generation"] != args.expected_case_generation:
+        consistency_errors.append(
+            f"case_generation={rep['case_generation']} != expected {args.expected_case_generation}"
+        )
+
+    obs_fail = rep["observer_failure_reason"]
+    required_ticks = max(16, rep["min_required_logical_ticks"])
 
     if receipt is not None:
         if (
@@ -762,8 +862,10 @@ def judge_candidate_t(args) -> int:
             or receipt["case_generation"] != rep["case_generation"]
             or receipt["readiness_confirmed"] is not rep["readiness_confirmed"]
             or receipt["trigger_ack_accepted"] is not rep["trigger_confirmed"]
+            or receipt["duplicate_trigger_rejected"] is not rep["duplicate_trigger_rejected"]
+            or receipt["stale_ack_rejected"] is not rep["stale_ack_rejected"]
         ):
-            consistency_errors.append("Executor receipt identity/readiness/trigger mismatch against observer report")
+            consistency_errors.append("Executor receipt identity/readiness/trigger/guard mismatch against observer report")
         if rep["trigger_confirmed"] and receipt["real_trigger_invocations"] != 1:
             consistency_errors.append(
                 f"receipt.real_trigger_invocations={receipt['real_trigger_invocations']}!=1 (trigger_confirmed=true)"
@@ -772,28 +874,127 @@ def judge_candidate_t(args) -> int:
             consistency_errors.append(
                 f"receipt.real_trigger_invocations={receipt['real_trigger_invocations']}!=0 (trigger_confirmed=false)"
             )
-        if receipt["scenario"] == "INFRA_MISSING_ACCEPT":
-            if not rep["readiness_confirmed"] or not rep["trigger_confirmed"] or receipt["real_trigger_invocations"] != 1:
+
+        scen = receipt["scenario"]
+        if scen not in VALID_SCENARIOS:
+            consistency_errors.append(f"Unknown executor receipt scenario: '{scen}'")
+        else:
+            expected_outcome_for_scen = "POSITIVE_SIGNAL_PASS" if scen == "POSITIVE_REPEATER" else "NEGATIVE_BROKEN_REJECT"
+            if rep["expected_outcome"] != expected_outcome_for_scen:
                 consistency_errors.append(
-                    "INFRA_MISSING_ACCEPT scenario requires readiness_confirmed=true, trigger_confirmed=true, and real_trigger_invocations=1"
+                    f"Scenario/outcome mismatch: receipt.scenario='{scen}' requires "
+                    f"report.expected_outcome='{expected_outcome_for_scen}', got '{rep['expected_outcome']}'"
                 )
-        elif receipt["scenario"] == "INFRA_UNREADY_CHUNK":
-            if rep["readiness_confirmed"] or rep["trigger_confirmed"] or receipt["real_trigger_invocations"] != 0:
+            canonical_scen = CANONICAL_CASE_SCENARIOS.get(rep["case_id"])
+            if canonical_scen is not None and scen != canonical_scen:
                 consistency_errors.append(
-                    "INFRA_UNREADY_CHUNK scenario requires readiness_confirmed=false, trigger_confirmed=false, and real_trigger_invocations=0"
+                    f"Scenario/case_id mismatch: case_id='{rep['case_id']}' requires scenario='{canonical_scen}', got '{scen}'"
+                )
+            if args.expected_verdict == "PASS" and scen != "POSITIVE_REPEATER":
+                consistency_errors.append(f"Expected PASS requires receipt.scenario='POSITIVE_REPEATER', got '{scen}'")
+            if args.expected_verdict == "FAIL_BROKEN_CIRCUIT_REJECTED" and scen != "NEGATIVE_BROKEN":
+                consistency_errors.append(
+                    f"Expected FAIL_BROKEN_CIRCUIT_REJECTED requires receipt.scenario='NEGATIVE_BROKEN', got '{scen}'"
                 )
 
-    if not rep["readiness_confirmed"]:
-        if rep["trigger_confirmed"] or rep["input_signal_observed"] or len(events) != 0 or rep["valid_logical_ticks_observed"] != 0:
+        m_note = COMPLETED_TICKS_NOTE_RE.match(receipt["note"].strip())
+        if m_note and int(m_note.group(1)) != recomputed_valid_ticks:
             consistency_errors.append(
-                "Unready session (readiness_confirmed=false) contradicts trigger/input/events/valid_logical_ticks_observed"
+                f"receipt.note '{receipt['note']}' contradicts recomputed_valid_logical_ticks={recomputed_valid_ticks}"
+            )
+
+        if scen == "INFRA_MISSING_ACCEPT":
+            if (
+                not rep["readiness_confirmed"]
+                or not rep["trigger_confirmed"]
+                or not rep["input_signal_observed"]
+                or receipt["real_trigger_invocations"] != 1
+                or start_events != 1
+                or recomputed_valid_ticks < 1
+                or recomputed_valid_ticks >= required_ticks
+                or rep["output_detected"]
+            ):
+                consistency_errors.append(
+                    "INFRA_MISSING_ACCEPT scenario requires readiness=true, trigger=true, input=true, "
+                    "real_trigger_invocations=1, 1<=recomputed_valid_ticks<required_ticks, and output_detected=false"
+                )
+            if (
+                not rep["duplicate_trigger_rejected"]
+                or not rep["stale_ack_rejected"]
+                or not receipt["second_trigger_blocked_before_side_effect"]
+                or not receipt["stale_gen_trigger_blocked_before_side_effect"]
+            ):
+                consistency_errors.append(
+                    "INFRA_MISSING_ACCEPT scenario requires full single-shot/ACK guard proofs"
+                )
+            if not MISSING_ACCEPT_POS_RE.search(obs_fail) or not ABORT_TICK_RE.search(obs_fail):
+                consistency_errors.append(
+                    "INFRA_MISSING_ACCEPT requires observer_failure_reason citing missing ACCEPT coords AND abort tick"
+                )
+        elif scen == "INFRA_UNREADY_CHUNK":
+            if (
+                rep["readiness_confirmed"]
+                or rep["trigger_confirmed"]
+                or rep["input_signal_observed"]
+                or receipt["real_trigger_invocations"] != 0
+                or len(events) != 0
+                or rep["valid_logical_ticks_observed"] != 0
+            ):
+                consistency_errors.append(
+                    "INFRA_UNREADY_CHUNK scenario requires readiness_confirmed=false, trigger_confirmed=false, "
+                    "real_trigger_invocations=0, and 0 events"
+                )
+            if "Primary chunk (64,64)" not in obs_fail or "isPositionTickingWithEntitiesLoaded=false" not in obs_fail:
+                consistency_errors.append(
+                    f"INFRA_UNREADY_CHUNK requires observer_failure_reason targeting Primary chunk (64,64) with "
+                    f"isPositionTickingWithEntitiesLoaded=false (got: '{obs_fail[:120]}')"
+                )
+            if "Primary chunk (" in receipt["note"] and "Primary chunk (64,64)" not in receipt["note"]:
+                consistency_errors.append(
+                    f"INFRA_UNREADY_CHUNK receipt.note cites wrong unready chunk target: '{receipt['note'][:120]}'"
+                )
+            if (
+                rep["duplicate_trigger_rejected"]
+                or rep["stale_ack_rejected"]
+                or receipt["second_trigger_blocked_before_side_effect"]
+                or receipt["stale_gen_trigger_blocked_before_side_effect"]
+            ):
+                consistency_errors.append(
+                    "INFRA_UNREADY_CHUNK must not claim post-trigger guard proofs (trigger never fired)"
+                )
+
+    if rep["case_id"] == "unready_chunk_control":
+        if "Primary chunk (64,64)" not in obs_fail or "isPositionTickingWithEntitiesLoaded=false" not in obs_fail:
+            consistency_errors.append(
+                f"unready_chunk_control requires observer_failure_reason targeting Primary chunk (64,64) with "
+                f"isPositionTickingWithEntitiesLoaded=false (got: '{obs_fail[:120]}')"
+            )
+    elif rep["case_id"] == "missing_accept_control":
+        if not MISSING_ACCEPT_POS_RE.search(obs_fail) or not ABORT_TICK_RE.search(obs_fail):
+            consistency_errors.append(
+                "missing_accept_control requires observer_failure_reason citing missing ACCEPT coords AND abort tick"
+            )
+
+    if not rep["readiness_confirmed"]:
+        if (
+            rep["trigger_confirmed"]
+            or rep["input_signal_observed"]
+            or len(events) != 0
+            or rep["valid_logical_ticks_observed"] != 0
+            or rep["trigger_logical_tick_t0"] != -1
+            or rep["trigger_redstone_time_t0"] != -1
+        ):
+            consistency_errors.append(
+                "Unready session (readiness_confirmed=false) contradicts trigger/input/events/T0/valid_logical_ticks_observed"
             )
     else:
         if rep["trigger_confirmed"]:
             if start_events != 1:
                 consistency_errors.append(f"Expected exactly 1 EXECUTOR_TRIGGER_START event, got {start_events}")
             elif (
-                recomputed_t0 != rep["trigger_logical_tick_t0"]
+                recomputed_t0 < 0
+                or recomputed_r0 < 0
+                or recomputed_t0 != rep["trigger_logical_tick_t0"]
                 or recomputed_r0 != rep["trigger_redstone_time_t0"]
                 or start_pos is None
             ):
@@ -818,9 +1019,24 @@ def judge_candidate_t(args) -> int:
         consistency_errors.append(
             f"Summary output_detected={rep['output_detected']} contradicts ACCEPT events={recomputed_output_detected}"
         )
+    if not rep["output_detected"]:
+        if (
+            rep["output_logical_tick"] != -1
+            or rep["output_redstone_time"] != -1
+            or rep["output_delay_logical_ticks"] != -1
+            or rep["output_delay_redstone_ticks"] != -1
+        ):
+            consistency_errors.append(
+                "output_detected=false contradicts non-sentinel output_logical_tick/output_redstone_time/delay summary fields"
+            )
+    elif first_accept_tick is not None and first_accept_redstone is not None:
+        if rep["output_logical_tick"] != first_accept_tick or rep["output_redstone_time"] != first_accept_redstone:
+            consistency_errors.append(
+                f"Summary output timestamps (tick={rep['output_logical_tick']}, redstone={rep['output_redstone_time']}) "
+                f"contradict first ACCEPT event (tick={first_accept_tick}, redstone={first_accept_redstone})"
+            )
 
     # Validate observer_failure_reason abort tick & missing ACCEPT coordinates against recomputed event timeline
-    obs_fail = rep["observer_failure_reason"]
     if obs_fail:
         m_pos = MISSING_ACCEPT_POS_RE.search(obs_fail)
         if m_pos:
@@ -866,7 +1082,6 @@ def judge_candidate_t(args) -> int:
     elif not rep["trigger_confirmed"] or not rep["input_signal_observed"]:
         verdict, reason = "INFRASTRUCTURE_FAILURE", "START trigger or input wire activation NOT proven"
     else:
-        required_ticks = max(16, rep["min_required_logical_ticks"])
         if recomputed_valid_ticks < required_ticks:
             verdict, reason = (
                 "INFRASTRUCTURE_FAILURE",
@@ -1014,6 +1229,8 @@ def main() -> int:
     pt.add_argument("--receipt", default="")
     pt.add_argument("--expected-run-id", default="")
     pt.add_argument("--expected-case-id", default="")
+    pt.add_argument("--expected-case-generation", type=int, default=1)
+    pt.add_argument("--expected-start-pos", default="32,100,32")
     pt.add_argument("--expected-verdict", required=True)
     pt.add_argument("--expected-redstone-delay-ticks", type=int, default=-1)
     pt.add_argument("--expected-logical-delay-ticks", type=int, default=-1)

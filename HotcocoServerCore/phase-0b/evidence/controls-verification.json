@@ -698,5 +698,37 @@
       "control_ok": true,
       "diagnostic": "Usage: /home/antigravity/drangonmc/HotcocoServer/HotcocoServerCore/phase-0b/scripts/run_phase0b_verify.sh <vanilla-26.2-jar> <baseline-U-jar> <upstream-folia-dir> <fresh-sandbox-root> <port> <upstream-paper-dir> [folia-l"
     }
-  ]
+  ],
+  "final_b2_single_file_polish_replays": {
+    "modified_verifier_file": "scripts/judge_phase0b_run.py",
+    "live_4_sessions_rejudge_identical": true,
+    "controls_83_of_83_passed": true,
+    "grep_rc127_fault_injection": {
+      "passed": 82,
+      "total": 83,
+      "exit_code": 1,
+      "failed": [
+        "66_neg_bash_log_contains_ERROR"
+      ]
+    },
+    "total_b2_adversarial_replays": 15,
+    "rejected": 15,
+    "cases": [
+      "01_unready_target_64_64_to_2_2",
+      "02_broken_report_with_positive_receipt",
+      "03_positive_report_with_negative_receipt",
+      "04_jsonl_int_1_to_bool_true",
+      "05_start_signal_zero",
+      "06_redstone_clock_regressed_neg100",
+      "07_entire_circuit_shifted_48",
+      "08_all_records_replaced_with_gen_9",
+      "09_missing_accept_stripped_abort_tick",
+      "10_missing_accept_receipt_note_ticks_16",
+      "11_missing_accept_with_unready_scenario",
+      "12_unready_claiming_post_trigger_guards",
+      "13_positive_forged_output_logical_tick",
+      "14_negative_nonsentinel_output_tick",
+      "15_unknown_receipt_scenario"
+    ]
+  }
 }
